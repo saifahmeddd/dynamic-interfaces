@@ -6,16 +6,15 @@ import type { Role } from "@/types";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [role, setRole] = useState<Role | null>(null);
+  const [role] = useState<Role | null>(
+    () => localStorage.getItem("role") as Role | null
+  );
 
   useEffect(() => {
-    const stored = localStorage.getItem("role") as Role | null;
-    if (!stored) {
+    if (!role) {
       router.replace("/");
-      return;
     }
-    setRole(stored);
-  }, [router]);
+  }, [role, router]);
 
   if (!role) return null;
 
