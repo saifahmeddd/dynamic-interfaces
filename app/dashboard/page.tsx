@@ -7,8 +7,12 @@ import type { Role } from "@/types";
 export default function DashboardPage() {
   const router = useRouter();
   const [role] = useState<Role | null>(
-    () => localStorage.getItem("role") as Role | null
+    () =>
+      typeof window !== "undefined"
+        ? (localStorage.getItem("role") as Role | null)
+        : null
   );
+
 
   useEffect(() => {
     if (!role) {
