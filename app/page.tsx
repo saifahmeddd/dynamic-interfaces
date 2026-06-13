@@ -29,6 +29,24 @@ const ROLES: {
     accent: "text-designer",
     icon: "✦",
   },
+  {
+    id: "engineer",
+    label: "Engineer",
+    description:
+      "Your PRs, assigned issues, CI status, and blockers — all in one view.",
+    color: "border-engineer/40 hover:border-engineer",
+    accent: "text-engineer",
+    icon: "⌘",
+  },
+  {
+    id: "cto",
+    label: "CTO",
+    description:
+      "Team velocity, delivery risk, production health, and milestone tracking.",
+    color: "border-cto/40 hover:border-cto",
+    accent: "text-cto",
+    icon: "◉",
+  },
 ];
 
 export default function Home() {
@@ -71,9 +89,7 @@ export default function Home() {
                 {role.icon}
               </span>
               <div>
-                <p
-                  className={`text-sm font-semibold text-textprimary group-hover:${role.accent.replace("text-", "text-")} transition-colors`}
-                >
+                <p className="text-sm font-semibold text-textprimary transition-colors">
                   {role.label}
                 </p>
                 <p className="text-xs text-textmuted mt-1">{role.description}</p>

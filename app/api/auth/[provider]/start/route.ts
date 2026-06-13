@@ -22,7 +22,7 @@ interface ProviderConfig {
   scopes: string[];
 }
 
-function getProviderConfig(provider: MCPProvider): ProviderConfig {
+function getProviderConfig(provider: "figma" | "clickup" | "zeplin"): ProviderConfig {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
   switch (provider) {
@@ -89,7 +89,7 @@ export async function GET(
     return Response.json({ error: "Unknown provider" }, { status: 400 });
   }
 
-  const mcpProvider = provider as MCPProvider;
+  const mcpProvider = provider as "figma" | "clickup" | "zeplin";
   const config = getProviderConfig(mcpProvider);
 
   if (!config.clientId) {

@@ -16,8 +16,8 @@ interface DashboardPageProps {
 const ROLE_META: Record<string, { label: string; accent: string }> = {
   pm: { label: "Product Manager", accent: "text-pm" },
   designer: { label: "Designer", accent: "text-designer" },
-  engineer: { label: "Engineer", accent: "text-textprimary" },
-  cto: { label: "CTO", accent: "text-textprimary" },
+  engineer: { label: "Engineer", accent: "text-engineer" },
+  cto: { label: "CTO", accent: "text-cto" },
 };
 
 export default function DashboardPage({ searchParams }: DashboardPageProps) {
@@ -34,7 +34,6 @@ export default function DashboardPage({ searchParams }: DashboardPageProps) {
       return;
     }
 
-    // Kick off the agent run
     trigger(role, "demo-user");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role]);

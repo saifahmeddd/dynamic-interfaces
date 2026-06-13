@@ -197,64 +197,106 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
     size: "large",
   },
 
-  // ─── Engineer + CTO Primitives (teammate's branch) ─────────────────────────
+  // ─── Engineer Primitives ───────────────────────────────────────────────────
   {
-    name: "PRFeed",
+    name: "AssignedTicketsPanel",
     description:
-      "Live list of open pull requests assigned to user with CI status badges",
+      "Prioritized list of Linear tickets assigned to the current engineer. Shows priority badge, identifier, status, and due date. Primary view for personal task load.",
+    roleAffinity: ["engineer"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "linear.issues.assigned",
+    size: "large",
+  },
+  {
+    name: "OpenPullRequestsPanel",
+    description:
+      "Open GitHub pull requests created by the engineer. Shows PR status (open/draft/review), repo, CI pass/fail badge, and age. Promote to main-panel when PRs > 5.",
     roleAffinity: ["engineer"],
     slots: ["main-panel", "side-panel"],
     dataSource: "github.prs.assigned",
     size: "large",
   },
   {
-    name: "PRReviewQueue",
-    description: "PRs waiting on my review, sorted by wait time",
+    name: "RecentCommitsPanel",
+    description:
+      "Engineer's recent commits across repos — sha, message, repo name, and timestamp. Good bottom-feed signal for recent activity.",
+    roleAffinity: ["engineer"],
+    slots: ["bottom-feed", "side-panel"],
+    dataSource: "github.commits.recent",
+    size: "medium",
+  },
+  {
+    name: "MentionsCommentsPanel",
+    description:
+      "GitHub mentions and PR/issue comments directed at the engineer. Grouped by type: PR comment, issue comment, review request. Promotes when mentions > 3.",
+    roleAffinity: ["engineer"],
+    slots: ["bottom-feed", "side-panel"],
+    dataSource: "github.mentions",
+    size: "medium",
+  },
+  {
+    name: "DeploymentStatusPanel",
+    description:
+      "Recent deployment events for engineer's repos — environment (prod/staging/preview), status (success/failed/in-progress), branch, and who triggered it.",
+    roleAffinity: ["engineer"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "github.deployments.recent",
+    size: "medium",
+  },
+  {
+    name: "BranchHealthPanel",
+    description:
+      "Health status of active branches — healthy, failing CI, or stale. Shows open PR count per branch and last commit age. Promotes to side-panel when branches are failing.",
+    roleAffinity: ["engineer"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "github.branches.health",
+    size: "medium",
+  },
+  {
+    name: "FailingTestsPanel",
+    description:
+      "CI tests that are currently failing across the engineer's repos. Shows test name, repo, branch, and failure timestamp. Always visible when failures exist.",
+    roleAffinity: ["engineer"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "github.ci.failures",
+    size: "medium",
+  },
+  {
+    name: "PRReviewQueuePanel",
+    description:
+      "Pull requests awaiting the engineer's review, sorted by wait time. Shows repo, CI status, and how long the PR has been waiting. Promote to side-panel when queue > 3.",
     roleAffinity: ["engineer"],
     slots: ["side-panel", "main-panel"],
     dataSource: "github.prs.review_requested",
-    size: "large",
+    size: "medium",
   },
   {
-    name: "IssueQueue",
-    description: "Prioritized Linear issues assigned to current user",
-    roleAffinity: ["engineer"],
-    slots: ["main-panel", "bottom-feed"],
-    dataSource: "linear.issues.assigned",
-    size: "large",
-  },
-  {
-    name: "BlockerList",
-    description: "Issues currently blocked, with blocker owner and age",
+    name: "TechnicalBlockersPanel",
+    description:
+      "Linear issues in a blocked state that are preventing the engineer's work. Shows blocker id, title, priority, and age. Always present when blockers exist.",
     roleAffinity: ["engineer"],
     slots: ["bottom-feed", "side-panel"],
     dataSource: "linear.issues.blocked",
     size: "medium",
   },
+
+  // ─── CTO Primitives ────────────────────────────────────────────────────────
   {
-    name: "SentryAlertFeed",
-    description: "Recent unresolved P0/P1 errors with affected user count",
-    roleAffinity: ["engineer", "cto"],
-    slots: ["side-panel", "bottom-feed"],
-    dataSource: "sentry.issues.unresolved",
-    size: "medium",
-  },
-  {
-    name: "VelocityGraph",
+    name: "ExecutiveSummaryPanel",
     description:
-      "Sprint velocity trend across last 6 sprints for the whole team",
+      "Five-metric executive summary card: open PRs, active blockers, production errors, sprint progress, team members over capacity. Always in top-bar for CTO.",
     roleAffinity: ["cto"],
-    slots: ["main-panel"],
-    dataSource: "linear.cycles.velocity",
+    slots: ["top-bar", "main-panel"],
+    dataSource: "computed.executive",
     size: "large",
   },
   {
-    name: "RiskMatrix",
+    name: "ProductionHealthPanel",
     description:
-      "Projects flagged as at-risk with delay probability and owner",
+      "Per-service production health from Sentry: status (healthy/degraded/down), error rate per hour, uptime percentage. Promote to main-panel when any service is down.",
     roleAffinity: ["cto"],
     slots: ["main-panel", "side-panel"],
-    dataSource: "linear.projects.atrisk",
+    dataSource: "sentry.services.health",
     size: "large",
   },
   {
@@ -267,30 +309,67 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
     size: "large",
   },
   {
-    name: "TeamCapacityBar",
+    name: "DeliveryRiskPanel",
     description:
-      "Per-engineer workload signal — who is over or under capacity",
+      "Projects with delivery risk: risk level (low/medium/high/critical), progress bar, days overdue, and owner. Promote to main-panel when high-risk count > 2.",
     roleAffinity: ["cto"],
-    slots: ["bottom-feed", "side-panel"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "linear.projects.risk",
+    size: "large",
+  },
+  {
+    name: "EngineerWorkloadPanel",
+    description:
+      "Per-engineer issue count bar chart showing who is under, normal, or over capacity. Sourced from Linear team membership. Promotes when over-capacity count > 2.",
+    roleAffinity: ["cto"],
+    slots: ["side-panel", "main-panel"],
     dataSource: "linear.members.capacity",
     size: "medium",
   },
   {
-    name: "MilestoneTracker",
+    name: "MilestoneTrackerPanel",
     description:
-      "Key product milestones — on track, at risk, or slipped — with owner",
+      "Project milestones with status (on-track/at-risk/slipped), progress bar, owner, and due date. Sourced from Linear projects. Key CTO visibility into delivery.",
     roleAffinity: ["cto"],
-    slots: ["bottom-feed"],
+    slots: ["main-panel", "side-panel"],
     dataSource: "linear.milestones",
+    size: "large",
+  },
+  {
+    name: "OpenBlockersPanel",
+    description:
+      "Team-wide open blockers from Linear — issues in a blocked state across all engineers. Shows priority, identifier. Always visible when blockers > 0.",
+    roleAffinity: ["cto"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "linear.issues.blocked",
     size: "medium",
   },
   {
-    name: "ThroughputChart",
-    description: "Org-wide PR merge rate over time — proxy for team flow",
+    name: "SprintCompletionRatePanel",
+    description:
+      "Sprint completion rate trend across last 6 cycles — committed vs delivered story points as a percentage bar chart. Green ≥ 80%, yellow ≥ 60%, red below.",
     roleAffinity: ["cto"],
     slots: ["bottom-feed", "side-panel"],
-    dataSource: "github.prs.throughput",
+    dataSource: "linear.cycles.completion",
     size: "medium",
+  },
+  {
+    name: "ProductionErrorRatePanel",
+    description:
+      "Production error rate area chart from Sentry with per-issue breakdown below. Fatal errors shown with urgency badge. Always visible when fatal > 0.",
+    roleAffinity: ["cto", "engineer"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "sentry.errors.rate",
+    size: "medium",
+  },
+  {
+    name: "ProjectHealthCard",
+    description:
+      "All active projects with status (on-track/at-risk/off-track), progress bar, owner, due date, and open issue count. Sourced from Linear. Default CTO main panel.",
+    roleAffinity: ["cto"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "linear.projects.health",
+    size: "large",
   },
 ];
 

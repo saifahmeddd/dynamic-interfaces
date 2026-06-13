@@ -3,17 +3,14 @@
 /**
  * PrimitiveRenderer
  *
- * Looks up a primitive by name in the component map and renders it.
- * Handles loading skeletons, error states, and empty states.
- *
- * This is the "hydration" step: a PrimitiveConfig from the agent
- * becomes a real React component with data.
+ * Looks up a primitive by name and renders the correct component.
+ * Handles loading skeletons, error states, and empty states centrally.
  */
 
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PrimitiveConfig } from "@/types";
 
-// ─── PM Primitives ─────────────────────────────────────────────────────────────
+// ── PM Primitives ──────────────────────────────────────────────────────────────
 import { SprintTimeline } from "@/components/primitives/pm/SprintTimeline";
 import { KanbanBoard } from "@/components/primitives/pm/KanbanBoard";
 import { DependencyGraph } from "@/components/primitives/pm/DependencyGraph";
@@ -26,7 +23,7 @@ import { BlockerFeed } from "@/components/primitives/pm/BlockerFeed";
 import { TimeTrackingWidget } from "@/components/primitives/pm/TimeTrackingWidget";
 import { TagDistributionChart } from "@/components/primitives/pm/TagDistributionChart";
 
-// ─── Designer Primitives ───────────────────────────────────────────────────────
+// ── Designer Primitives ────────────────────────────────────────────────────────
 import { FigmaFileList } from "@/components/primitives/designer/FigmaFileList";
 import { DesignHandoffStatus } from "@/components/primitives/designer/DesignHandoffStatus";
 import { DesignChecklistPanel } from "@/components/primitives/designer/DesignChecklistPanel";
@@ -38,10 +35,32 @@ import { ComponentLibraryStatus } from "@/components/primitives/designer/Compone
 import { TypographyScale } from "@/components/primitives/designer/TypographyScale";
 import { ZeplinScreenList } from "@/components/primitives/designer/ZeplinScreenList";
 
-// ─── Shared Primitives ─────────────────────────────────────────────────────────
+// ── Shared Primitives ──────────────────────────────────────────────────────────
 import { KPICard } from "@/components/primitives/shared/KPICard";
 
-// ─── Component registry map ────────────────────────────────────────────────────
+// ── Engineer Primitives ────────────────────────────────────────────────────────
+import { AssignedTicketsPanel } from "@/components/primitives/engineer/AssignedTicketsPanel";
+import { OpenPullRequestsPanel } from "@/components/primitives/engineer/OpenPullRequestsPanel";
+import { RecentCommitsPanel } from "@/components/primitives/engineer/RecentCommitsPanel";
+import { MentionsCommentsPanel } from "@/components/primitives/engineer/MentionsCommentsPanel";
+import { DeploymentStatusPanel } from "@/components/primitives/engineer/DeploymentStatusPanel";
+import { BranchHealthPanel } from "@/components/primitives/engineer/BranchHealthPanel";
+import { FailingTestsPanel } from "@/components/primitives/engineer/FailingTestsPanel";
+import { PRReviewQueuePanel } from "@/components/primitives/engineer/PRReviewQueuePanel";
+import { TechnicalBlockersPanel } from "@/components/primitives/engineer/TechnicalBlockersPanel";
+
+// ── CTO Primitives ─────────────────────────────────────────────────────────────
+import { ExecutiveSummaryPanel } from "@/components/primitives/cto/ExecutiveSummaryPanel";
+import { ProductionHealthPanel } from "@/components/primitives/cto/ProductionHealthPanel";
+import { DeliveryRiskPanel } from "@/components/primitives/cto/DeliveryRiskPanel";
+import { EngineerWorkloadPanel } from "@/components/primitives/cto/EngineerWorkloadPanel";
+import { MilestoneTrackerPanel } from "@/components/primitives/cto/MilestoneTrackerPanel";
+import { OpenBlockersPanel } from "@/components/primitives/cto/OpenBlockersPanel";
+import { SprintCompletionRatePanel } from "@/components/primitives/cto/SprintCompletionRatePanel";
+import { ProductionErrorRatePanel } from "@/components/primitives/cto/ProductionErrorRatePanel";
+import { ProjectHealthCard } from "@/components/primitives/cto/ProjectHealthCard";
+
+// ── Component registry ─────────────────────────────────────────────────────────
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const COMPONENT_MAP: Record<string, React.ComponentType<any>> = {
@@ -70,22 +89,29 @@ const COMPONENT_MAP: Record<string, React.ComponentType<any>> = {
   ZeplinScreenList,
   // Shared
   KPICard,
+  // Engineer
+  AssignedTicketsPanel,
+  OpenPullRequestsPanel,
+  RecentCommitsPanel,
+  MentionsCommentsPanel,
+  DeploymentStatusPanel,
+  BranchHealthPanel,
+  FailingTestsPanel,
+  PRReviewQueuePanel,
+  TechnicalBlockersPanel,
+  // CTO
+  ExecutiveSummaryPanel,
+  ProductionHealthPanel,
+  DeliveryRiskPanel,
+  EngineerWorkloadPanel,
+  MilestoneTrackerPanel,
+  OpenBlockersPanel,
+  SprintCompletionRatePanel,
+  ProductionErrorRatePanel,
+  ProjectHealthCard,
 };
 
-// ─── Large primitives (get taller loading skeleton) ───────────────────────────
-
-const LARGE_PRIMITIVES = new Set([
-  "SprintTimeline",
-  "KanbanBoard",
-  "FigmaFileList",
-  "RoadmapView",
-  "BurndownChart",
-  "SprintListView",
-  "DesignTokenGrid",
-  "ZeplinScreenList",
-]);
-
-// ─── Component ─────────────────────────────────────────────────────────────────
+// ── Component ──────────────────────────────────────────────────────────────────
 
 interface PrimitiveRendererProps {
   config: PrimitiveConfig;
@@ -94,12 +120,10 @@ interface PrimitiveRendererProps {
 export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
   const { primitive, status, data, props } = config;
 
-  // Loading state — show skeleton
   if (status === "loading") {
     return <LoadingSkeleton primitiveName={primitive} />;
   }
 
-  // Error state
   if (status === "error") {
     return (
       <div className="rounded-xl border border-danger/30 bg-danger/5 p-4 text-sm text-danger/70">
@@ -108,7 +132,6 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
     );
   }
 
-  // Empty state (connector not connected)
   if (status === "empty") {
     return (
       <div className="rounded-xl border border-dashed border-border/30 p-6 text-center text-xs text-textmuted">
@@ -117,19 +140,38 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
     );
   }
 
-  // Look up the component
   const Component = COMPONENT_MAP[primitive];
 
   if (!Component) {
-    console.warn(`[PrimitiveRenderer] Unknown primitive: ${primitive}`);
     return null;
   }
 
-  // Render with merged props + data
   return <Component {...props} data={data} status={status} />;
 }
 
-// ─── Loading skeleton ──────────────────────────────────────────────────────────
+// ── Loading skeleton ───────────────────────────────────────────────────────────
+
+const LARGE_PRIMITIVES = new Set([
+  // PM
+  "SprintTimeline",
+  "KanbanBoard",
+  "RoadmapView",
+  "BurndownChart",
+  "SprintListView",
+  // Designer
+  "FigmaFileList",
+  "DesignTokenGrid",
+  "ZeplinScreenList",
+  // Engineer
+  "OpenPullRequestsPanel",
+  "AssignedTicketsPanel",
+  // CTO
+  "ExecutiveSummaryPanel",
+  "ProjectHealthCard",
+  "DeliveryRiskPanel",
+  "MilestoneTrackerPanel",
+  "ProductionHealthPanel",
+]);
 
 function LoadingSkeleton({ primitiveName }: { primitiveName: string }) {
   const isLarge = LARGE_PRIMITIVES.has(primitiveName);

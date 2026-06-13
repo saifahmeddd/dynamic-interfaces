@@ -35,6 +35,21 @@ import {
   getClickUpBlockerDetails,
   getClickUpDemoToken,
 } from "@/lib/connectors/clickup";
+import {
+  getGitHubToken,
+  getAssignedPRs,
+  getReviewRequestedPRs,
+} from "@/lib/connectors/github";
+import {
+  getLinearToken,
+  getAssignedIssues,
+  getBlockedIssues,
+  getCycleVelocity,
+} from "@/lib/connectors/linear";
+import {
+  getSentryToken,
+  getUnresolvedIssues,
+} from "@/lib/connectors/sentry";
 import type { IntentProfile, MCPProvider, Role } from "@/types";
 
 // ─── Token resolution ──────────────────────────────────────────────────────────
@@ -45,7 +60,8 @@ async function resolveToken(
   demoFallback: string | null
 ): Promise<string | null> {
   try {
-    let supabase: any;
+    type SupabaseClient = Awaited<ReturnType<typeof createAdminClient>>;
+    let supabase: SupabaseClient;
     try {
       supabase = await createAdminClient();
     } catch {
@@ -53,7 +69,7 @@ async function resolveToken(
       const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
       if (supabaseUrl && supabaseSecretKey) {
         const { createClient } = await import("@supabase/supabase-js");
-        supabase = createClient(supabaseUrl, supabaseSecretKey);
+        supabase = createClient(supabaseUrl, supabaseSecretKey) as SupabaseClient;
       } else {
         return demoFallback;
       }
@@ -68,8 +84,7 @@ async function resolveToken(
 
     if (error || !data) return demoFallback;
     return (data as { access_token: string }).access_token;
-  } catch (err) {
-    console.warn(`[roleProfiler] resolveToken warning:`, err);
+  } catch {
     return demoFallback;
   }
 }
@@ -318,6 +333,177 @@ async function buildDesignerIntentProfile(userId: string): Promise<{
   };
 }
 
+// ─── Engineer context profiler ─────────────────────────────────────────────────
+
+async function buildEngineerIntentProfile(_userId: string): Promise<{
+  intentProfile: IntentProfile;
+  tokens: Record<string, string | null>;
+}> {
+  const githubToken = getGitHubToken();
+  const linearToken = getLinearToken();
+  const sentryToken = getSentryToken();
+
+  const contextSignals: Record<string, unknown> = {
+    githubConnected: Boolean(githubToken),
+    linearConnected: Boolean(linearToken),
+    sentryConnected: Boolean(sentryToken),
+  };
+
+  const calls: Promise<void>[] = [];
+
+  if (githubToken) {
+    calls.push(
+      Promise.allSettled([
+        getAssignedPRs(githubToken),
+        getReviewRequestedPRs(githubToken),
+      ]).then(([assignedResult, reviewResult]) => {
+        if (assignedResult.status === "fulfilled") {
+          contextSignals.openPRs = assignedResult.value.length;
+        }
+        if (reviewResult.status === "fulfilled") {
+          contextSignals.reviewRequestedPRs = reviewResult.value.length;
+        }
+      })
+    );
+  }
+
+  if (linearToken) {
+    calls.push(
+      Promise.allSettled([
+        getAssignedIssues(linearToken),
+        getBlockedIssues(linearToken),
+      ]).then(([assignedResult, blockedResult]) => {
+        if (assignedResult.status === "fulfilled") {
+          contextSignals.assignedIssues = assignedResult.value.length;
+          contextSignals.urgentIssues = assignedResult.value.filter(
+            (i) => i.priority === "urgent"
+          ).length;
+        }
+        if (blockedResult.status === "fulfilled") {
+          contextSignals.blockedIssues = blockedResult.value.length;
+        }
+      })
+    );
+  }
+
+  if (sentryToken) {
+    calls.push(
+      getUnresolvedIssues(sentryToken)
+        .then((issues) => {
+          contextSignals.unresolvedErrors = issues.length;
+          contextSignals.fatalErrors = issues.filter((i) => i.level === "fatal").length;
+        })
+        .catch(() => {})
+    );
+  }
+
+  await Promise.allSettled(calls);
+
+  const blocked = (contextSignals.blockedIssues as number) ?? 0;
+  const fatal = (contextSignals.fatalErrors as number) ?? 0;
+  const urgent = (contextSignals.urgentIssues as number) ?? 0;
+  const reviewPRs = (contextSignals.reviewRequestedPRs as number) ?? 0;
+
+  let urgencyLevel: IntentProfile["urgencyLevel"] = 2;
+  if (fatal > 0 || blocked > 3) urgencyLevel = 4;
+  else if (blocked > 0 || urgent > 2 || reviewPRs > 5) urgencyLevel = 3;
+  else if (blocked === 0 && fatal === 0 && urgent === 0) urgencyLevel = 1;
+
+  const focusMode: IntentProfile["focusMode"] =
+    fatal > 0 ? "monitoring"
+    : blocked > 0 ? "monitoring"
+    : reviewPRs > 3 ? "reviewing"
+    : "planning";
+
+  return {
+    intentProfile: {
+      role: "engineer" as Role,
+      focusMode,
+      urgencyLevel,
+      contextSignals,
+      timestamp: Date.now(),
+    },
+    tokens: { github: githubToken, linear: linearToken, sentry: sentryToken },
+  };
+}
+
+// ─── CTO context profiler ──────────────────────────────────────────────────────
+
+async function buildCTOIntentProfile(_userId: string): Promise<{
+  intentProfile: IntentProfile;
+  tokens: Record<string, string | null>;
+}> {
+  const githubToken = getGitHubToken();
+  const linearToken = getLinearToken();
+  const sentryToken = getSentryToken();
+
+  const contextSignals: Record<string, unknown> = {
+    githubConnected: Boolean(githubToken),
+    linearConnected: Boolean(linearToken),
+    sentryConnected: Boolean(sentryToken),
+  };
+
+  const calls: Promise<void>[] = [];
+
+  if (linearToken) {
+    calls.push(
+      Promise.allSettled([
+        getCycleVelocity(linearToken),
+        getBlockedIssues(linearToken),
+      ]).then(([velocityResult, blockedResult]) => {
+        if (velocityResult.status === "fulfilled" && velocityResult.value.length > 1) {
+          const pts = velocityResult.value.map((v) => v.points);
+          const recent = pts.slice(-2);
+          contextSignals.velocityTrend = recent.length === 2 ? recent[1] - recent[0] : 0;
+          contextSignals.avgVelocity = Math.round(pts.reduce((s, p) => s + p, 0) / pts.length);
+        }
+        if (blockedResult.status === "fulfilled") {
+          contextSignals.teamBlockers = blockedResult.value.length;
+        }
+      })
+    );
+  }
+
+  if (sentryToken) {
+    calls.push(
+      getUnresolvedIssues(sentryToken)
+        .then((issues) => {
+          contextSignals.productionErrors = issues.length;
+          contextSignals.fatalErrors = issues.filter((i) => i.level === "fatal").length;
+        })
+        .catch(() => {})
+    );
+  }
+
+  await Promise.allSettled(calls);
+
+  const fatal = (contextSignals.fatalErrors as number) ?? 0;
+  const blockers = (contextSignals.teamBlockers as number) ?? 0;
+  const velocityTrend = (contextSignals.velocityTrend as number) ?? 0;
+
+  let urgencyLevel: IntentProfile["urgencyLevel"] = 2;
+  if (fatal > 0 || blockers > 5) urgencyLevel = 4;
+  else if (blockers > 2 || velocityTrend < -10) urgencyLevel = 3;
+  else if (velocityTrend > 5 && fatal === 0 && blockers === 0) urgencyLevel = 1;
+
+  const focusMode: IntentProfile["focusMode"] =
+    fatal > 0 ? "monitoring"
+    : blockers > 3 ? "monitoring"
+    : velocityTrend < -5 ? "planning"
+    : "reviewing";
+
+  return {
+    intentProfile: {
+      role: "cto" as Role,
+      focusMode,
+      urgencyLevel,
+      contextSignals,
+      timestamp: Date.now(),
+    },
+    tokens: { github: githubToken, linear: linearToken, sentry: sentryToken },
+  };
+}
+
 // ─── Node export ───────────────────────────────────────────────────────────────
 
 export async function roleProfilerNode(
@@ -329,27 +515,28 @@ export async function roleProfilerNode(
   });
 
   const { role, userId } = state;
-  console.log(`[roleProfiler] Invoking role profiler node for role: ${role}, userId: ${userId}`);
 
   try {
     if (role === "pm") {
       const { intentProfile, tokens } = await buildPMIntentProfile(userId);
-      console.log(`[roleProfiler] Resolved ClickUp token present: ${Boolean(tokens.clickup)}`);
-      console.log(`[roleProfiler] Aggregated PM context signals:\n${JSON.stringify(intentProfile.contextSignals, null, 2)}`);
-      console.log(`[roleProfiler] Derived states - focusMode: ${intentProfile.focusMode}, urgencyLevel: ${intentProfile.urgencyLevel}`);
       return { intentProfile, tokens };
     }
 
     if (role === "designer") {
       const { intentProfile, tokens } = await buildDesignerIntentProfile(userId);
-      console.log(`[roleProfiler] Resolved tokens - Figma: ${Boolean(tokens.figma)}, Zeplin: ${Boolean(tokens.zeplin)}`);
-      console.log(`[roleProfiler] Aggregated Designer context signals:\n${JSON.stringify(intentProfile.contextSignals, null, 2)}`);
-      console.log(`[roleProfiler] Derived states - focusMode: ${intentProfile.focusMode}, urgencyLevel: ${intentProfile.urgencyLevel}`);
       return { intentProfile, tokens };
     }
 
-    // Unknown role — return minimal profile
-    console.warn(`[roleProfiler] Unknown role: ${role}. Returning minimal profile.`);
+    if (role === "engineer") {
+      const { intentProfile, tokens } = await buildEngineerIntentProfile(userId);
+      return { intentProfile, tokens };
+    }
+
+    if (role === "cto") {
+      const { intentProfile, tokens } = await buildCTOIntentProfile(userId);
+      return { intentProfile, tokens };
+    }
+
     return {
       intentProfile: {
         role,
@@ -360,14 +547,13 @@ export async function roleProfilerNode(
       },
       tokens: {},
     };
-  } catch (err) {
-    console.error("[roleProfiler] Unexpected error:", err);
+  } catch {
     return {
       intentProfile: {
         role,
         focusMode: "planning",
         urgencyLevel: 2,
-        contextSignals: { error: String(err) },
+        contextSignals: {},
         timestamp: Date.now(),
       },
       tokens: {},

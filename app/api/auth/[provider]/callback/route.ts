@@ -27,45 +27,49 @@ interface TokenResponse {
 }
 
 async function exchangeCodeForTokens(
-  provider: MCPProvider,
+  provider: "figma" | "clickup" | "zeplin",
   code: string,
   codeVerifier: string,
   redirectUri: string
 ): Promise<TokenResponse> {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
-  const tokenUrls: Record<MCPProvider, string> = {
+  type OAuthProvider = "figma" | "clickup" | "zeplin";
+
+  const tokenUrls: Record<OAuthProvider, string> = {
     figma: "https://api.figma.com/v1/oauth/token",
     clickup: "https://api.clickup.com/api/v2/oauth/token",
     zeplin: "https://api.zeplin.dev/v1/oauth/token",
   };
 
-  const clientIds: Record<MCPProvider, string> = {
+  const clientIds: Record<OAuthProvider, string> = {
     figma: process.env.FIGMA_CLIENT_ID ?? "",
     clickup: process.env.CLICKUP_CLIENT_ID ?? "",
     zeplin: process.env.ZEPLIN_CLIENT_ID ?? "",
   };
 
-  const clientSecrets: Record<MCPProvider, string> = {
+  const clientSecrets: Record<OAuthProvider, string> = {
     figma: process.env.FIGMA_CLIENT_SECRET ?? "",
     clickup: process.env.CLICKUP_CLIENT_SECRET ?? "",
     zeplin: process.env.ZEPLIN_CLIENT_SECRET ?? "",
   };
 
+  const oauthProvider = provider as OAuthProvider;
+
   const body = new URLSearchParams({
     grant_type: "authorization_code",
     code,
     redirect_uri: redirectUri,
-    client_id: clientIds[provider],
-    client_secret: clientSecrets[provider],
+    client_id: clientIds[oauthProvider],
+    client_secret: clientSecrets[oauthProvider],
   });
 
   // Add PKCE verifier for providers that support it
-  if (provider === "figma" || provider === "zeplin") {
+  if (oauthProvider === "figma" || oauthProvider === "zeplin") {
     body.set("code_verifier", codeVerifier);
   }
 
-  const response = await fetch(tokenUrls[provider], {
+  const response = await fetch(tokenUrls[oauthProvider], {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
@@ -118,7 +122,7 @@ export async function GET(
     return Response.redirect(`${appUrl}/connect?error=unknown_provider`);
   }
 
-  const mcpProvider = provider as MCPProvider;
+  const oauthProvider = provider as "figma" | "clickup" | "zeplin";
   const searchParams = request.nextUrl.searchParams;
   const code = searchParams.get("code");
   const returnedState = searchParams.get("state");
@@ -154,7 +158,7 @@ export async function GET(
 
   try {
     const tokenResponse = await exchangeCodeForTokens(
-      mcpProvider,
+      oauthProvider,
       code,
       codeVerifier,
       redirectUri
@@ -170,7 +174,7 @@ export async function GET(
     // In production, read from Supabase auth session
     const userId = "demo-user";
 
-    await storeToken(userId, mcpProvider, tokenResponse);
+    await storeToken(userId, oauthProvider, tokenResponse);
 
     return Response.redirect(
       `${appUrl}/connect?connected=${provider}${role ? `&role=${role}` : ""}`

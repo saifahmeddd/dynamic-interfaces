@@ -5,12 +5,6 @@
  * NIM is accessed through @langchain/openai's ChatOpenAI with a custom baseURL.
  *
  * Model: meta/llama-3.3-70b-instruct (configurable via NVIDIA_NIM_MODEL)
- * (Strong JSON adherence, fast, available on build.nvidia.com)
- *
- * Structured output is enforced via NIM's `guided_json` extra_body parameter —
- * this uses xgrammar constrained decoding, which is far more reliable than
- * prompt-only JSON requests.
- *
  * Retries once on parse failure, then falls back to role defaults.
  */
 
@@ -21,28 +15,18 @@ import type { LayoutSpec, PrimitiveConfig, SlotName, Role } from "@/types";
 
 // ─── NIM client ────────────────────────────────────────────────────────────────
 
-/**
- * ChatOpenAI pointed at the NVIDIA NIM API catalog.
- * NIM is OpenAI API-compatible — no custom SDK needed.
- * Get your nvapi- key at https://build.nvidia.com
- */
 const nim = new ChatOpenAI({
-  apiKey: process.env.NVIDIA_API_KEY,
+  apiKey: process.env.NVIDIA_NIM_API_KEY,
   configuration: {
     baseURL: "https://integrate.api.nvidia.com/v1",
   },
   model: process.env.NVIDIA_NIM_MODEL ?? "meta/llama-3.3-70b-instruct",
-  temperature: 0.1,   // Low temperature for deterministic JSON layout decisions
+  temperature: 0.1,
   maxTokens: 1024,
 });
 
-// ─── LayoutSpec JSON Schema (for guided_json constrained decoding) ─────────────
+// ─── LayoutSpec JSON Schema ────────────────────────────────────────────────────
 
-/**
- * NIM's `guided_json` parameter forces xgrammar-constrained generation.
- * The model CANNOT deviate from this schema at the token level.
- * This eliminates JSON parse errors entirely.
- */
 const LAYOUT_SPEC_SCHEMA = {
   type: "object",
   required: ["role", "reasoning", "slots"],
@@ -53,22 +37,10 @@ const LAYOUT_SPEC_SCHEMA = {
       type: "object",
       required: ["top-bar", "main-panel", "side-panel", "bottom-feed"],
       properties: {
-        "top-bar": {
-          type: "array",
-          items: { $ref: "#/$defs/PrimitiveConfig" },
-        },
-        "main-panel": {
-          type: "array",
-          items: { $ref: "#/$defs/PrimitiveConfig" },
-        },
-        "side-panel": {
-          type: "array",
-          items: { $ref: "#/$defs/PrimitiveConfig" },
-        },
-        "bottom-feed": {
-          type: "array",
-          items: { $ref: "#/$defs/PrimitiveConfig" },
-        },
+        "top-bar": { type: "array", items: { $ref: "#/$defs/PrimitiveConfig" } },
+        "main-panel": { type: "array", items: { $ref: "#/$defs/PrimitiveConfig" } },
+        "side-panel": { type: "array", items: { $ref: "#/$defs/PrimitiveConfig" } },
+        "bottom-feed": { type: "array", items: { $ref: "#/$defs/PrimitiveConfig" } },
       },
     },
   },
@@ -86,6 +58,13 @@ const LAYOUT_SPEC_SCHEMA = {
 };
 
 // ─── Role defaults (fallback if NIM fails) ─────────────────────────────────────
+
+function primitiveConfig(
+  name: PrimitiveConfig["primitive"],
+  props: Record<string, unknown> = {}
+): PrimitiveConfig {
+  return { primitive: name, props, status: "loading" };
+}
 
 const ROLE_DEFAULTS: Record<Role, LayoutSpec["slots"]> = {
   pm: {
@@ -109,34 +88,63 @@ const ROLE_DEFAULTS: Record<Role, LayoutSpec["slots"]> = {
     "bottom-feed": [primitiveConfig("TypographyScale", {})],
   },
   engineer: {
-    "top-bar": [primitiveConfig("KPICard", {})],
-    "main-panel": [primitiveConfig("PRFeed", {})],
-    "side-panel": [primitiveConfig("PRReviewQueue", {})],
-    "bottom-feed": [primitiveConfig("BlockerList", {})],
+    "top-bar": [
+      primitiveConfig("KPICard", { label: "Open PRs", value: "—" }),
+      primitiveConfig("KPICard", { label: "Assigned Tickets", value: "—" }),
+      primitiveConfig("KPICard", { label: "Failing Tests", value: "—" }),
+    ],
+    "main-panel": [primitiveConfig("OpenPullRequestsPanel", {})],
+    "side-panel": [
+      primitiveConfig("AssignedTicketsPanel", {}),
+      primitiveConfig("ProductionErrorRatePanel", {}),
+    ],
+    "bottom-feed": [primitiveConfig("RecentCommitsPanel", {})],
   },
   cto: {
-    "top-bar": [primitiveConfig("KPICard", {})],
-    "main-panel": [primitiveConfig("VelocityGraph", {})],
-    "side-panel": [primitiveConfig("RiskMatrix", {})],
-    "bottom-feed": [primitiveConfig("MilestoneTracker", {})],
+    "top-bar": [
+      primitiveConfig("KPICard", { label: "Production Health", value: "—" }),
+      primitiveConfig("KPICard", { label: "Active Blockers", value: "—" }),
+      primitiveConfig("KPICard", { label: "Sprint Completion", value: "—" }),
+    ],
+    "main-panel": [primitiveConfig("ProjectHealthCard", {})],
+    "side-panel": [
+      primitiveConfig("EngineerWorkloadPanel", {}),
+      primitiveConfig("ProductionErrorRatePanel", {}),
+    ],
+    "bottom-feed": [primitiveConfig("SprintCompletionRatePanel", {})],
   },
 };
-
-function primitiveConfig(
-  name: PrimitiveConfig["primitive"],
-  props: Record<string, unknown> = {}
-): PrimitiveConfig {
-  return { primitive: name, props, status: "loading" };
-}
 
 // ─── System prompt builder ─────────────────────────────────────────────────────
 
 function buildSystemPrompt(role: Role): string {
   const registry = getRegistryForPrompt(role);
 
-  const roleBiases: Record<string, string> = {
-    pm: `
-ROLE BIASES FOR PM:
+  const slotGuidance: Record<Role, string> = {
+    pm: `SLOT CONSTRAINTS:
+- "top-bar": 1-3 small components (KPICard, TimeTrackingWidget, ComponentLibraryStatus)
+- "main-panel": exactly 1 large component (SprintTimeline, KanbanBoard, RoadmapView, SprintListView, BurndownChart)
+- "side-panel": 0-2 medium components
+- "bottom-feed": 0-1 medium components (omit if no relevant content exists)`,
+    designer: `SLOT CONSTRAINTS:
+- "top-bar": 1-3 small components (KPICard, AssetLibraryStatus, DesignHandoffStatus, ComponentLibraryStatus)
+- "main-panel": exactly 1 large component (FigmaFileList, DesignTokenGrid, ZeplinScreenList, DesignHandoffStatus)
+- "side-panel": 0-2 medium components
+- "bottom-feed": 0-1 medium components (omit if no relevant content exists)`,
+    engineer: `SLOT CONSTRAINTS:
+- "top-bar": 1-3 compact status components (KPICard for counts, CI status, blocker counts)
+- "main-panel": exactly 1 primary Engineer component (OpenPullRequestsPanel, AssignedTicketsPanel, TechnicalBlockersPanel)
+- "side-panel": 0-2 medium Engineer components (PRReviewQueuePanel, BranchHealthPanel, DeploymentStatusPanel, ProductionErrorRatePanel)
+- "bottom-feed": 0-1 activity component (RecentCommitsPanel, FailingTestsPanel, MentionsCommentsPanel)`,
+    cto: `SLOT CONSTRAINTS:
+- "top-bar": 1-3 compact executive KPI components (KPICard for production health, risk, sprint completion)
+- "main-panel": exactly 1 primary CTO component (ProjectHealthCard, ProductionHealthPanel, DeliveryRiskPanel, MilestoneTrackerPanel)
+- "side-panel": 0-2 medium CTO components (EngineerWorkloadPanel, OpenBlockersPanel, SprintCompletionRatePanel, ProductionErrorRatePanel)
+- "bottom-feed": 0-1 trend component (ProductionErrorRatePanel, SprintCompletionRatePanel, OpenBlockersPanel)`,
+  };
+
+  const roleBiases: Record<Role, string> = {
+    pm: `ROLE BIASES FOR PM:
 - If sprintDaysRemaining < 2: promote KanbanBoard to main-panel (sprint closing urgency)
 - If sprintDaysRemaining >= 2 AND totalTasks > 15: prefer SprintListView in main-panel for full task visibility
 - If blockedTasks > 0 OR topBlockerNames has entries: place BlockerFeed in side-panel
@@ -146,10 +154,8 @@ ROLE BIASES FOR PM:
 - If overdueTaskCount > 3: include TimeTrackingWidget in side-panel
 - If sprintPercentComplete < 20 AND sprintDaysRemaining > 7: prefer RoadmapView in main-panel
 - TimeTrackingWidget is always a valid top-bar item when sprint is active
-- Default main-panel: SprintTimeline
-`,
-    designer: `
-ROLE BIASES FOR DESIGNER:
+- Default main-panel: SprintTimeline`,
+    designer: `ROLE BIASES FOR DESIGNER:
 - If designTokenCount > 50: use DesignTokenGrid as main-panel
 - If designTokenCount > 50 AND componentCount > 20: add ComponentLibraryStatus in top-bar
 - If textStyleCount > 0 OR zeplinTextStyleCount > 0: add TypographyScale in side-panel or bottom-feed
@@ -160,25 +166,38 @@ ROLE BIASES FOR DESIGNER:
 - If figmaConnected AND designTokenCount === 0: always include FigmaFileList in main-panel
 - If zeplinConnected: always include DesignHandoffStatus or ZeplinScreenList
 - ComponentLibraryStatus is always a valid top-bar item when figmaConnected
-- Default main-panel: FigmaFileList
-`,
+- Default main-panel: FigmaFileList`,
+    engineer: `ROLE BIASES FOR ENGINEER:
+- If assignedIssues > 0: include AssignedTicketsPanel in main-panel or side-panel
+- If openPRs > 0: include OpenPullRequestsPanel in main-panel or side-panel
+- If reviewRequestedPRs > 0: include PRReviewQueuePanel in side-panel
+- If recentCommits > 0: include RecentCommitsPanel in bottom-feed
+- If blockedIssues > 0: include TechnicalBlockersPanel in side-panel or bottom-feed
+- If unresolvedErrors > 0: include ProductionErrorRatePanel in side-panel
+- If fatalErrors > 0: promote ProductionErrorRatePanel to main-panel
+- If assignedIssues > 6 AND openPRs === 0: use AssignedTicketsPanel as main-panel
+- Default main-panel: OpenPullRequestsPanel
+- Do NOT include CTO-only primitives: ProductionHealthPanel, EngineerWorkloadPanel, DeliveryRiskPanel, ProjectHealthCard`,
+    cto: `ROLE BIASES FOR CTO:
+- If fatalErrors > 0: promote ProductionHealthPanel to main-panel
+- If unresolvedErrors > 0: always include ProductionErrorRatePanel in side-panel or bottom-feed
+- If teamBlockers > 0: include OpenBlockersPanel in side-panel
+- Always include EngineerWorkloadPanel in side-panel or bottom-feed
+- If milestones exist: include MilestoneTrackerPanel in main-panel or side-panel
+- Default main-panel: ProjectHealthCard
+- Do NOT include Engineer-only primitives: AssignedTicketsPanel, OpenPullRequestsPanel, RecentCommitsPanel, PRReviewQueuePanel, BranchHealthPanel, FailingTestsPanel`,
   };
 
   return `You are a dashboard layout planner for a ${role.toUpperCase()} role dashboard.
 
-Your job: given context signals about the user's current work state, decide
-which UI primitives to place in which dashboard slots.
+Your job: given context signals about the user's current work state, decide which UI primitives to place in which dashboard slots.
 
 AVAILABLE PRIMITIVES (JSON):
 ${registry}
 
-SLOT CONSTRAINTS:
-- "top-bar": 1-3 small components (KPICard, AssetLibraryStatus, DesignHandoffStatus, TimeTrackingWidget, ComponentLibraryStatus)
-- "main-panel": exactly 1 large component
-- "side-panel": 0-2 medium/small components
-- "bottom-feed": 0-1 medium components (omit if no relevant content exists)
+${slotGuidance[role]}
 
-${roleBiases[role] ?? ""}
+${roleBiases[role]}
 
 RULES:
 1. Only use primitives from the registry above that are valid for the ${role} role
@@ -186,11 +205,14 @@ RULES:
 3. Every primitive name MUST be an exact match from the registry
 4. Set status to "loading" for all primitives
 5. The "reasoning" field should be 1-2 concise sentences explaining your choices
+6. Each primitive name must appear ONLY ONCE across ALL slots — never repeat a primitive in multiple slots
+7. Prefer primitives that have live connector signals in the context signals provided
+8. If a connector has no data, do not choose primitives that depend only on that connector unless no better role-valid primitive exists
 
 Output ONLY the JSON object. No explanation, no markdown.`;
 }
 
-// ─── NIM call with guided_json ─────────────────────────────────────────────────
+// ─── NIM call ──────────────────────────────────────────────────────────────────
 
 async function callNIMForLayout(
   role: Role,
@@ -204,15 +226,7 @@ Urgency level: ${intentProfile?.urgencyLevel ?? 2}/5
 
 Choose the best layout for this user right now.`;
 
-  console.log(`[layoutPlanner] Contacting NVIDIA NIM model: ${process.env.NVIDIA_NIM_MODEL ?? "meta/llama-3.3-70b-instruct"}`);
-  console.log(`[layoutPlanner] User Context Signals sent to LLM:\n${userMessage}`);
-
   async function attempt(): Promise<LayoutSpec | null> {
-    /**
-     * LangChain's ChatOpenAI passes extra_body through to NIM.
-     * guided_json enables xgrammar constrained decoding — the model
-     * physically cannot output invalid JSON for our schema.
-     */
     const response = await nim.invoke(
       [
         { role: "system", content: buildSystemPrompt(role) },
@@ -235,7 +249,6 @@ Choose the best layout for this user right now.`;
         ? response.content
         : (response.content[0] as { text?: string })?.text ?? "";
 
-    // Strip markdown code fences if present (defensive)
     const clean = rawText
       .replace(/```json\s*/g, "")
       .replace(/```\s*/g, "")
@@ -251,18 +264,11 @@ Choose the best layout for this user right now.`;
   }
 
   try {
-    const planned = await attempt();
-    console.log(`[layoutPlanner] ✓ LLM planned successfully. Reasoning: "${planned?.reasoning}"`);
-    console.log(`[layoutPlanner] planned layout slots:\n${JSON.stringify(planned?.slots, null, 2)}`);
-    return planned;
-  } catch (firstErr) {
-    console.warn("[layoutPlanner/NIM] First attempt failed:", firstErr);
+    return await attempt();
+  } catch {
     try {
-      const planned = await attempt();
-      console.log(`[layoutPlanner] ✓ LLM planned successfully on retry. Reasoning: "${planned?.reasoning}"`);
-      return planned;
-    } catch (secondErr) {
-      console.error("[layoutPlanner/NIM] Both attempts failed:", secondErr);
+      return await attempt();
+    } catch {
       return null;
     }
   }
@@ -279,14 +285,11 @@ export async function layoutPlannerNode(
   });
 
   const { role, intentProfile } = state;
-  console.log(`[layoutPlanner] Invoking layout planner node for role: ${role}`);
 
   const layoutSpec = await callNIMForLayout(role, intentProfile);
 
   if (!layoutSpec) {
-    console.warn("[layoutPlanner] NIM unavailable — using fallback defaults for role:", role);
     const defaultSlots = ROLE_DEFAULTS[role] ?? ROLE_DEFAULTS.pm;
-    console.log(`[layoutPlanner] Fallback slots:\n${JSON.stringify(defaultSlots, null, 2)}`);
     return {
       layoutSpec: {
         role,

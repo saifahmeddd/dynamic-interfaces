@@ -47,25 +47,36 @@ type DesignerPrimitiveName =
   | "TypographyScale"
   | "ZeplinScreenList";
 
-/** Engineer/CTO primitives — defined here for type-compatibility, built by teammate */
-type EngineerCTOPrimitiveName =
-  | "PRFeed"
-  | "PRReviewQueue"
-  | "IssueQueue"
-  | "BlockerList"
-  | "SentryAlertFeed"
-  | "VelocityGraph"
-  | "RiskMatrix"
-  | "BurndownChart"
-  | "TeamCapacityBar"
-  | "MilestoneTracker"
-  | "ThroughputChart";
+/** Engineer primitives */
+type EngineerPrimitiveName =
+  | "AssignedTicketsPanel"
+  | "OpenPullRequestsPanel"
+  | "RecentCommitsPanel"
+  | "MentionsCommentsPanel"
+  | "DeploymentStatusPanel"
+  | "BranchHealthPanel"
+  | "FailingTestsPanel"
+  | "PRReviewQueuePanel"
+  | "TechnicalBlockersPanel";
+
+/** CTO primitives */
+type CTOPrimitiveName =
+  | "ExecutiveSummaryPanel"
+  | "ProductionHealthPanel"
+  | "DeliveryRiskPanel"
+  | "EngineerWorkloadPanel"
+  | "MilestoneTrackerPanel"
+  | "OpenBlockersPanel"
+  | "SprintCompletionRatePanel"
+  | "ProductionErrorRatePanel"
+  | "ProjectHealthCard";
 
 export type PrimitiveName =
   | SharedPrimitiveName
   | PMPrimitiveName
   | DesignerPrimitiveName
-  | EngineerCTOPrimitiveName;
+  | EngineerPrimitiveName
+  | CTOPrimitiveName;
 
 // ─── Agent State Types ────────────────────────────────────────────────────────
 
@@ -166,6 +177,8 @@ export interface MilestoneItem {
   status: "on_track" | "at_risk" | "slipped";
   owner: string;
   percentComplete: number;
+  name?: string;
+  progress?: number;
 }
 
 export interface VelocityPoint {
@@ -370,7 +383,7 @@ export interface ZeplinDesignTokenSummary {
 
 // ─── MCP Integration ──────────────────────────────────────────────────────────
 
-export type MCPProvider = "figma" | "clickup" | "zeplin";
+export type MCPProvider = "figma" | "clickup" | "zeplin" | "github" | "linear" | "sentry";
 
 export interface MCPIntegration {
   id: string;
@@ -390,4 +403,183 @@ export interface OAuthState {
   state: string;
   provider: MCPProvider;
   redirectUri: string;
+}
+
+// ─── Engineer / CTO Data Types ────────────────────────────────────────────────
+
+export interface PRItem {
+  id: string;
+  title: string;
+  repo: string;
+  status: "open" | "draft" | "review_requested";
+  ciStatus: "passing" | "failing" | "pending";
+  createdAt: string;
+  url: string;
+}
+
+export interface IssueItem {
+  id: string;
+  title: string;
+  priority: "urgent" | "high" | "medium" | "low";
+  status: string;
+  assignee?: string;
+  dueDate?: string;
+  url?: string;
+}
+
+export interface SentryIssue {
+  id: string;
+  title: string;
+  level: "fatal" | "error" | "warning";
+  count: number;
+  project: string;
+  firstSeen?: string;
+  lastSeen: string;
+  url?: string;
+}
+
+// Legacy types used by lib/connectors/linear.ts and lib/connectors/github.ts
+// and the old flat primitives in components/primitives/*.tsx
+
+export interface VelocityDataPoint {
+  cycle: string;
+  points: number;
+}
+
+export interface RiskMatrixItem {
+  project: string;
+  risk: "low" | "medium" | "high";
+  daysOverdue: number;
+  status: string;
+  owner: string;
+}
+
+export interface BurndownDataPoint {
+  day: string;
+  remaining: number;
+  ideal: number;
+}
+
+export interface TeamMemberCapacity {
+  name: string;
+  issueCount: number;
+  capacity: "under" | "normal" | "over";
+}
+
+export interface ThroughputDataPoint {
+  week: string;
+  merged: number;
+}
+
+export interface SprintCompletionDataPoint {
+  sprint: string;
+  committed: number;
+  completed: number;
+  completionRate: number;
+}
+
+export interface CommitItem {
+  sha: string;
+  message: string;
+  repo: string;
+  branch: string;
+  authoredAt: string;
+}
+
+export interface DeploymentItem {
+  id: string;
+  environment: "production" | "staging" | "preview";
+  status: "success" | "failed" | "in_progress" | "cancelled";
+  service: string;
+  branch: string;
+  deployedAt: string;
+  triggeredBy: string;
+}
+
+export interface ServiceHealth {
+  service: string;
+  status: "healthy" | "degraded" | "down";
+  errorRate: number;
+  p50Latency: number;
+  p99Latency: number;
+  uptime: number;
+}
+
+// ─── Engineer Primitive Data Types ────────────────────────────────────────────
+
+export interface AssignedTicket {
+  id: string;
+  title: string;
+  priority: "urgent" | "high" | "medium" | "low";
+  status: string;
+  dueDate?: string;
+  url?: string;
+}
+
+export interface BranchHealth {
+  branch: string;
+  repo: string;
+  status: "healthy" | "failing" | "stale";
+  lastCommit: string;
+  openPRs: number;
+}
+
+export interface FailingTest {
+  id: string;
+  name: string;
+  repo: string;
+  branch: string;
+  failedAt: string;
+  url?: string;
+}
+
+export interface MentionItem {
+  id: string;
+  body: string;
+  author: string;
+  repo: string;
+  url: string;
+  createdAt: string;
+  type: "pr_comment" | "issue_comment" | "review";
+}
+
+// ─── CTO Primitive Data Types ─────────────────────────────────────────────────
+
+export interface ExecutiveSummary {
+  openPRs: number;
+  activeBlockers: number;
+  productionErrors: number;
+  sprintProgress: number;
+  teamMembersOver: number;
+}
+
+export interface DeliveryRiskItem {
+  project: string;
+  owner: string;
+  riskLevel: "low" | "medium" | "high" | "critical";
+  daysOverdue: number;
+  progress: number;
+  targetDate: string;
+}
+
+export interface SprintCompletionPoint {
+  sprint: string;
+  committed: number;
+  completed: number;
+  rate: number;
+}
+
+export interface ErrorRateTrend {
+  time: string;
+  errors: number;
+}
+
+export interface ProjectHealth {
+  id: string;
+  name: string;
+  status: "on_track" | "at_risk" | "off_track" | "completed";
+  progress: number;
+  owner: string;
+  targetDate: string;
+  openIssues: number;
 }
