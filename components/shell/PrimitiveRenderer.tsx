@@ -19,6 +19,12 @@ import { KanbanBoard } from "@/components/primitives/pm/KanbanBoard";
 import { DependencyGraph } from "@/components/primitives/pm/DependencyGraph";
 import { RoadmapView } from "@/components/primitives/pm/RoadmapView";
 import { TeamVelocityWidget } from "@/components/primitives/pm/TeamVelocityWidget";
+// Phase 2 PM
+import { BurndownChart } from "@/components/primitives/pm/BurndownChart";
+import { SprintListView } from "@/components/primitives/pm/SprintListView";
+import { BlockerFeed } from "@/components/primitives/pm/BlockerFeed";
+import { TimeTrackingWidget } from "@/components/primitives/pm/TimeTrackingWidget";
+import { TagDistributionChart } from "@/components/primitives/pm/TagDistributionChart";
 
 // ─── Designer Primitives ───────────────────────────────────────────────────────
 import { FigmaFileList } from "@/components/primitives/designer/FigmaFileList";
@@ -26,6 +32,11 @@ import { DesignHandoffStatus } from "@/components/primitives/designer/DesignHand
 import { DesignChecklistPanel } from "@/components/primitives/designer/DesignChecklistPanel";
 import { AnnotationFeed } from "@/components/primitives/designer/AnnotationFeed";
 import { AssetLibraryStatus } from "@/components/primitives/designer/AssetLibraryStatus";
+// Phase 2 Designer
+import { DesignTokenGrid } from "@/components/primitives/designer/DesignTokenGrid";
+import { ComponentLibraryStatus } from "@/components/primitives/designer/ComponentLibraryStatus";
+import { TypographyScale } from "@/components/primitives/designer/TypographyScale";
+import { ZeplinScreenList } from "@/components/primitives/designer/ZeplinScreenList";
 
 // ─── Shared Primitives ─────────────────────────────────────────────────────────
 import { KPICard } from "@/components/primitives/shared/KPICard";
@@ -34,21 +45,45 @@ import { KPICard } from "@/components/primitives/shared/KPICard";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const COMPONENT_MAP: Record<string, React.ComponentType<any>> = {
-  // PM
+  // PM — existing
   SprintTimeline,
   KanbanBoard,
   DependencyGraph,
   RoadmapView,
   TeamVelocityWidget,
-  // Designer
+  // PM — Phase 2
+  BurndownChart,
+  SprintListView,
+  BlockerFeed,
+  TimeTrackingWidget,
+  TagDistributionChart,
+  // Designer — existing
   FigmaFileList,
   DesignHandoffStatus,
   DesignChecklistPanel,
   AnnotationFeed,
   AssetLibraryStatus,
+  // Designer — Phase 2
+  DesignTokenGrid,
+  ComponentLibraryStatus,
+  TypographyScale,
+  ZeplinScreenList,
   // Shared
   KPICard,
 };
+
+// ─── Large primitives (get taller loading skeleton) ───────────────────────────
+
+const LARGE_PRIMITIVES = new Set([
+  "SprintTimeline",
+  "KanbanBoard",
+  "FigmaFileList",
+  "RoadmapView",
+  "BurndownChart",
+  "SprintListView",
+  "DesignTokenGrid",
+  "ZeplinScreenList",
+]);
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 
@@ -97,13 +132,7 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
 // ─── Loading skeleton ──────────────────────────────────────────────────────────
 
 function LoadingSkeleton({ primitiveName }: { primitiveName: string }) {
-  // Taller skeletons for main-panel primitives
-  const isLarge = [
-    "SprintTimeline",
-    "KanbanBoard",
-    "FigmaFileList",
-    "RoadmapView",
-  ].includes(primitiveName);
+  const isLarge = LARGE_PRIMITIVES.has(primitiveName);
 
   return (
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 animate-pulse">

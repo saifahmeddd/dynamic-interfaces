@@ -16,14 +16,23 @@ import type { PrimitiveConfig, SlotName, PrimitiveName } from "@/types";
 import {
   getFigmaRecentFiles,
   getFigmaAllUnresolvedComments,
+  getFigmaAllDesignTokens,
+  getFigmaFileStyles,
 } from "@/lib/connectors/figma";
 import {
   getZeplinHandoffStatusAll,
   getZeplinStyleguideStatsFirst,
+  getZeplinAllDesignTokens,
+  getZeplinProjectScreens,
+  getZeplinProjects,
 } from "@/lib/connectors/zeplin";
 import {
   getClickUpWorkspaceTasks,
   getClickUpSprintStatus,
+  getClickUpListTasks,
+  getClickUpBlockerDetails,
+  getClickUpSprintBurndown,
+  getClickUpTagDistribution,
 } from "@/lib/connectors/clickup";
 
 // ─── Per-primitive data fetcher ────────────────────────────────────────────────
@@ -67,6 +76,38 @@ async function fetchDataForPrimitive(
         planned: 35,
       }));
 
+    // ── PM Phase 2 Primitives ─────────────────────────────────────────────────
+    case "BurndownChart":
+      if (!clickupToken) return null;
+      return getClickUpSprintStatus(clickupToken).then(async (sprint) => {
+        const listId = sprint?.listId ?? "demo-list-id";
+        return getClickUpSprintBurndown(listId, clickupToken);
+      });
+
+    case "SprintListView":
+      if (!clickupToken) return null;
+      return getClickUpSprintStatus(clickupToken).then((sprint) => {
+        if (sprint?.listId && sprint.listId !== "demo-list-id") {
+          return getClickUpListTasks(sprint.listId, clickupToken);
+        }
+        return getClickUpWorkspaceTasks(clickupToken);
+      });
+
+    case "BlockerFeed":
+      if (!clickupToken) return null;
+      return getClickUpBlockerDetails(clickupToken);
+
+    case "TimeTrackingWidget":
+      if (!clickupToken) return null;
+      return getClickUpSprintStatus(clickupToken).then(async (sprint) => {
+        const listId = sprint?.listId ?? "demo-list-id";
+        return getClickUpSprintBurndown(listId, clickupToken);
+      });
+
+    case "TagDistributionChart":
+      if (!clickupToken) return null;
+      return getClickUpTagDistribution(clickupToken);
+
     // ── Designer Primitives ────────────────────────────────────────────────────
     case "FigmaFileList":
       if (!figmaToken) return null;
@@ -95,6 +136,44 @@ async function fetchDataForPrimitive(
     case "AssetLibraryStatus":
       if (!zeplinToken) return null;
       return getZeplinStyleguideStatsFirst(zeplinToken);
+
+    // ── Designer Phase 2 Primitives ────────────────────────────────────────────
+    case "DesignTokenGrid": {
+      const [figmaTokens, zeplinTokens] = await Promise.allSettled([
+        figmaToken ? getFigmaAllDesignTokens(figmaToken) : Promise.resolve(null),
+        zeplinToken ? getZeplinAllDesignTokens(zeplinToken) : Promise.resolve(null),
+      ]);
+      return {
+        figma: figmaTokens.status === "fulfilled" ? figmaTokens.value : null,
+        zeplin: zeplinTokens.status === "fulfilled" ? zeplinTokens.value : null,
+      };
+    }
+
+    case "ComponentLibraryStatus":
+      if (!figmaToken) return null;
+      return getFigmaAllDesignTokens(figmaToken);
+
+    case "TypographyScale": {
+      const [figmaTokens, zeplinTokens] = await Promise.allSettled([
+        figmaToken ? getFigmaAllDesignTokens(figmaToken) : Promise.resolve(null),
+        zeplinToken ? getZeplinAllDesignTokens(zeplinToken) : Promise.resolve(null),
+      ]);
+      return {
+        figmaStyles: figmaTokens.status === "fulfilled" && figmaTokens.value
+          ? figmaTokens.value.styles.filter((s: { styleType: string }) => s.styleType === "TEXT")
+          : [],
+        zeplinStyles: zeplinTokens.status === "fulfilled" && zeplinTokens.value
+          ? zeplinTokens.value.textStyles
+          : [],
+      };
+    }
+
+    case "ZeplinScreenList": {
+      if (!zeplinToken) return null;
+      const projects = await getZeplinProjects(zeplinToken);
+      if (!projects.length) return null;
+      return getZeplinProjectScreens(projects[0].id, zeplinToken);
+    }
 
     // ── Shared ─────────────────────────────────────────────────────────────────
     case "KPICard":

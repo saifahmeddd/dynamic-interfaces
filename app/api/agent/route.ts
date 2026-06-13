@@ -56,7 +56,13 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Run the agent asynchronously (non-blocking)
+  // Run the agent asynchronously (non-blocking).
+  // The outer .catch() is a last-resort safety net: if any error escapes the
+  // internal try/catch (e.g. ECONNRESET from an aborted undici socket), it is
+  // caught here instead of becoming an uncaughtException at the process level.
+  const aborted = { current: false };
+  request.signal?.addEventListener("abort", () => { aborted.current = true; });
+
   const runAgent = async () => {
     try {
       await compiledAgent.invoke({
@@ -74,12 +80,18 @@ export async function POST(request: NextRequest) {
         streamWriter: emit,
       });
     } catch (err) {
-      console.error("[agent/route] Agent error:", err);
-      emit({
-        type: "AGENT_THINKING",
-        message: "Something went wrong — using defaults.",
-      });
-      emit({ type: "RUN_FINISHED" });
+      const isAbortError =
+        (err instanceof Error && (err.name === "AbortError" || (err as NodeJS.ErrnoException).code === "ECONNRESET"));
+      if (!isAbortError) {
+        console.error("[agent/route] Agent error:", err);
+      }
+      if (!aborted.current) {
+        emit({
+          type: "AGENT_THINKING",
+          message: "Something went wrong — using defaults.",
+        });
+        emit({ type: "RUN_FINISHED" });
+      }
     } finally {
       try {
         streamController.close();
@@ -89,8 +101,14 @@ export async function POST(request: NextRequest) {
     }
   };
 
-  // Fire and forget — response streams while agent runs
-  void runAgent();
+  void runAgent().catch((err) => {
+    const isAbortError =
+      err instanceof Error &&
+      (err.name === "AbortError" || (err as NodeJS.ErrnoException).code === "ECONNRESET");
+    if (!isAbortError) {
+      console.error("[agent/route] Unhandled runAgent error:", err);
+    }
+  });
 
   return new Response(stream, {
     headers: {

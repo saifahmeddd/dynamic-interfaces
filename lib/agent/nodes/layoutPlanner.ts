@@ -92,21 +92,21 @@ const ROLE_DEFAULTS: Record<Role, LayoutSpec["slots"]> = {
     "top-bar": [
       primitiveConfig("KPICard", { label: "Sprint Progress", value: "—" }),
       primitiveConfig("KPICard", { label: "Open Tasks", value: "—" }),
-      primitiveConfig("KPICard", { label: "Blockers", value: "—" }),
+      primitiveConfig("TimeTrackingWidget", {}),
     ],
     "main-panel": [primitiveConfig("SprintTimeline", {})],
-    "side-panel": [primitiveConfig("DependencyGraph", {})],
+    "side-panel": [primitiveConfig("BlockerFeed", {})],
     "bottom-feed": [primitiveConfig("TeamVelocityWidget", {})],
   },
   designer: {
     "top-bar": [
       primitiveConfig("KPICard", { label: "Open Files", value: "—" }),
-      primitiveConfig("KPICard", { label: "Unread Comments", value: "—" }),
+      primitiveConfig("ComponentLibraryStatus", {}),
       primitiveConfig("AssetLibraryStatus", {}),
     ],
     "main-panel": [primitiveConfig("FigmaFileList", {})],
     "side-panel": [primitiveConfig("DesignHandoffStatus", {})],
-    "bottom-feed": [primitiveConfig("AnnotationFeed", {})],
+    "bottom-feed": [primitiveConfig("TypographyScale", {})],
   },
   engineer: {
     "top-bar": [primitiveConfig("KPICard", {})],
@@ -138,18 +138,28 @@ function buildSystemPrompt(role: Role): string {
     pm: `
 ROLE BIASES FOR PM:
 - If sprintDaysRemaining < 2: promote KanbanBoard to main-panel (sprint closing urgency)
-- If blockedTasks > 0: place DependencyGraph in side-panel (blocker visibility)
-- If urgencyLevel >= 4: add a KPICard for "Blockers" in top-bar
-- If sprintPercentComplete < 20 AND many days remain: prefer RoadmapView in main-panel
+- If sprintDaysRemaining >= 2 AND totalTasks > 15: prefer SprintListView in main-panel for full task visibility
+- If blockedTasks > 0 OR topBlockerNames has entries: place BlockerFeed in side-panel
+- If urgencyLevel >= 4: add KPICard("Blockers") and TimeTrackingWidget in top-bar
+- If sprintVelocityRatio < 0.3 AND sprintDaysRemaining < 5: add BurndownChart to side-panel (team is behind)
+- If topTags has entries: add TagDistributionChart in bottom-feed
+- If overdueTaskCount > 3: include TimeTrackingWidget in side-panel
+- If sprintPercentComplete < 20 AND sprintDaysRemaining > 7: prefer RoadmapView in main-panel
+- TimeTrackingWidget is always a valid top-bar item when sprint is active
 - Default main-panel: SprintTimeline
 `,
     designer: `
 ROLE BIASES FOR DESIGNER:
+- If designTokenCount > 50: use DesignTokenGrid as main-panel
+- If designTokenCount > 50 AND componentCount > 20: add ComponentLibraryStatus in top-bar
+- If textStyleCount > 0 OR zeplinTextStyleCount > 0: add TypographyScale in side-panel or bottom-feed
+- If screensWithAnnotations > 3: prefer ZeplinScreenList as main-panel (over FigmaFileList)
 - If unresolvedComments > 10: promote AnnotationFeed to side-panel
-- If unresolvedComments === 0: do NOT include AnnotationFeed or DesignChecklistPanel in any slot. They must not be rendered at all.
+- If unresolvedComments === 0: do NOT include AnnotationFeed or DesignChecklistPanel in any slot
 - If screensReadyForDev > 5: promote DesignHandoffStatus to main-panel
-- If figmaConnected: always include FigmaFileList in main-panel or side-panel
-- If zeplinConnected: always include DesignHandoffStatus or AssetLibraryStatus
+- If figmaConnected AND designTokenCount === 0: always include FigmaFileList in main-panel
+- If zeplinConnected: always include DesignHandoffStatus or ZeplinScreenList
+- ComponentLibraryStatus is always a valid top-bar item when figmaConnected
 - Default main-panel: FigmaFileList
 `,
   };
@@ -163,9 +173,9 @@ AVAILABLE PRIMITIVES (JSON):
 ${registry}
 
 SLOT CONSTRAINTS:
-- "top-bar": 1-3 small components (KPICard, AssetLibraryStatus, DesignHandoffStatus)
-- "main-panel": exactly 1 large component (SprintTimeline, KanbanBoard, FigmaFileList, RoadmapView)
-- "side-panel": 0-2 medium components
+- "top-bar": 1-3 small components (KPICard, AssetLibraryStatus, DesignHandoffStatus, TimeTrackingWidget, ComponentLibraryStatus)
+- "main-panel": exactly 1 large component
+- "side-panel": 0-2 medium/small components
 - "bottom-feed": 0-1 medium components (omit if no relevant content exists)
 
 ${roleBiases[role] ?? ""}

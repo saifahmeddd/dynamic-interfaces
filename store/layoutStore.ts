@@ -16,6 +16,7 @@ import type {
   AGUIEvent,
   PrimitiveStatus,
   Role,
+  ChatMessage,
 } from "@/types";
 
 // ─── Store shape ───────────────────────────────────────────────────────────────
@@ -36,6 +37,9 @@ interface LayoutStore {
   // Agent metadata
   agent: AgentState;
 
+  // Chat history
+  chatMessages: ChatMessage[];
+
   // Core mutations
   mountPrimitive: (
     slot: SlotName,
@@ -43,6 +47,8 @@ interface LayoutStore {
   ) => void;
   setAgentState: (state: Partial<AgentState>) => void;
   resetLayout: () => void;
+  addChatMessage: (msg: ChatMessage) => void;
+  clearChat: () => void;
 
   // Process a raw AG-UI event from the SSE stream
   processEvent: (event: AGUIEvent) => void;
@@ -61,8 +67,14 @@ export const useLayoutStore = create<LayoutStore>((set) => ({
   role: null,
   slots: emptySlots(),
   agent: { thinking: false, message: null },
+  chatMessages: [],
 
   setRole: (role) => set({ role }),
+
+  addChatMessage: (msg) =>
+    set((state) => ({ chatMessages: [...state.chatMessages, msg] })),
+
+  clearChat: () => set({ chatMessages: [] }),
 
   mountPrimitive: (slot, config) =>
     set((state) => {
@@ -147,6 +159,26 @@ export const useLayoutStore = create<LayoutStore>((set) => ({
         }));
         break;
       }
+
+      case "CHAT_MESSAGE":
+        if (event.role && event.content) {
+          set((state) => ({
+            chatMessages: [
+              ...state.chatMessages,
+              {
+                role: event.role as "user" | "assistant",
+                content: event.content!,
+                timestamp: Date.now(),
+              },
+            ],
+          }));
+        }
+        break;
+
+      case "LAYOUT_UPDATED":
+        // Signal that a layout change occurred (can trigger animations)
+        set({ agent: { thinking: false, message: null } });
+        break;
 
       case "RUN_FINISHED":
         set({ agent: { thinking: false, message: null } });

@@ -75,6 +75,43 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
     dataSource: "clickup.sprints.velocity",
     size: "medium",
   },
+  // ── PM Phase 2 ─────────────────────────────────────────────────────────────
+  {
+    name: "SprintListView",
+    description:
+      "Sortable table of all tasks in the active sprint. Columns: name, assignee, status, priority, time estimate vs spent, tags. Best when totalTasks > 15 or when the PM needs to scan the full sprint at a glance.",
+    roleAffinity: ["pm"],
+    slots: ["main-panel"],
+    dataSource: "clickup.sprint.tasks",
+    size: "large",
+  },
+  {
+    name: "BlockerFeed",
+    description:
+      "Named list of actively blocked tasks with their dependency chain (what is blocking them, by name). Promote to side-panel when topBlockerNames is non-empty. Shows blocker age in days.",
+    roleAffinity: ["pm"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "clickup.tasks.blockers",
+    size: "medium",
+  },
+  {
+    name: "TimeTrackingWidget",
+    description:
+      "Sprint time tracking summary: estimated hours vs actual hours spent, with velocity ratio bar. Use in top-bar when sprintVelocityRatio < 0.3 (team behind) or > 0.9 (near complete). Compact view.",
+    roleAffinity: ["pm"],
+    slots: ["top-bar", "side-panel"],
+    dataSource: "clickup.sprint.time",
+    size: "small",
+  },
+  {
+    name: "TagDistributionChart",
+    description:
+      "Horizontal bar chart showing task count by tag (e.g. 'frontend', 'backend', 'bug', 'feature'). Use in side-panel or bottom-feed to show work type distribution across the sprint. Show when topTags has entries.",
+    roleAffinity: ["pm"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "clickup.tasks.tags",
+    size: "medium",
+  },
 
   // ─── Designer Primitives ───────────────────────────────────────────────────
   {
@@ -121,6 +158,43 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
     slots: ["top-bar", "side-panel"],
     dataSource: "zeplin.styleguides.components",
     size: "small",
+  },
+  // ── Designer Phase 2 ───────────────────────────────────────────────────────
+  {
+    name: "DesignTokenGrid",
+    description:
+      "Visual grid of design tokens from Figma variables and Zeplin colors. Shows color swatches grouped by collection, total token count, and text style samples. Use as main-panel when designTokenCount > 50.",
+    roleAffinity: ["designer"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "figma.variables + zeplin.tokens",
+    size: "large",
+  },
+  {
+    name: "ComponentLibraryStatus",
+    description:
+      "Figma component library health: total published components, stale count (not updated in 30 days), coverage percentage, collection names. Use in top-bar or side-panel when componentCount > 20.",
+    roleAffinity: ["designer"],
+    slots: ["top-bar", "side-panel"],
+    dataSource: "figma.components",
+    size: "small",
+  },
+  {
+    name: "TypographyScale",
+    description:
+      "Live typography scale showing all text styles from Figma and Zeplin: font family, size, weight, and a live preview string. Use in side-panel or bottom-feed when textStyleCount > 0.",
+    roleAffinity: ["designer"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "figma.styles + zeplin.textstyles",
+    size: "medium",
+  },
+  {
+    name: "ZeplinScreenList",
+    description:
+      "Tabular list of Zeplin screens with handoff status badge (Ready for Dev / In Dev / Implemented), annotation count, and last updated timestamp. Use as main-panel alternative when screensWithAnnotations > 3.",
+    roleAffinity: ["designer"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "zeplin.screens.list",
+    size: "large",
   },
 
   // ─── Engineer + CTO Primitives (teammate's branch) ─────────────────────────
@@ -185,11 +259,12 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
   },
   {
     name: "BurndownChart",
-    description: "Current sprint burndown with projected completion line",
-    roleAffinity: ["cto", "engineer"],
-    slots: ["side-panel"],
-    dataSource: "linear.cycles.current",
-    size: "medium",
+    description:
+      "Current sprint burndown with projected completion line. For PM role: sourced from ClickUp sprint time estimates vs spent. For CTO/Engineer: sourced from Linear cycle data.",
+    roleAffinity: ["cto", "engineer", "pm"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "clickup.sprint.burndown | linear.cycles.current",
+    size: "large",
   },
   {
     name: "TeamCapacityBar",

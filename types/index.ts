@@ -26,7 +26,13 @@ type PMPrimitiveName =
   | "KanbanBoard"
   | "DependencyGraph"
   | "RoadmapView"
-  | "TeamVelocityWidget";
+  | "TeamVelocityWidget"
+  // Phase 2 new:
+  | "BurndownChart"
+  | "SprintListView"
+  | "BlockerFeed"
+  | "TimeTrackingWidget"
+  | "TagDistributionChart";
 
 /** Designer-specific primitives */
 type DesignerPrimitiveName =
@@ -34,7 +40,12 @@ type DesignerPrimitiveName =
   | "FigmaFileList"
   | "DesignChecklistPanel"
   | "AnnotationFeed"
-  | "AssetLibraryStatus";
+  | "AssetLibraryStatus"
+  // Phase 2 new:
+  | "DesignTokenGrid"
+  | "ComponentLibraryStatus"
+  | "TypographyScale"
+  | "ZeplinScreenList";
 
 /** Engineer/CTO primitives — defined here for type-compatibility, built by teammate */
 type EngineerCTOPrimitiveName =
@@ -77,13 +88,26 @@ export interface AGUIEvent {
     | "TOOL_CALL_START"
     | "TOOL_CALL_END"
     | "STATE_DELTA"
-    | "RUN_FINISHED";
+    | "RUN_FINISHED"
+    | "CHAT_MESSAGE"
+    | "LAYOUT_UPDATED";
   message?: string;
   tool?: string;
   args?: Record<string, unknown>;
   result?: Record<string, unknown>;
   key?: string;
   value?: unknown;
+  /** For CHAT_MESSAGE events */
+  role?: "user" | "assistant";
+  content?: string;
+}
+
+// ─── Chat Types ───────────────────────────────────────────────────────────────
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  timestamp: number;
 }
 
 export interface IntentProfile {
@@ -150,6 +174,77 @@ export interface VelocityPoint {
   planned: number;
 }
 
+// ─── ClickUp Types (extended for Phase 2) ────────────────────────────────────
+
+export interface ClickUpTask {
+  id: string;
+  name: string;
+  status: string;
+  priority: number;
+  assignees: string[];
+  dueDate?: string;
+  url: string;
+  listName: string;
+  // Phase 2 additions:
+  description?: string;
+  timeEstimate?: number;   // milliseconds
+  timeSpent?: number;      // milliseconds
+  tags?: string[];
+  parentId?: string;       // subtask parent task id
+}
+
+export interface ClickUpSprintStatus {
+  sprintName: string;
+  totalTasks: number;
+  completedTasks: number;
+  percentComplete: number;
+  dueDate: string;
+  listId?: string;         // Phase 2: list ID for sprint-scoped task fetching
+}
+
+export interface ClickUpSpace {
+  id: string;
+  name: string;
+  status: string;
+}
+
+export interface ClickUpList {
+  id: string;
+  name: string;
+  taskCount: number;
+  status: string;
+  dueDate?: string;
+}
+
+export interface ClickUpBlockerDetail {
+  id: string;
+  name: string;
+  blockedBy: string[];   // names of blocking tasks
+  url: string;
+  ageDays: number;
+}
+
+export interface BurndownPoint {
+  day: number;
+  label: string;
+  ideal: number;
+  actual: number;
+}
+
+export interface SprintBurndown {
+  sprintName: string;
+  totalEstimatedHours: number;
+  totalSpentHours: number;
+  velocityRatio: number;
+  daysRemaining: number;
+  points: BurndownPoint[];
+}
+
+export interface TagDistribution {
+  tag: string;
+  count: number;
+}
+
 // ─── Designer Data Types ──────────────────────────────────────────────────────
 
 export interface FigmaFileItem {
@@ -171,6 +266,50 @@ export interface FigmaComment {
   resolved: boolean;
 }
 
+// ─── Figma Design Token Types (Phase 2) ──────────────────────────────────────
+
+export interface FigmaVariable {
+  id: string;
+  name: string;
+  resolvedType: "COLOR" | "FLOAT" | "STRING" | "BOOLEAN";
+  value: string | number | { r: number; g: number; b: number; a: number };
+}
+
+export interface FigmaVariableCollection {
+  id: string;
+  name: string;
+  modes: string[];
+  variables: FigmaVariable[];
+}
+
+export interface FigmaStyle {
+  key: string;
+  name: string;
+  styleType: "FILL" | "TEXT" | "EFFECT" | "GRID";
+  description: string;
+}
+
+export interface FigmaComponent {
+  key: string;
+  name: string;
+  description: string;
+  updatedAt: string;
+}
+
+export interface FigmaDesignTokenSummary {
+  colorCount: number;
+  textStyleCount: number;
+  componentCount: number;
+  staleComponentCount: number;
+  totalVariables: number;
+  topFileNames: string[];
+  collections: FigmaVariableCollection[];
+  styles: FigmaStyle[];
+  components: FigmaComponent[];
+}
+
+// ─── Zeplin Types ─────────────────────────────────────────────────────────────
+
 export interface ZeplinHandoff {
   projectId: string;
   projectName: string;
@@ -187,23 +326,46 @@ export interface ZeplinComponentStats {
   coveragePercent: number;
 }
 
-export interface ClickUpTask {
-  id: string;
+// ─── Zeplin Design Token Types (Phase 2) ─────────────────────────────────────
+
+export interface ZeplinDesignToken {
   name: string;
-  status: string;
-  priority: number;
-  assignees: string[];
-  dueDate?: string;
-  url: string;
-  listName: string;
+  type: "color" | "spacing" | "typography" | "other";
+  value: string;
 }
 
-export interface ClickUpSprintStatus {
-  sprintName: string;
-  totalTasks: number;
-  completedTasks: number;
-  percentComplete: number;
-  dueDate: string;
+export interface ZeplinTextStyle {
+  name: string;
+  fontFamily: string;
+  fontSize: number;
+  fontWeight: number;
+  color?: string;
+}
+
+export interface ZeplinColor {
+  name: string;
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}
+
+export interface ZeplinScreen {
+  id: string;
+  name: string;
+  status: "ready_for_development" | "in_development" | "implemented" | "unknown";
+  noteCount: number;
+  updatedAt: string;
+  imageUrl?: string;
+}
+
+export interface ZeplinDesignTokenSummary {
+  colorCount: number;
+  textStyleCount: number;
+  tokenCount: number;
+  projectNames: string[];
+  colors: ZeplinColor[];
+  textStyles: ZeplinTextStyle[];
 }
 
 // ─── MCP Integration ──────────────────────────────────────────────────────────

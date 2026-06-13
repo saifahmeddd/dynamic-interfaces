@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, use } from "react";
+import { useEffect, use, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAgentStream } from "@/hooks/useAgentStream";
 import { SlotGrid } from "@/components/shell/SlotGrid";
+import { ChatPanel } from "@/components/shell/ChatPanel";
+import { ChatToggleButton } from "@/components/shell/ChatToggleButton";
 import type { Role } from "@/types";
 
 interface DashboardPageProps {
@@ -24,6 +26,7 @@ export default function DashboardPage({ searchParams }: DashboardPageProps) {
   const role = params.role as Role | undefined;
 
   const { trigger, isRunning, error } = useAgentStream();
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   useEffect(() => {
     if (!role || !["pm", "designer", "engineer", "cto"].includes(role)) {
@@ -59,13 +62,26 @@ export default function DashboardPage({ searchParams }: DashboardPageProps) {
               Agent error: {error}
             </span>
           )}
+          {isRunning && (
+            <span className="text-xs text-textmuted animate-pulse">
+              Assembling dashboard...
+            </span>
+          )}
           <Link
             href={`/connect?role=${role}`}
             className="text-xs text-textmuted hover:text-textprimary transition-colors"
           >
             ⊕ Connect apps
           </Link>
+
+          {/* Chat toggle */}
+          <ChatToggleButton
+            isOpen={isChatOpen}
+            onToggle={() => setIsChatOpen((v) => !v)}
+          />
+
           <button
+            id="switch-role-btn"
             onClick={() => router.push("/")}
             className="text-xs text-textmuted hover:text-textprimary transition-colors"
           >
@@ -74,10 +90,18 @@ export default function DashboardPage({ searchParams }: DashboardPageProps) {
         </div>
       </header>
 
-      {/* Dashboard grid */}
-      <main className="relative">
+      {/* Dashboard grid — shifts left to make visual room when chat is open */}
+      <main
+        className="relative transition-all duration-300"
+        style={{
+          marginRight: isChatOpen ? "380px" : "0",
+        }}
+      >
         <SlotGrid />
       </main>
+
+      {/* Chat panel — fixed right overlay */}
+      <ChatPanel isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
     </div>
   );
 }
