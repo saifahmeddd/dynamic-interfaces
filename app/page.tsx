@@ -1,41 +1,101 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { Role } from "@/types";
+
+const ROLES: {
+  id: Role;
+  label: string;
+  description: string;
+  color: string;
+  accent: string;
+  icon: string;
+}[] = [
+  {
+    id: "pm",
+    label: "Product Manager",
+    description:
+      "Sprint progress, team velocity, blockers, and roadmap at a glance.",
+    color: "border-pm/40 hover:border-pm",
+    accent: "text-pm",
+    icon: "◈",
+  },
+  {
+    id: "designer",
+    label: "Designer",
+    description:
+      "Figma files, handoff status, annotation feed, and asset library health.",
+    color: "border-designer/40 hover:border-designer",
+    accent: "text-designer",
+    icon: "✦",
+  },
+];
 
 export default function Home() {
   const router = useRouter();
 
-  function selectRole(role: "engineer" | "cto") {
-    localStorage.setItem("role", role);
-    router.push("/dashboard");
+  function selectRole(role: Role) {
+    router.push(`/dashboard?role=${role}`);
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="bg-surface border border-border rounded-xl p-10 flex flex-col items-center gap-6 w-full max-w-sm">
-        <div className="text-center">
-          <h1 className="text-textprimary text-2xl font-semibold">
-            Dynamic UI
-          </h1>
-          <p className="text-textmuted text-sm mt-2">
-            Your interface. Built for your role.
-          </p>
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+      {/* Brand */}
+      <div className="mb-12 text-center">
+        <div className="inline-flex items-center gap-2 mb-4">
+          <span className="text-3xl">◎</span>
+          <span className="text-xl font-semibold text-textprimary tracking-tight">
+            Prism
+          </span>
         </div>
-        <div className="w-full flex flex-col gap-3">
-          <button
-            onClick={() => selectRole("engineer")}
-            className="w-full bg-engineer hover:opacity-90 text-white font-medium py-2.5 px-4 rounded-lg transition-opacity"
-          >
-            Continue as Engineer
-          </button>
-          <button
-            onClick={() => selectRole("cto")}
-            className="w-full bg-surface border border-border hover:border-engineer text-textprimary font-medium py-2.5 px-4 rounded-lg transition-colors"
-          >
-            Continue as CTO
-          </button>
-        </div>
+        <h1 className="text-3xl font-semibold text-textprimary leading-tight">
+          Your interface, built for your role.
+        </h1>
+        <p className="text-textmuted mt-3 text-base max-w-sm mx-auto">
+          Select your role and watch the AI assemble your dashboard in real
+          time.
+        </p>
       </div>
+
+      {/* Role cards */}
+      <div className="flex flex-col gap-4 w-full max-w-md">
+        {ROLES.map((role) => (
+          <button
+            key={role.id}
+            id={`role-select-${role.id}`}
+            onClick={() => selectRole(role.id)}
+            className={`group w-full rounded-xl border bg-surface p-5 text-left transition-all duration-200 ${role.color}`}
+          >
+            <div className="flex items-start gap-4">
+              <span className={`text-2xl ${role.accent} mt-0.5`}>
+                {role.icon}
+              </span>
+              <div>
+                <p
+                  className={`text-sm font-semibold text-textprimary group-hover:${role.accent.replace("text-", "text-")} transition-colors`}
+                >
+                  {role.label}
+                </p>
+                <p className="text-xs text-textmuted mt-1">{role.description}</p>
+              </div>
+              <span className="ml-auto text-textmuted text-sm opacity-0 group-hover:opacity-100 transition-opacity mt-0.5">
+                →
+              </span>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Connect link */}
+      <p className="mt-8 text-xs text-textmuted">
+        Need to connect your apps?{" "}
+        <a
+          href="/connect"
+          className="text-textprimary hover:underline underline-offset-2"
+        >
+          Set up integrations →
+        </a>
+      </p>
     </div>
   );
 }

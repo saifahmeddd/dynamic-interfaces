@@ -813,3 +813,54 @@ CREATE POLICY "notifications_owner" ON notifications
 -- pages, notifications
 -- =============================================================================
 
+-- =============================================================================
+-- MCP Integrations — OAuth token storage for Figma, ClickUp, Zeplin
+-- Added: June 13, 2026
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS mcp_integrations (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id       TEXT NOT NULL,  -- user identifier (auth.users.id or "demo-user")
+  provider      TEXT NOT NULL,  -- 'figma' | 'clickup' | 'zeplin'
+  access_token  TEXT NOT NULL,
+  refresh_token TEXT,
+  expires_at    TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, provider)
+);
+
+-- Auto-update updated_at
+CREATE OR REPLACE FUNCTION update_mcp_integrations_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_mcp_integrations_updated_at
+  BEFORE UPDATE ON mcp_integrations
+  FOR EACH ROW EXECUTE FUNCTION update_mcp_integrations_updated_at();
+
+-- RLS: demo mode — all users can read/write their own row
+ALTER TABLE mcp_integrations ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "mcp_integrations_user_access"
+  ON mcp_integrations
+  FOR ALL
+  USING (user_id = COALESCE(auth.uid()::TEXT, 'demo-user'))
+  WITH CHECK (user_id = COALESCE(auth.uid()::TEXT, 'demo-user'));
+
+-- Service role bypass (for admin client in route handlers)
+CREATE POLICY "mcp_integrations_service_role"
+  ON mcp_integrations
+  FOR ALL
+  USING (auth.role() = 'service_role');
+
+-- =============================================================================
+-- Run this SQL in Supabase Dashboard → SQL Editor to apply the mcp_integrations table.
+-- The previous 19 tables remain unchanged.
+-- =============================================================================
+
+

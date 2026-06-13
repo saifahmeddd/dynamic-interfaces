@@ -5,6 +5,22 @@
 
 ---
 
+## 📍 Current Status (as of June 13, 2026)
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| Phase 0: Setup | ✅ Complete | Next.js scaffolded, Supabase schema + types done |
+| Phase 1: Primitives & Catalog | 🟡 Partial | Registry exists for Engineer + CTO only. **PM + Designer primitives missing.** |
+| Phase 2: Agent Logic | 🔴 Not started | LangGraph graph, nodes, API route not yet built |
+| Phase 3: Frontend Integration | 🔴 Not started | Shell components, useAgentStream hook missing |
+| Phase 4: Connectors | 🔴 Not started | GitHub/Linear/Sentry connector stubs not built yet |
+| **Phase 5: MCP Connectors** | 🔴 Not started | **NEW — See Phase 5 below** |
+
+### 🔑 Immediate Next Step
+Expand the type system to 4 roles (add `"pm"` and `"designer"`), then build the PM and Designer primitive components + the MCP connector layer. See `implementation_plan.md` in the artifacts for the detailed build order.
+
+---
+
 ## Phase 0: Pre-Build Setup (Friday June 6-7, 1-2 hours)
 
 ### Critical Path Items (Do These First)
@@ -801,7 +817,124 @@ API Route (Day 2) ────────────────────�
 
 ---
 
+## Phase 5: MCP Connector Integration (NEW — Required for PM + Designer Telemetry)
+
+> Added June 13, 2026. This phase must be completed **after Phase 4 connectors** but the architecture decisions below inform Phase 1-4 development.
+
+### Why MCP?
+
+Each role's dashboard needs live, up-to-date telemetry from the tools that role actually uses. Raw API calls work for GitHub/Linear/Sentry (already planned). For Figma, Zeplin, and ClickUp, the **official vendor-hosted MCP servers** are the correct integration path in June 2026 — they handle auth, rate limiting, and schema stability.
+
+### MCP Architecture: Streamable HTTP (2026 Standard)
+
+```typescript
+// Pattern for all remote MCP calls in lib/connectors/
+import { createMCPClient } from '@ai-sdk/mcp';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp';
+
+async function getMCPData(mcpUrl: string, token: string) {
+  const transport = new StreamableHTTPClientTransport(
+    new URL(mcpUrl),
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  const client = await createMCPClient({ transport });
+  return client.tools(); // Tool list from vendor MCP server
+}
+```
+
+**Key decisions:**
+- Transport: Streamable HTTP (single endpoint, POST + GET) — replaces old SSE
+- Auth: API token / access token in `.env.local` for hackathon (OAuth post-submission)
+- Library: `@ai-sdk/mcp` (Vercel AI SDK official) + `@modelcontextprotocol/sdk`
+
+### New Dependencies (need approval before install)
+
+```bash
+npm install @ai-sdk/mcp @modelcontextprotocol/sdk
+```
+
+---
+
+### Connector Assignments by Role
+
+| Role | Primary MCP | Secondary Connector | Key Data Surfaces |
+|------|------------|--------------------|--------------------|
+| **Engineer** | Linear (`https://mcp.linear.app/mcp`) | GitHub (`@octokit/rest`) | Assigned issues, PRs, CI status |
+| **CTO** | Linear MCP | Sentry REST | Velocity, risk matrix, production errors |
+| **PM** | Linear MCP | ClickUp (`https://mcp.clickup.com/mcp`) | Sprint progress, task overview, reporting |
+| **Designer** | Figma (`https://mcp.figma.com/mcp`) | Zeplin MCP | Recent files, comments, handoff status |
+
+---
+
+### Designer Connector Rationale: Why Zeplin (not Notion/Storybook)?
+
+**Zeplin** is the correct second connector for Designer because:
+- It surfaces **design handoff progress** — how many screens are Ready for Dev, In Dev, Implemented — which is genuine PM telemetry for a designer
+- It does not add in-app design creation features (stays within scope)
+- Zeplin's MCP server provides structured access to: component specs, handoff status, styleguide components, design token diffs
+- The data is dashboard-worthy: a designer can see "5 screens shipped this sprint" alongside Figma comment activity
+
+Notion is explicitly flagged in the project brief as "less reliable for headless agents" and its June 2026 OAuth-only server further confirms this.
+
+---
+
+### Phase 5 Build Tasks
+
+**5.1 Install MCP SDK packages**
+```bash
+npm install @ai-sdk/mcp @modelcontextprotocol/sdk
+```
+
+**5.2 Build `lib/connectors/figma.ts`**
+- `getRecentFiles(token)` — recent Figma files with metadata
+- `getFileComments(fileId, token)` — unresolved annotations/comments
+- `getFileComponents(fileId, token)` — component library inventory
+
+**5.3 Build `lib/connectors/zeplin.ts`**
+- `getHandoffStatus(projectId, token)` — screen counts by handoff stage
+- `getStyleguideStats(styleguideId, token)` — component library health
+
+**5.4 Build `lib/connectors/clickup.ts`**
+- `getWorkspaceTasks(workspaceId, token)` — PM's task overview
+- `getSprintStatus(spaceId, token)` — sprint-level reporting
+
+**5.5 Update `lib/agent/nodes/roleProfiler.ts`**
+- Add PM branch: calls Linear (cycles + dependencies) + ClickUp
+- Add Designer branch: calls Figma (recent files + comments) + Zeplin
+
+**5.6 Add environment variables**
+```bash
+# .env.local additions for Phase 5
+FIGMA_ACCESS_TOKEN=your_figma_personal_access_token
+ZEPLIN_ACCESS_TOKEN=your_zeplin_access_token
+ZEPLIN_WORKSPACE_ID=your_workspace_id
+CLICKUP_API_KEY=your_clickup_api_key
+CLICKUP_WORKSPACE_ID=your_workspace_id
+```
+
+**5.7 Update `.env.example`** to document all new vars
+
+**5.8 Update `CLAUDE.md`** to add:
+- PM and Designer role behavior descriptions
+- New primitive names in the catalog table
+- New connectors in the connector table
+- New env vars in the environment variables section
+
+---
+
+### Phase 5 Success Criteria
+
+- [ ] `lib/connectors/figma.ts` returns real file list for a configured Figma token
+- [ ] `lib/connectors/zeplin.ts` returns handoff status for a configured project
+- [ ] `lib/connectors/clickup.ts` returns task overview for a configured workspace
+- [ ] PM dashboard hydrates with Linear + ClickUp data
+- [ ] Designer dashboard hydrates with Figma + Zeplin data
+- [ ] All connectors degrade gracefully (return empty data, not crash) when tokens missing
+
+---
+
 ## Appendix A: Prisma Schema (Optional)
+
 
 ```prisma
 // prisma/schema.prisma

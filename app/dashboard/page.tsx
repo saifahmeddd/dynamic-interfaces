@@ -1,51 +1,83 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, use } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useAgentStream } from "@/hooks/useAgentStream";
+import { SlotGrid } from "@/components/shell/SlotGrid";
 import type { Role } from "@/types";
 
-export default function DashboardPage() {
-  const router = useRouter();
-  const [role] = useState<Role | null>(
-    () =>
-      typeof window !== "undefined"
-        ? (localStorage.getItem("role") as Role | null)
-        : null
-  );
+interface DashboardPageProps {
+  searchParams: Promise<{ role?: string }>;
+}
 
+const ROLE_META: Record<string, { label: string; accent: string }> = {
+  pm: { label: "Product Manager", accent: "text-pm" },
+  designer: { label: "Designer", accent: "text-designer" },
+  engineer: { label: "Engineer", accent: "text-textprimary" },
+  cto: { label: "CTO", accent: "text-textprimary" },
+};
+
+export default function DashboardPage({ searchParams }: DashboardPageProps) {
+  const router = useRouter();
+  const params = use(searchParams);
+  const role = params.role as Role | undefined;
+
+  const { trigger, isRunning, error } = useAgentStream();
 
   useEffect(() => {
-    if (!role) {
+    if (!role || !["pm", "designer", "engineer", "cto"].includes(role)) {
       router.replace("/");
+      return;
     }
-  }, [role, router]);
+
+    // Kick off the agent run
+    trigger(role, "demo-user");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role]);
 
   if (!role) return null;
 
+  const meta = ROLE_META[role] ?? { label: role, accent: "text-textprimary" };
+
   return (
-    <div className="min-h-screen bg-background text-textprimary p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-semibold">Dashboard</h1>
-            <p className="text-textmuted text-sm mt-1">
-              Viewing as <span className="capitalize font-medium text-textprimary">{role}</span>
-            </p>
-          </div>
+    <div className="min-h-screen bg-background text-textprimary">
+      {/* Topnav */}
+      <header className="flex items-center justify-between px-6 py-4 border-b border-border">
+        <div className="flex items-center gap-3">
+          <span className="text-xl">◎</span>
+          <span className="text-sm font-medium text-textprimary">Prism</span>
+          <span className="text-border mx-1">·</span>
+          <span className={`text-sm font-medium ${meta.accent}`}>
+            {meta.label}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-4">
+          {error && (
+            <span className="text-xs text-danger">
+              Agent error: {error}
+            </span>
+          )}
+          <Link
+            href={`/connect?role=${role}`}
+            className="text-xs text-textmuted hover:text-textprimary transition-colors"
+          >
+            ⊕ Connect apps
+          </Link>
           <button
-            onClick={() => {
-              localStorage.removeItem("role");
-              router.push("/");
-            }}
-            className="text-sm text-textmuted hover:text-textprimary transition-colors"
+            onClick={() => router.push("/")}
+            className="text-xs text-textmuted hover:text-textprimary transition-colors"
           >
             Switch role
           </button>
         </div>
-        <div className="text-textmuted text-sm">
-          Layout will be rendered here by the AI agent.
-        </div>
-      </div>
+      </header>
+
+      {/* Dashboard grid */}
+      <main className="relative">
+        <SlotGrid />
+      </main>
     </div>
   );
 }

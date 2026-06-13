@@ -38,7 +38,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // ─── Protected routes ───────────────────────────────────────────────
-  const protectedPaths = ["/dashboard", "/workspace"];
+  const protectedPaths = ["/workspace"];
   const isProtected = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   );

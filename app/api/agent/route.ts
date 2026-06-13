@@ -1,0 +1,103 @@
+/**
+ * POST /api/agent
+ *
+ * Runs the LangGraph agent and streams AG-UI events via Server-Sent Events.
+ *
+ * Request body: { role: "pm" | "designer", userId?: string }
+ *
+ * Event stream format (text/event-stream):
+ *   data: {"type":"AGENT_THINKING","message":"..."}
+ *   data: {"type":"TOOL_CALL_START","tool":"SprintTimeline","args":{"slot":"main-panel"}}
+ *   data: {"type":"TOOL_CALL_END","tool":"SprintTimeline","result":{...}}
+ *   data: {"type":"RUN_FINISHED"}
+ */
+
+import { NextRequest } from "next/server";
+import { compiledAgent } from "@/lib/agent/graph";
+import type { Role } from "@/types";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: NextRequest) {
+  let body: { role?: string; userId?: string } = {};
+  try {
+    body = (await request.json()) as { role?: string; userId?: string };
+  } catch (err) {
+    // Return a bad request response for empty or malformed requests
+    return Response.json({ error: "Empty or invalid JSON body" }, { status: 400 });
+  }
+  const role = body.role as Role | undefined;
+  const userId = body.userId ?? "demo-user";
+
+  if (!role || !["pm", "designer", "engineer", "cto"].includes(role)) {
+    return Response.json({ error: "Invalid or missing role" }, { status: 400 });
+  }
+
+  // Create the SSE stream
+  const encoder = new TextEncoder();
+  let streamController: ReadableStreamDefaultController<Uint8Array>;
+
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      streamController = controller;
+    },
+    cancel() {
+      // Client disconnected
+    },
+  });
+
+  function emit(event: Record<string, unknown>) {
+    const data = `data: ${JSON.stringify(event)}\n\n`;
+    try {
+      streamController.enqueue(encoder.encode(data));
+    } catch {
+      // Stream already closed — ignore
+    }
+  }
+
+  // Run the agent asynchronously (non-blocking)
+  const runAgent = async () => {
+    try {
+      await compiledAgent.invoke({
+        role,
+        userId,
+        tokens: {},
+        intentProfile: null,
+        layoutSpec: null,
+        slots: {
+          "top-bar": [],
+          "main-panel": [],
+          "side-panel": [],
+          "bottom-feed": [],
+        },
+        streamWriter: emit,
+      });
+    } catch (err) {
+      console.error("[agent/route] Agent error:", err);
+      emit({
+        type: "AGENT_THINKING",
+        message: "Something went wrong — using defaults.",
+      });
+      emit({ type: "RUN_FINISHED" });
+    } finally {
+      try {
+        streamController.close();
+      } catch {
+        // Already closed
+      }
+    }
+  };
+
+  // Fire and forget — response streams while agent runs
+  void runAgent();
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

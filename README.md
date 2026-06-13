@@ -1,220 +1,102 @@
-# Dynamic UI Dashboard
+# Prism: Dynamic UI Dashboard
 
-Role-based dynamic interfaces assembled by an AI agent at runtime.
+An AI-assembled, role-based dashboard where a LangGraph agent plans, hydrates, and streams UI slots at runtime based on the user's role and real-time connector signals.
 
 ---
 
 ## Overview
 
-Dynamic UI Dashboard is a project management tool where a LangGraph agent reads live signals from GitHub, Linear, and Sentry, then decides which UI components to mount and in which layout slots. The same set of components renders differently depending on whether the user is an engineer or a CTO. Layout decisions are streamed to the client in real time, so each primitive appears as the agent resolves it. No layout is hardcoded; every arrangement is a product of the agent's reasoning over current context.
+Prism generates tailored workspaces dynamically. A LangGraph agent reads telemetry signals via ClickUp, Figma, and Zeplin, decides which UI components to mount across layout slots, hydrates them in parallel, and streams the visual assembly state to the browser via Server-Sent Events (SSE). 
+
+This branch focuses on **Product Manager (PM)** and **Designer** dashboards, leaving Engineer and CTO scopes to teammate branches.
 
 ---
 
-## Tech stack
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 15.3.3 (App Router) |
-| Language | TypeScript (strict) |
-| Styling | Tailwind CSS v4 |
-| Base components | ShadCN/UI (radix-nova preset) |
-| Agent orchestration | LangGraph.js |
-| Layout planner model | Claude Sonnet 4 via `@anthropic-ai/sdk` |
-| Streaming transport | Vercel AI SDK (AG-UI events over SSE) |
-| State management | Zustand v5 |
-| GitHub connector | `@octokit/rest` |
-| Linear connector | `@linear/sdk` |
-| Charts | recharts |
+| **Framework** | Next.js 16 (App Router) |
+| **Language** | TypeScript (Strict) |
+| **Orchestration** | LangGraph.js v1.3.7 (`Annotation.Root()`) |
+| **LLM Model** | NVIDIA NIM (`nvidia/llama-3.3-70b-instruct` via `@langchain/openai`) |
+| **Database & Auth** | Supabase (OAuth 2.0 PKCE token management) |
+| **State Management**| Zustand v5 (Events-driven, non-curried store) |
+| **Styling** | Tailwind CSS v4 |
+| **Connectors** | Figma REST API v1, ClickUp REST API v2, Zeplin REST API v2 |
 
 ---
 
-## Project structure
+## Key Folder Structure
 
 ```
-/
-├── CLAUDE.md                          ← architecture rules and build order
-├── tailwind.config.ts
-├── types/
-│   └── index.ts                       ← all shared types, single source of truth
-├── store/
-│   └── layoutStore.ts                 ← zustand store for slot state
+├── app/
+│   ├── page.tsx                           ← PM & Designer selector
+│   ├── dashboard/page.tsx                 ← Renders dynamic SlotGrid
+│   ├── connect/page.tsx                   ← OAuth connector status UI
+│   ├── api/agent/route.ts                 ← SSE graph stream endpoint
+│   └── api/auth/[provider]/               ← OAuth PKCE routes (start + callback)
+├── components/
+│   ├── primitives/                        ← Live layout widgets
+│   │   ├── shared/KPICard.tsx
+│   │   ├── pm/                            ← SprintTimeline, KanbanBoard, DependencyGraph, etc.
+│   │   └── designer/                      ← FigmaFileList, DesignHandoffStatus, AnnotationFeed, etc.
+│   └── shell/
+│       ├── SlotGrid.tsx                   ← 4-slot grid engine
+│       ├── PrimitiveRenderer.tsx          ← Matches names to imports & handles skeletons
+│       └── AgentOverlay.tsx               ← Thinking status indicator
 ├── lib/
 │   ├── agent/
-│   │   ├── graph.ts                   ← LangGraph graph definition
-│   │   ├── primitives-registry.ts     ← metadata the agent reasons about
-│   │   └── nodes/
-│   │       ├── roleProfiler.ts        ← node 1: reads context signals
-│   │       ├── layoutPlanner.ts       ← node 2: claude decides layout
-│   │       └── dataHydrator.ts        ← node 3: fetches real data
-│   └── connectors/
-│       ├── github.ts
-│       ├── linear.ts
-│       └── sentry.ts
-├── components/
-│   ├── primitives/                    ← UI components mounted by the agent
-│   │   ├── KPICard.tsx
-│   │   ├── PRFeed.tsx
-│   │   ├── PRReviewQueue.tsx
-│   │   ├── IssueQueue.tsx
-│   │   ├── BlockerList.tsx
-│   │   ├── SentryAlertFeed.tsx
-│   │   ├── VelocityGraph.tsx
-│   │   ├── RiskMatrix.tsx
-│   │   ├── BurndownChart.tsx
-│   │   ├── TeamCapacityBar.tsx
-│   │   ├── MilestoneTracker.tsx
-│   │   └── ThroughputChart.tsx
-│   └── shell/
-│       ├── SlotGrid.tsx               ← renders 4 layout slots
-│       ├── PrimitiveRenderer.tsx      ← resolves and renders primitives by name
-│       └── AgentOverlay.tsx           ← thinking indicator during assembly
-├── hooks/
-│   └── useAgentStream.ts             ← SSE client, dispatches events to zustand
-└── app/
-    ├── globals.css
-    ├── layout.tsx
-    ├── page.tsx                       ← role selector
-    ├── dashboard/
-    │   └── page.tsx                   ← reads ?role= param, renders SlotGrid
-    └── api/
-        └── agent/
-            └── route.ts              ← POST: runs LangGraph, streams AG-UI events
+│   │   ├── graph.ts                       ← LangGraph structure
+│   │   ├── nodes/
+│   │   │   ├── primitives-registry.ts     ← Metadata injected into prompt
+│   │   │   ├── roleProfiler.ts            ← Parallel context profiling
+│   │   │   ├── layoutPlanner.ts           ← NIM layout planner
+│   │   │   └── dataHydrator.ts            ← Component data hydrator
+│   │   └── connectors/                    ← Figma, ClickUp, and Zeplin integrations
+└── store/layoutStore.ts                   ← Zustand v5 layout events store
 ```
 
 ---
 
-## Getting started
+## Getting Started
 
-**Prerequisites**
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-- Node.js 20 or later
-- npm 10 or later
-- API credentials for Anthropic, GitHub, Linear, and Sentry (see environment variables below)
+2. **Configure Environment Variables:**
+   Copy `.env.example` to `.env.local` and configure your credentials:
+   ```bash
+   # NVIDIA NIM Planner
+   NVIDIA_API_KEY=nvapi-...
 
-**Clone and install**
+   # Supabase Client
+   NEXT_PUBLIC_SUPABASE_URL=...
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+   SUPABASE_SERVICE_ROLE_KEY=...
 
-```bash
-git clone git@github.com:saifahmeddd/dynamic-interfaces.git
-cd dynamic-interfaces
-npm install
-```
+   # OAuth Client Configs (For Figma, ClickUp, Zeplin)
+   FIGMA_CLIENT_ID=...
+   FIGMA_CLIENT_SECRET=...
+   # ...
+   ```
 
-**Environment setup**
+3. **Deploy Database Schema:**
+   Apply the SQL migration at `supabase/schema.sql` inside your Supabase project's SQL editor to enable the `mcp_integrations` lookup table.
 
-```bash
-cp .env.local.example .env.local
-```
-
-Fill in all values in `.env.local` (see the environment variables section below).
-
-**Run the dev server**
-
-```bash
-npm run dev
-```
-
-Open `http://localhost:3000`.
-
----
-
-## Environment variables
-
-| Variable | Required | Where to get it |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | Yes | [console.anthropic.com](https://console.anthropic.com) |
-| `GITHUB_TOKEN` | Yes | GitHub Settings > Developer settings > Personal access tokens |
-| `GITHUB_ORG` | Yes | Your GitHub organization slug |
-| `GITHUB_USERNAME` | Yes | Your GitHub username |
-| `LINEAR_API_KEY` | Yes | Linear Settings > API > Personal API keys |
-| `SENTRY_AUTH_TOKEN` | Yes | Sentry Settings > Auth Tokens |
-| `SENTRY_ORG` | Yes | Your Sentry organization slug |
-| `SENTRY_PROJECT` | Yes | Your Sentry project slug |
-
-All variables are read from `process.env` at runtime. The app will throw a descriptive error on startup if any required variable is missing.
+4. **Start the Development Server:**
+   ```bash
+   npm run dev
+   ```
+   Visit `http://localhost:3000`.
 
 ---
 
-## How it works
+## How It Works
 
-**1. Role selection**
-
-The user navigates to `/?role=engineer` or `/?role=cto`, or selects a role from the home page. The role is passed as a URL search param to `/dashboard?role=engineer`. No authentication, no session storage.
-
-**2. Agent runs**
-
-On dashboard load, the client POSTs to `/api/agent`. The LangGraph graph runs three nodes in sequence: `roleProfiler` fetches live signals from all three connectors in parallel; `layoutPlanner` sends the resulting intent profile to Claude Sonnet 4, which returns a `LayoutSpec` JSON object naming which primitives go in which slots; `dataHydrator` fetches the data each primitive needs and streams results back as AG-UI events over SSE.
-
-**3. UI assembles**
-
-The `useAgentStream` hook receives SSE events and dispatches them to the Zustand store. Each `TOOL_CALL_START` event mounts a primitive in its slot with a loading skeleton. Each `TOOL_CALL_END` event hydrates that primitive with real data. The assembly is visible in sequence as the agent resolves each slot.
-
----
-
-## Roles
-
-| | Engineer | CTO |
-|---|---|---|
-| Time horizon | Today and current sprint | Current quarter |
-| Primary concern | My PRs, my issues, CI status, blockers | Team velocity, delivery risk, production health |
-| UI density | High, list-heavy, action-oriented | Low, chart-heavy, signal-oriented |
-| Default main panel | `PRFeed` | `VelocityGraph` |
-| Agent shifts main panel when | Sprint ends in less than 2 days (to `IssueQueue`) | A project is off-track (to `RiskMatrix`) |
-| Agent elevates Sentry feed when | CI is failing | A P0 incident is active |
-
----
-
-## Connectors
-
-**GitHub** (`lib/connectors/github.ts`)
-
-Uses `@octokit/rest`. Provides open PRs assigned to the user, PRs awaiting the user's review, CI check status per ref, and merged PR throughput per week over the last 6 weeks.
-
-**Linear** (`lib/connectors/linear.ts`)
-
-Uses `@linear/sdk`. Provides issues assigned to the user, issues with active blockers, current sprint burndown data, velocity across the last 6 cycles, projects flagged as at-risk, and per-member issue counts for capacity estimation.
-
-**Sentry** (`lib/connectors/sentry.ts`)
-
-Uses `fetch` against the Sentry REST API. Provides unresolved errors sorted by event count, fatal-level issues across the org, and a per-day error rate trend over the last 14 days.
-
----
-
-## Branch strategy
-
-| Branch | Purpose |
-|---|---|
-| `main` | Stable, releasable state |
-| `dev` | Integration branch; all feature branches merge here first |
-| `feat/*` | One branch per feature or fix, cut from `dev` |
-
-`main` receives merges from `dev` only when `dev` is verified stable. Direct commits to `main` are not permitted.
-
----
-
-## Contributing
-
-Cut a branch from `dev`:
-
-```bash
-git checkout dev
-git pull origin dev
-git checkout -b feat/your-feature-name
-```
-
-Commit format follows [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-type(scope): short description
-
-Types: feat, fix, chore, refactor, docs, test
-Example: feat(primitives): add BurndownChart component
-```
-
-Before opening a PR:
-
-```bash
-npm run lint
-npx tsc --noEmit
-```
-
-Open the PR against `dev`, not `main`. Include a short description of what changed and why. One approval required before merge.
+1. **Role Profiling:** On mounting `/dashboard`, the page calls `/api/agent?role=pm` (or `designer`). The first node in the graph collects user signals by querying the integrated tokens stored in Supabase.
+2. **Layout Planning:** The layout planner node uses NVIDIA NIM to match the user's signals against the primitives registry, generating a `LayoutSpec` JSON stating which widgets fit the current context.
+3. **Data Hydration:** The data hydrator node fetches real-time API details for the chosen widgets in parallel, sending live layout frames back to the client using a SSE stream.
+4. **SSE Rendering:** The client hook (`useAgentStream`) reads events and pushes them to the Zustand store, mounting skeletons instantly and loading hydrated data widgets smoothly as they resolve.

@@ -1,27 +1,80 @@
 @import "tailwindcss";
 
+/* ─── Color tokens ─────────────────────────────────────────────────── */
 @layer base {
   :root {
+    /* Backgrounds */
     --background: #0A0A0F;
-    --surface: #13131A;
-    --border: #1E1E2E;
+    --surface:     #13131A;
+    --border:      #1E1E2E;
+
+    /* Role accents */
     --engineer: #3B82F6;
-    --cto: #8B5CF6;
+    --cto:      #8B5CF6;
+    --pm:       #3B82F6;       /* PM = blue (same as engineer) */
+    --designer: #8B5CF6;       /* Designer = violet */
+
+    /* Status */
     --success: #10B981;
     --warning: #F59E0B;
-    --danger: #EF4444;
+    --danger:  #EF4444;
+
+    /* Text */
+    --textprimary: #F8F8FF;
+    --textmuted:   #6B7280;
+
+    /* Legacy aliases (kept for backward compat) */
     --text-primary: #F8F8FF;
-    --text-muted: #6B7280;
+    --text-muted:   #6B7280;
   }
 }
 
+/* ─── Tailwind v4 custom utility mapping ───────────────────────────── */
+@theme {
+  --color-background: var(--background);
+  --color-surface:    var(--surface);
+  --color-border:     var(--border);
+  --color-engineer:   var(--engineer);
+  --color-cto:        var(--cto);
+  --color-pm:         var(--pm);
+  --color-designer:   var(--designer);
+  --color-success:    var(--success);
+  --color-warning:    var(--warning);
+  --color-danger:     var(--danger);
+  --color-textprimary: var(--textprimary);
+  --color-textmuted:   var(--textmuted);
+}
+
+/* ─── Base styles ───────────────────────────────────────────────────── */
 @layer base {
   * {
     border-color: var(--border);
+    box-sizing: border-box;
   }
+
   body {
     background-color: var(--background);
-    color: var(--text-primary);
-    font-family: "Inter", sans-serif;
+    color: var(--textprimary);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Geist Mono for data values */
+  .font-mono {
+    font-family: "Geist Mono", "JetBrains Mono", "Fira Code", monospace;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--surface);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
   }
 }
