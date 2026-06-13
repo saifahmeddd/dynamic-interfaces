@@ -27,6 +27,9 @@ import { NextRequest } from "next/server";
 import { compiledChatAgent } from "@/lib/agent/chatGraph";
 import type { Role, SlotName, PrimitiveConfig } from "@/types";
 import { createClient } from "@/lib/supabase/server";
+import { getGitHubToken } from "@/lib/connectors/github";
+import { getLinearToken } from "@/lib/connectors/linear";
+import { getSentryToken } from "@/lib/connectors/sentry";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,11 +69,15 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "No messages provided" }, { status: 400 });
   }
 
-  // Load OAuth tokens from Supabase (same as roleProfiler)
+  // Load OAuth tokens from Supabase (figma, clickup, zeplin)
+  // Load direct API key tokens from env (github, linear, sentry)
   const tokens: Record<string, string | null> = {
     figma: null,
     clickup: null,
     zeplin: null,
+    github: getGitHubToken(),
+    linear: getLinearToken(),
+    sentry: getSentryToken(),
   };
 
   try {

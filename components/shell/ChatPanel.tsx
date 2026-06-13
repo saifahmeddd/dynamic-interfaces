@@ -73,6 +73,10 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
       ? "Add a burndown chart..."
       : role === "designer"
       ? "Add annotation feed..."
+      : role === "engineer"
+      ? "Add PR review queue..."
+      : role === "cto"
+      ? "Add engineer workload panel..."
       : "Ask me anything...";
 
   return (
@@ -404,15 +408,15 @@ function getSuggestions(role: string | null): string[] {
       ];
     case "engineer":
       return [
-        "Show my PR review queue",
-        "Add a blocker list",
-        "What's blocking me?",
+        "Add PR review queue",
+        "Show my recent commits",
+        "Add production error rate panel",
       ];
     case "cto":
       return [
-        "Add risk matrix",
-        "Show team capacity",
-        "What's the system health?",
+        "Add engineer workload panel",
+        "Show delivery risk",
+        "Add milestone tracker",
       ];
     default:
       return [

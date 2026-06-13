@@ -33,6 +33,24 @@ import {
   getClickUpWorkspaceTasks,
   getClickUpSprintStatus,
 } from "@/lib/connectors/clickup";
+import {
+  getAssignedPRs,
+  getReviewRequestedPRs,
+  getRecentCommits,
+  getRecentDeployments,
+} from "@/lib/connectors/github";
+import {
+  getAssignedIssues,
+  getBlockedIssues,
+  getMemberCapacity,
+  getProjectMilestones,
+  getProjectsAtRisk,
+  getSprintCompletionRates,
+} from "@/lib/connectors/linear";
+import {
+  getUnresolvedIssues,
+  getProjectErrorRates,
+} from "@/lib/connectors/sentry";
 
 // ─── Chat Message Type ────────────────────────────────────────────────────────
 
@@ -107,7 +125,7 @@ export type ChatState = typeof ChatStateAnnotation.State;
  * The same NIM endpoint used by layoutPlanner.ts.
  */
 const classifierLLM = new ChatOpenAI({
-  apiKey: process.env.NVIDIA_API_KEY,
+  apiKey: process.env.NVIDIA_NIM_API_KEY,
   configuration: { baseURL: "https://integrate.api.nvidia.com/v1" },
   model: process.env.NVIDIA_NIM_MODEL ?? "meta/llama-3.3-70b-instruct",
   temperature: 0,
@@ -118,7 +136,7 @@ const classifierLLM = new ChatOpenAI({
  * Responder LLM — slightly warmer for natural replies.
  */
 const responderLLM = new ChatOpenAI({
-  apiKey: process.env.NVIDIA_API_KEY,
+  apiKey: process.env.NVIDIA_NIM_API_KEY,
   configuration: { baseURL: "https://integrate.api.nvidia.com/v1" },
   model: process.env.NVIDIA_NIM_MODEL ?? "meta/llama-3.3-70b-instruct",
   temperature: 0.7,
@@ -131,40 +149,45 @@ async function fetchDataForPrimitive(
   primitive: PrimitiveName,
   tokens: Record<string, string | null>
 ): Promise<unknown> {
-  const figmaToken = tokens["figma"] ?? null;
-  const zeplinToken = tokens["zeplin"] ?? null;
-  const clickupToken = tokens["clickup"] ?? null;
+  const figma = tokens["figma"] ?? null;
+  const zeplin = tokens["zeplin"] ?? null;
+  const clickup = tokens["clickup"] ?? null;
+  const github = tokens["github"] ?? null;
+  const linear = tokens["linear"] ?? null;
+  const sentry = tokens["sentry"] ?? null;
 
   switch (primitive) {
+    // ── PM ──────────────────────────────────────────────────────────────────
     case "SprintTimeline":
-      return clickupToken ? getClickUpSprintStatus(clickupToken) : null;
+      return clickup ? getClickUpSprintStatus(clickup) : null;
     case "KanbanBoard":
-      return clickupToken ? getClickUpWorkspaceTasks(clickupToken) : null;
+      return clickup ? getClickUpWorkspaceTasks(clickup) : null;
     case "DependencyGraph":
-      return clickupToken
-        ? getClickUpWorkspaceTasks(clickupToken).then((t) =>
+      return clickup
+        ? getClickUpWorkspaceTasks(clickup).then((t) =>
             t.filter((task) => task.status.toLowerCase().includes("block"))
           )
         : null;
     case "RoadmapView":
-      return clickupToken
-        ? getClickUpWorkspaceTasks(clickupToken).then((t) =>
+      return clickup
+        ? getClickUpWorkspaceTasks(clickup).then((t) =>
             t.filter((task) => task.dueDate).slice(0, 10)
           )
         : null;
     case "TeamVelocityWidget":
-      return Array.from({ length: 6 }, (_, i) => ({
-        sprintName: `Sprint ${i + 1}`,
-        completed: Math.floor(Math.random() * 30) + 10,
-        planned: 35,
-      }));
+      return clickup ? getClickUpWorkspaceTasks(clickup).then((tasks) => {
+        const done = tasks.filter((t) => t.status.toLowerCase() === "done").length;
+        return [{ sprintName: "Current Sprint", completed: done, planned: tasks.length }];
+      }) : null;
+
+    // ── Designer ─────────────────────────────────────────────────────────────
     case "FigmaFileList":
-      return figmaToken ? getFigmaRecentFiles(figmaToken) : null;
+      return figma ? getFigmaRecentFiles(figma) : null;
     case "AnnotationFeed":
-      return figmaToken ? getFigmaAllUnresolvedComments(figmaToken) : null;
+      return figma ? getFigmaAllUnresolvedComments(figma) : null;
     case "DesignChecklistPanel":
-      return figmaToken
-        ? getFigmaAllUnresolvedComments(figmaToken).then((c) =>
+      return figma
+        ? getFigmaAllUnresolvedComments(figma).then((c) =>
             c.slice(0, 10).map((item) => ({
               label: item.message.substring(0, 60),
               completed: false,
@@ -173,9 +196,65 @@ async function fetchDataForPrimitive(
           )
         : null;
     case "DesignHandoffStatus":
-      return zeplinToken ? getZeplinHandoffStatusAll(zeplinToken) : null;
+      return zeplin ? getZeplinHandoffStatusAll(zeplin) : null;
     case "AssetLibraryStatus":
-      return zeplinToken ? getZeplinStyleguideStatsFirst(zeplinToken) : null;
+      return zeplin ? getZeplinStyleguideStatsFirst(zeplin) : null;
+
+    // ── Engineer ─────────────────────────────────────────────────────────────
+    case "OpenPullRequestsPanel":
+      return github ? getAssignedPRs(github) : null;
+    case "PRReviewQueuePanel":
+      return github ? getReviewRequestedPRs(github) : null;
+    case "RecentCommitsPanel":
+      return github ? getRecentCommits(github) : null;
+    case "DeploymentStatusPanel":
+      return github ? getRecentDeployments(github) : null;
+    case "BranchHealthPanel":
+      return github ? getRecentCommits(github).then((commits) => {
+        const seen = new Map<string, (typeof commits)[0]>();
+        for (const c of commits) {
+          if (!seen.has(c.branch)) seen.set(c.branch, c);
+        }
+        return Array.from(seen.values()).map((c) => ({
+          branch: c.branch,
+          repo: c.repo,
+          status: "healthy" as const,
+          lastCommit: c.authoredAt,
+          openPRs: 0,
+        }));
+      }) : null;
+    case "FailingTestsPanel":
+      return github ? [] : null;
+    case "MentionsCommentsPanel":
+      return github ? [] : null;
+    case "AssignedTicketsPanel":
+      return linear ? getAssignedIssues(linear) : null;
+    case "TechnicalBlockersPanel":
+      return linear ? getBlockedIssues(linear) : null;
+    case "ProductionErrorRatePanel":
+      return sentry ? getUnresolvedIssues(sentry) : null;
+
+    // ── CTO ──────────────────────────────────────────────────────────────────
+    case "OpenBlockersPanel":
+      return linear ? getBlockedIssues(linear) : null;
+    case "EngineerWorkloadPanel":
+      return linear ? getMemberCapacity(linear) : null;
+    case "MilestoneTrackerPanel":
+      return linear ? getProjectMilestones(linear) : null;
+    case "DeliveryRiskPanel":
+      return linear ? getProjectsAtRisk(linear) : null;
+    case "SprintCompletionRatePanel":
+      return linear ? getSprintCompletionRates(linear).then((pts) =>
+        pts.map((p) => ({ sprint: p.sprint, committed: p.committed, completed: p.completed, rate: p.completionRate }))
+      ) : null;
+    case "ProductionHealthPanel":
+      return sentry ? getProjectErrorRates(sentry) : null;
+    case "ProjectHealthCard":
+      return linear ? getProjectMilestones(linear) : null;
+    case "ExecutiveSummaryPanel":
+      return null;
+
+    // ── Shared ────────────────────────────────────────────────────────────────
     case "KPICard":
       return {};
     default:
@@ -424,8 +503,39 @@ async function chatResponderNode(
 
   // Otherwise ask the LLM for a response
   try {
-    const systemPrompt = `You are a helpful dashboard assistant for a ${role.toUpperCase()} user using the Prism project management tool. 
-Answer their question concisely (1-3 sentences). 
+    // Build live context summary so the LLM can reference real data
+    const { tokens } = state;
+    const github = tokens["github"] ?? null;
+    const linear = tokens["linear"] ?? null;
+    const sentry = tokens["sentry"] ?? null;
+    const clickup = tokens["clickup"] ?? null;
+
+    let contextSummary = "";
+
+    if (role === "engineer" || role === "cto") {
+      const [prs, issues, blockers, errors] = await Promise.allSettled([
+        github ? getAssignedPRs(github) : Promise.resolve(null),
+        linear ? getAssignedIssues(linear) : Promise.resolve(null),
+        linear ? getBlockedIssues(linear) : Promise.resolve(null),
+        sentry ? getUnresolvedIssues(sentry) : Promise.resolve(null),
+      ]);
+      const prCount = prs.status === "fulfilled" && prs.value ? prs.value.length : 0;
+      const issueCount = issues.status === "fulfilled" && issues.value ? issues.value.length : 0;
+      const blockerCount = blockers.status === "fulfilled" && blockers.value ? blockers.value.length : 0;
+      const errorCount = errors.status === "fulfilled" && errors.value ? errors.value.length : 0;
+      contextSummary = `\nLive workspace data: ${prCount} open PRs, ${issueCount} assigned issues, ${blockerCount} blocked issues, ${errorCount} unresolved Sentry errors.`;
+    } else if (role === "pm") {
+      const [tasks, sprint] = await Promise.allSettled([
+        clickup ? getClickUpWorkspaceTasks(clickup) : Promise.resolve(null),
+        clickup ? getClickUpSprintStatus(clickup) : Promise.resolve(null),
+      ]);
+      const taskCount = tasks.status === "fulfilled" && tasks.value ? tasks.value.length : 0;
+      const sprintName = sprint.status === "fulfilled" && sprint.value ? sprint.value.sprintName : null;
+      contextSummary = `\nLive workspace data: ${taskCount} tasks in workspace${sprintName ? `, active sprint: ${sprintName}` : ""}.`;
+    }
+
+    const systemPrompt = `You are a helpful dashboard assistant for a ${role.toUpperCase()} user using the Prism project management tool.${contextSummary}
+Answer their question concisely (1-3 sentences).
 You can help them customize their dashboard by telling them to say things like "Add a KanbanBoard" or "Remove the SprintTimeline".`;
 
     const response = await responderLLM.invoke([
