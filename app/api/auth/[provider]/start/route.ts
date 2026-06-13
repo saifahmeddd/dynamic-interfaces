@@ -30,7 +30,7 @@ function getProviderConfig(provider: MCPProvider): ProviderConfig {
       return {
         authUrl: "https://www.figma.com/oauth",
         clientId: process.env.FIGMA_CLIENT_ID ?? "",
-        scopes: ["file_content:read", "file_comments:read"],
+        scopes: ["file_content:read", "file_comments:read", "projects:read", "current_user:read"],
       };
     case "clickup":
       return {

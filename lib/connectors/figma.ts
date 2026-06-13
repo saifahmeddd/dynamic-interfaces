@@ -15,6 +15,16 @@ import type { FigmaFileItem, FigmaComment } from "@/types";
 
 const FIGMA_MCP_URL = "https://mcp.figma.com/mcp";
 
+function getFigmaHeaders(accessToken: string): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (accessToken.startsWith("figd_")) {
+    headers["X-Figma-Token"] = accessToken;
+  } else {
+    headers["Authorization"] = `Bearer ${accessToken}`;
+  }
+  return headers;
+}
+
 // ─── MCP Client factory ────────────────────────────────────────────────────────
 
 function createFigmaClient(accessToken: string): Client {
@@ -103,9 +113,66 @@ export async function getFigmaRecentFiles(
   accessToken: string
 ): Promise<FigmaFileItem[]> {
   try {
+    const headers = getFigmaHeaders(accessToken);
+    const teamId = process.env.FIGMA_TEAM_ID;
+    const fileKeysEnv = process.env.FIGMA_FILE_KEYS;
+
+    if (fileKeysEnv) {
+      const keys = fileKeysEnv.split(",").map(k => k.trim()).filter(Boolean);
+      const files: FigmaFileItem[] = [];
+      for (const key of keys) {
+        try {
+          const res = await fetch(`https://api.figma.com/v1/files/${key}`, { headers });
+          if (res.ok) {
+            const fileData = await res.json() as { name: string; thumbnail_url?: string; last_modified?: string };
+            files.push({
+              id: key,
+              name: fileData.name || "Unnamed File",
+              thumbnailUrl: fileData.thumbnail_url,
+              lastModified: fileData.last_modified ?? new Date().toISOString(),
+              collaborators: 0,
+              fileUrl: `https://www.figma.com/file/${key}`,
+            });
+          }
+        } catch (err) {
+          console.warn(`[figma] Failed to fetch file ${key}:`, err);
+        }
+      }
+      if (files.length > 0) return files;
+    }
+
+    if (teamId) {
+      const projectsRes = await fetch(`https://api.figma.com/v1/teams/${teamId}/projects`, { headers });
+      if (!projectsRes.ok) {
+        throw new Error(`Figma Projects API error: ${projectsRes.status}`);
+      }
+      const projectsData = await projectsRes.json() as { projects?: Array<{ id: string; name: string }> };
+      const projects = projectsData.projects ?? [];
+      const files: FigmaFileItem[] = [];
+
+      for (const project of projects) {
+        const filesRes = await fetch(`https://api.figma.com/v1/projects/${project.id}/files`, { headers });
+        if (filesRes.ok) {
+          const filesData = await filesRes.json() as { files?: Array<{ key: string; name: string; thumbnail_url?: string; last_modified: string }> };
+          const projectFiles = filesData.files ?? [];
+          for (const f of projectFiles) {
+            files.push({
+              id: f.key,
+              name: f.name,
+              thumbnailUrl: f.thumbnail_url,
+              lastModified: f.last_modified,
+              collaborators: 0,
+              fileUrl: `https://www.figma.com/file/${f.key}`,
+            });
+          }
+        }
+      }
+      return files.slice(0, 10);
+    }
+
     // Try Figma REST API v1 (more reliable for file listing)
     const response = await fetch("https://api.figma.com/v1/me/files", {
-      headers: { "X-Figma-Token": accessToken },
+      headers,
     });
 
     if (!response.ok) {
@@ -145,7 +212,7 @@ export async function getFigmaFileComments(
   try {
     const response = await fetch(
       `https://api.figma.com/v1/files/${fileId}/comments`,
-      { headers: { "X-Figma-Token": accessToken } }
+      { headers: getFigmaHeaders(accessToken) }
     );
 
     if (!response.ok) {
@@ -208,7 +275,8 @@ export async function getFigmaAllUnresolvedComments(
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
 
-    if (comments.length === 0) {
+    const isDemo = files.some((f) => f.id.startsWith("demo-"));
+    if (comments.length === 0 && isDemo) {
       return DEMO_COMMENTS;
     }
     return comments;

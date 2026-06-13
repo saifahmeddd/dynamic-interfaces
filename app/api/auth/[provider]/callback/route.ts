@@ -35,7 +35,7 @@ async function exchangeCodeForTokens(
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
   const tokenUrls: Record<MCPProvider, string> = {
-    figma: "https://www.figma.com/api/oauth/token",
+    figma: "https://api.figma.com/v1/oauth/token",
     clickup: "https://api.clickup.com/api/v2/oauth/token",
     zeplin: "https://api.zeplin.dev/v1/oauth/token",
   };

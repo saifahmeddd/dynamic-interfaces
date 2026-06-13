@@ -99,7 +99,7 @@ async function fetchDataForPrimitive(
     // ── Shared ─────────────────────────────────────────────────────────────────
     case "KPICard":
       // KPICard data is computed from the primitive's props (no separate fetch)
-      return null;
+      return {};
 
     default:
       return null;
@@ -152,11 +152,14 @@ export async function dataHydratorNode(
     }
   }
 
+  console.log(`[dataHydrator] Starting parallel hydration for ${allPrimitives.length} primitives...`);
+
   // Hydrate all primitives in parallel
   const results = await Promise.allSettled(
-    allPrimitives.map(({ config }) =>
-      fetchDataForPrimitive(config.primitive, tokens)
-    )
+    allPrimitives.map(({ config }) => {
+      console.log(`[dataHydrator] Fetching data for: ${config.primitive} (${config.status})`);
+      return fetchDataForPrimitive(config.primitive, tokens);
+    })
   );
 
   // Apply results + emit TOOL_CALL_END events
@@ -164,6 +167,7 @@ export async function dataHydratorNode(
     const { slot, idx, config } = allPrimitives[i];
 
     if (result.status === "fulfilled" && result.value !== null) {
+      console.log(`[dataHydrator] ✓ Hydrated ${config.primitive} in ${slot} successfully.`);
       hydratedSlots[slot][idx] = {
         ...config,
         status: "hydrated",
@@ -172,7 +176,7 @@ export async function dataHydratorNode(
       streamWriter?.({
         type: "TOOL_CALL_END",
         tool: config.primitive,
-        result: { slot, status: "hydrated" },
+        result: { slot, status: "hydrated", data: result.value },
       });
     } else {
       const isNullResult =
@@ -181,6 +185,12 @@ export async function dataHydratorNode(
         result.status === "rejected"
           ? String(result.reason)
           : "No data available";
+
+      console.warn(
+        `[dataHydrator] ⚠ Failed to hydrate ${config.primitive} in ${slot}. Reason: ${
+          isNullResult ? "Connector not connected (empty result)" : errorMsg
+        }`
+      );
 
       hydratedSlots[slot][idx] = {
         ...config,
@@ -195,7 +205,7 @@ export async function dataHydratorNode(
     }
   });
 
-
+  console.log("[dataHydrator] Hydration completed. Emitting RUN_FINISHED.");
   streamWriter?.({ type: "RUN_FINISHED" });
 
   return { slots: hydratedSlots };

@@ -38,8 +38,8 @@ export function SlotGrid() {
 
       {/* Main + Side Panel */}
       <div className="flex gap-4 px-6 pt-4 pb-0" style={{ minHeight: "420px" }}>
-        {/* Main panel — 8/12 columns */}
-        <div className="flex-[8] min-w-0">
+        {/* Main panel — full width if side panel is empty, otherwise 8/12 columns */}
+        <div className={slots["side-panel"].length > 0 ? "flex-[8] min-w-0" : "flex-1 min-w-0"}>
           {slots["main-panel"].map((config, i) => (
             <PrimitiveRenderer key={`main-${i}`} config={config} />
           ))}
@@ -48,26 +48,24 @@ export function SlotGrid() {
           )}
         </div>
 
-        {/* Side panel — 4/12 columns */}
-        <div className="flex-[4] min-w-0 flex flex-col gap-4">
-          {slots["side-panel"].map((config, i) => (
-            <PrimitiveRenderer key={`side-${i}`} config={config} />
-          ))}
-          {slots["side-panel"].length === 0 && !isThinking && (
-            <EmptySlot label="side panel" />
-          )}
-        </div>
-      </div>
-
-      {/* Bottom Feed */}
-      <div className="px-6 pt-4 pb-6">
-        {slots["bottom-feed"].map((config, i) => (
-          <PrimitiveRenderer key={`bottom-${i}`} config={config} />
-        ))}
-        {slots["bottom-feed"].length === 0 && !isThinking && (
-          <EmptySlot label="bottom feed" />
+        {/* Side panel — 4/12 columns (rendered only when populated or during agent planning) */}
+        {(slots["side-panel"].length > 0 || isThinking) && (
+          <div className="flex-[4] min-w-0 flex flex-col gap-4">
+            {slots["side-panel"].map((config, i) => (
+              <PrimitiveRenderer key={`side-${i}`} config={config} />
+            ))}
+          </div>
         )}
       </div>
+
+      {/* Bottom Feed (rendered only when populated) */}
+      {slots["bottom-feed"].length > 0 && (
+        <div className="px-6 pt-4 pb-6">
+          {slots["bottom-feed"].map((config, i) => (
+            <PrimitiveRenderer key={`bottom-${i}`} config={config} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -146,6 +146,7 @@ ROLE BIASES FOR PM:
     designer: `
 ROLE BIASES FOR DESIGNER:
 - If unresolvedComments > 10: promote AnnotationFeed to side-panel
+- If unresolvedComments === 0: do NOT include AnnotationFeed or DesignChecklistPanel in any slot. They must not be rendered at all.
 - If screensReadyForDev > 5: promote DesignHandoffStatus to main-panel
 - If figmaConnected: always include FigmaFileList in main-panel or side-panel
 - If zeplinConnected: always include DesignHandoffStatus or AssetLibraryStatus
@@ -164,8 +165,8 @@ ${registry}
 SLOT CONSTRAINTS:
 - "top-bar": 1-3 small components (KPICard, AssetLibraryStatus, DesignHandoffStatus)
 - "main-panel": exactly 1 large component (SprintTimeline, KanbanBoard, FigmaFileList, RoadmapView)
-- "side-panel": 1-2 medium components
-- "bottom-feed": 1 medium component
+- "side-panel": 0-2 medium components
+- "bottom-feed": 0-1 medium components (omit if no relevant content exists)
 
 ${roleBiases[role] ?? ""}
 
@@ -192,6 +193,9 @@ Focus mode: ${intentProfile?.focusMode ?? "planning"}
 Urgency level: ${intentProfile?.urgencyLevel ?? 2}/5
 
 Choose the best layout for this user right now.`;
+
+  console.log(`[layoutPlanner] Contacting NVIDIA NIM model: ${process.env.NVIDIA_NIM_MODEL ?? "meta/llama-3.3-70b-instruct"}`);
+  console.log(`[layoutPlanner] User Context Signals sent to LLM:\n${userMessage}`);
 
   async function attempt(): Promise<LayoutSpec | null> {
     /**
@@ -237,11 +241,16 @@ Choose the best layout for this user right now.`;
   }
 
   try {
-    return await attempt();
+    const planned = await attempt();
+    console.log(`[layoutPlanner] ✓ LLM planned successfully. Reasoning: "${planned?.reasoning}"`);
+    console.log(`[layoutPlanner] planned layout slots:\n${JSON.stringify(planned?.slots, null, 2)}`);
+    return planned;
   } catch (firstErr) {
     console.warn("[layoutPlanner/NIM] First attempt failed:", firstErr);
     try {
-      return await attempt();
+      const planned = await attempt();
+      console.log(`[layoutPlanner] ✓ LLM planned successfully on retry. Reasoning: "${planned?.reasoning}"`);
+      return planned;
     } catch (secondErr) {
       console.error("[layoutPlanner/NIM] Both attempts failed:", secondErr);
       return null;
@@ -260,12 +269,14 @@ export async function layoutPlannerNode(
   });
 
   const { role, intentProfile } = state;
+  console.log(`[layoutPlanner] Invoking layout planner node for role: ${role}`);
 
   const layoutSpec = await callNIMForLayout(role, intentProfile);
 
   if (!layoutSpec) {
     console.warn("[layoutPlanner] NIM unavailable — using fallback defaults for role:", role);
     const defaultSlots = ROLE_DEFAULTS[role] ?? ROLE_DEFAULTS.pm;
+    console.log(`[layoutPlanner] Fallback slots:\n${JSON.stringify(defaultSlots, null, 2)}`);
     return {
       layoutSpec: {
         role,

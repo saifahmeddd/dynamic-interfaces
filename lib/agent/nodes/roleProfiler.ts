@@ -40,8 +40,20 @@ async function resolveToken(
   demoFallback: string | null
 ): Promise<string | null> {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supabase = await createAdminClient() as any;
+    let supabase: any;
+    try {
+      supabase = await createAdminClient();
+    } catch {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
+      if (supabaseUrl && supabaseSecretKey) {
+        const { createClient } = await import("@supabase/supabase-js");
+        supabase = createClient(supabaseUrl, supabaseSecretKey);
+      } else {
+        return demoFallback;
+      }
+    }
+
     const { data, error } = await supabase
       .from("mcp_integrations")
       .select("access_token")
@@ -51,7 +63,8 @@ async function resolveToken(
 
     if (error || !data) return demoFallback;
     return (data as { access_token: string }).access_token;
-  } catch {
+  } catch (err) {
+    console.warn(`[roleProfiler] resolveToken warning:`, err);
     return demoFallback;
   }
 }
@@ -216,19 +229,27 @@ export async function roleProfilerNode(
   });
 
   const { role, userId } = state;
+  console.log(`[roleProfiler] Invoking role profiler node for role: ${role}, userId: ${userId}`);
 
   try {
     if (role === "pm") {
       const { intentProfile, tokens } = await buildPMIntentProfile(userId);
+      console.log(`[roleProfiler] Resolved ClickUp token present: ${Boolean(tokens.clickup)}`);
+      console.log(`[roleProfiler] Aggregated PM context signals:\n${JSON.stringify(intentProfile.contextSignals, null, 2)}`);
+      console.log(`[roleProfiler] Derived states - focusMode: ${intentProfile.focusMode}, urgencyLevel: ${intentProfile.urgencyLevel}`);
       return { intentProfile, tokens };
     }
 
     if (role === "designer") {
       const { intentProfile, tokens } = await buildDesignerIntentProfile(userId);
+      console.log(`[roleProfiler] Resolved tokens - Figma: ${Boolean(tokens.figma)}, Zeplin: ${Boolean(tokens.zeplin)}`);
+      console.log(`[roleProfiler] Aggregated Designer context signals:\n${JSON.stringify(intentProfile.contextSignals, null, 2)}`);
+      console.log(`[roleProfiler] Derived states - focusMode: ${intentProfile.focusMode}, urgencyLevel: ${intentProfile.urgencyLevel}`);
       return { intentProfile, tokens };
     }
 
     // Unknown role — return minimal profile
+    console.warn(`[roleProfiler] Unknown role: ${role}. Returning minimal profile.`);
     return {
       intentProfile: {
         role,

@@ -36,12 +36,13 @@ const CONNECTORS = [
 ] as const;
 
 interface ConnectPageProps {
-  searchParams: Promise<{ connected?: string; error?: string; role?: string }>;
+  searchParams: Promise<{ connected?: string; disconnected?: string; error?: string; role?: string }>;
 }
 
 export default async function ConnectPage({ searchParams }: ConnectPageProps) {
   const params = await searchParams;
   const connected = params.connected;
+  const disconnected = params.disconnected;
   const error = params.error;
   const role = params.role;
 
@@ -110,6 +111,11 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
             successfully.
           </div>
         )}
+        {disconnected && (
+          <div className="mb-6 rounded-lg border border-border bg-surface px-4 py-3 text-sm text-textmuted">
+            ✓ {disconnected.charAt(0).toUpperCase() + disconnected.slice(1)} disconnected.
+          </div>
+        )}
         {error && (
           <div className="mb-6 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
             ⚠ OAuth error: {decodeURIComponent(error)}
@@ -150,9 +156,17 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
 
                 {/* Connect button / Connected indicator */}
                 {isConnected ? (
-                  <span className="shrink-0 text-xs font-semibold text-success border border-success/30 rounded-lg px-3 py-1.5 bg-success/5 select-none">
-                    ✓ Connected
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs font-semibold text-success border border-success/30 rounded-lg px-3 py-1.5 bg-success/5 select-none">
+                      ✓ Connected
+                    </span>
+                    <a
+                      href={`/api/auth/${connector.id}/disconnect${role ? `?role=${role}` : ""}`}
+                      className="text-xs text-textmuted hover:text-danger border border-border hover:border-danger/30 rounded-lg px-3 py-1.5 bg-surface transition-colors"
+                    >
+                      Disconnect
+                    </a>
+                  </div>
                 ) : (
                   <a
                     id={`connect-${connector.id}`}

@@ -19,6 +19,12 @@ import type { ClickUpTask, ClickUpSprintStatus } from "@/types";
 const CLICKUP_MCP_URL = "https://mcp.clickup.com/mcp";
 const CLICKUP_API_BASE = "https://api.clickup.com/api/v2";
 
+function parseClickUpDate(d?: string | number | null): string | undefined {
+  if (!d) return undefined;
+  const num = typeof d === "number" ? d : parseInt(d, 10);
+  return isNaN(num) ? new Date(d).toISOString() : new Date(num).toISOString();
+}
+
 const DEMO_TASKS: ClickUpTask[] = [
   {
     id: "task-1",
@@ -96,9 +102,13 @@ async function createClickUpMCPClient(accessToken: string): Promise<Client> {
 // ─── REST API fallback helpers ─────────────────────────────────────────────────
 
 async function clickupGet<T>(path: string, accessToken: string): Promise<T> {
+  const authHeader = accessToken.startsWith("pk_")
+    ? accessToken
+    : `Bearer ${accessToken}`;
+
   const response = await fetch(`${CLICKUP_API_BASE}${path}`, {
     headers: {
-      Authorization: accessToken,
+      Authorization: authHeader,
       "Content-Type": "application/json",
     },
   });
@@ -180,7 +190,7 @@ export async function getClickUpWorkspaceTasks(
       status: t.status.status,
       priority: parseInt(t.priority?.id ?? "3", 10),
       assignees: t.assignees.map((a) => a.username),
-      dueDate: t.due_date,
+      dueDate: parseClickUpDate(t.due_date),
       url: t.url,
       listName: t.list.name,
     }));
@@ -212,13 +222,13 @@ export async function getClickUpSprintStatus(
     if (!spaces.length) return DEMO_SPRINT;
 
     // Search across all spaces for a folder with "sprint" in its name
-    let sprintFolder: { id: string; name: string } | null = null;
-    let fallbackFolder: { id: string; name: string } | null = null;
+    let sprintFolder: { id: string; name: string; due_date?: string } | null = null;
+    let fallbackFolder: { id: string; name: string; due_date?: string } | null = null;
 
     for (const space of spaces) {
       try {
         const foldersData = await clickupGet<{
-          folders: Array<{ id: string; name: string }>;
+          folders: Array<{ id: string; name: string; due_date?: string }>;
         }>(`/space/${space.id}/folder`, accessToken);
 
         const folders = foldersData.folders ?? [];
@@ -257,9 +267,9 @@ export async function getClickUpSprintStatus(
       totalTasks: total,
       completedTasks: completed,
       percentComplete: total > 0 ? Math.round((completed / total) * 100) : 0,
-      dueDate: new Date(
+      dueDate: parseClickUpDate(sprint.due_date) ?? new Date(
         Date.now() + 7 * 24 * 60 * 60 * 1000
-      ).toISOString(), // Placeholder
+      ).toISOString(),
     };
   } catch (err) {
     console.warn("[clickup] getClickUpSprintStatus failed (using demo fallback data):", err instanceof Error ? err.message : err);
