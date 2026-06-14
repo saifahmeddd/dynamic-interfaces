@@ -119,6 +119,12 @@ export default function DashboardClient({ role }: DashboardClientProps) {
         </div>
         <div className="flex items-center gap-4">
           <Link
+            href="/workspaces"
+            className="text-xs text-textmuted hover:text-textprimary transition-colors"
+          >
+            📂 Workspaces
+          </Link>
+          <Link
             href={`/connect?role=${role}`}
             className="text-xs text-textmuted hover:text-textprimary transition-colors"
           >
