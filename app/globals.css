@@ -26,6 +26,30 @@
     /* Legacy aliases (kept for backward compat) */
     --text-primary: #F8F8FF;
     --text-muted:   #6B7280;
+
+    /* ── PM status colors ── */
+    --status-backlog:     #6B7280;
+    --status-todo:        #3B82F6;
+    --status-in-progress: #F59E0B;
+    --status-in-review:   #8B5CF6;
+    --status-done:        #10B981;
+    --status-cancelled:   #EF4444;
+
+    /* ── PM priority colors ── */
+    --priority-urgent: #EF4444;
+    --priority-high:   #F97316;
+    --priority-medium: #F59E0B;
+    --priority-low:    #3B82F6;
+    --priority-none:   #6B7280;
+
+    /* ── Layout ── */
+    --sidebar-width:  220px;
+    --topbar-height:  48px;
+    --drawer-width:   480px;
+
+    /* ── Easing ── */
+    --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 }
 
