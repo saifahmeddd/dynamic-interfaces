@@ -137,11 +137,12 @@ async function fetchService(
   serviceId: string,
   token: string
 ): Promise<RenderServiceRaw> {
-  const raw = await renderFetch<{ service: RenderServiceRaw }>(
+  // Render API v1 returns the service object directly (not wrapped in { service: ... })
+  const raw = await renderFetch<RenderServiceRaw>(
     `/services/${serviceId}`,
     token
   );
-  return raw.service;
+  return raw;
 }
 
 async function fetchRecentDeploys(
@@ -153,16 +154,22 @@ async function fetchRecentDeploys(
     `/services/${serviceId}/deploys?limit=${limit}`,
     token
   );
-  return raw.map((d) => ({
-    id: d.deploy.id,
-    status: normalizeDeployStatus(d.deploy.status),
-    trigger: normalizeTrigger(d.deploy.trigger),
-    createdAt: d.deploy.createdAt,
-    updatedAt: d.deploy.updatedAt,
-    finishedAt: d.deploy.finishedAt,
-    commitMessage: d.deploy.commit?.message,
-    commitId: d.deploy.commit?.id,
-  }));
+
+  // Render API v1 returns deploys as [{ deploy: {...} }] — each item has a deploy key
+  // but guard defensively in case the shape is ever flat
+  return raw.map((d) => {
+    const dep = d.deploy ?? (d as unknown as RenderDeployRaw["deploy"]);
+    return {
+      id: dep.id,
+      status: normalizeDeployStatus(dep.status),
+      trigger: normalizeTrigger(dep.trigger),
+      createdAt: dep.createdAt,
+      updatedAt: dep.updatedAt,
+      finishedAt: dep.finishedAt,
+      commitMessage: dep.commit?.message,
+      commitId: dep.commit?.id,
+    };
+  });
 }
 
 // ─── Public: per-service summary ──────────────────────────────────────────────

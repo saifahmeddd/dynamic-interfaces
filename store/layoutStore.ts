@@ -59,6 +59,9 @@ interface LayoutStore {
   lastIntentProfile: IntentProfile | null;
   setLastIntentProfile: (profile: IntentProfile) => void;
 
+  // Drag-and-drop card repositioning
+  moveCard: (fromSlot: SlotName, fromIndex: number, toSlot: SlotName, toIndex: number) => void;
+
   // Per-primitive refresh
   refreshPrimitive: (slot: SlotName, primitive: PrimitiveName) => void;
 
@@ -150,6 +153,20 @@ export const useLayoutStore = create<LayoutStore>((set) => ({
   setLastReasoning: (reasoning) => set({ lastReasoning: reasoning }),
 
   setLastIntentProfile: (profile) => set({ lastIntentProfile: profile }),
+
+  moveCard: (fromSlot, fromIndex, toSlot, toIndex) =>
+    set((state) => {
+      const from = [...state.slots[fromSlot]];
+      const [item] = from.splice(fromIndex, 1);
+      if (fromSlot === toSlot) {
+        const insertAt = toIndex > fromIndex ? toIndex - 1 : toIndex;
+        from.splice(Math.min(insertAt, from.length), 0, item);
+        return { slots: { ...state.slots, [fromSlot]: from } };
+      }
+      const to = [...state.slots[toSlot]];
+      to.splice(Math.min(toIndex, to.length), 0, item);
+      return { slots: { ...state.slots, [fromSlot]: from, [toSlot]: to } };
+    }),
 
   refreshPrimitive: (slot, primitive) =>
     set((state) => ({

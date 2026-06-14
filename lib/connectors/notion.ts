@@ -14,7 +14,8 @@
 import { Client } from "@notionhq/client";
 import type { NotionDoc, NotionOKR, NotionDocType } from "@/types";
 
-const DATA_SOURCE_ID = "37f62d3a-fd1b-8063-b223-000b4a825e8c";
+const DATA_SOURCE_ID =
+  process.env.NOTION_DATA_SOURCE_ID ?? "37f62d3a-fd1b-8063-b223-000b4a825e8c";
 
 const DOC_TYPES: Set<string> = new Set(["ADR", "RFC", "OKR", "Meeting Notes"]);
 

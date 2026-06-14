@@ -617,6 +617,20 @@ function buildCTOThinkingMessage(signals: Record<string, unknown>): string {
 export async function roleProfilerNode(
   state: AgentState
 ): Promise<Partial<AgentState>> {
+  // Capture user-provided context signals from the initial intentProfile so they
+  // survive the profiler rebuilding intentProfile from live connector data.
+  const priorSignals = state.intentProfile?.contextSignals ?? {};
+  const preservedKeys = ["userPrompt", "currentLayout", "pinnedPrimitives", "dismissedPrimitives"] as const;
+  const preserved: Record<string, unknown> = {};
+  for (const key of preservedKeys) {
+    if (priorSignals[key] !== undefined) preserved[key] = priorSignals[key];
+  }
+
+  const mergePreserved = (profile: IntentProfile): IntentProfile => ({
+    ...profile,
+    contextSignals: { ...profile.contextSignals, ...preserved },
+  });
+
   state.streamWriter?.({
     type: "AGENT_THINKING",
     message: "Analyzing your workspace...",
@@ -645,45 +659,45 @@ export async function roleProfilerNode(
   try {
     if (role === "pm") {
       const { intentProfile, tokens } = await buildPMIntentProfile(userId);
-      return { intentProfile, tokens };
+      return { intentProfile: mergePreserved(intentProfile), tokens };
     }
 
     if (role === "designer") {
       const { intentProfile, tokens } = await buildDesignerIntentProfile(userId);
-      return { intentProfile, tokens };
+      return { intentProfile: mergePreserved(intentProfile), tokens };
     }
 
     if (role === "engineer") {
       const { intentProfile, tokens } = await buildEngineerIntentProfile(userId);
       emitProfileSignals(intentProfile);
-      return { intentProfile, tokens };
+      return { intentProfile: mergePreserved(intentProfile), tokens };
     }
 
     if (role === "cto") {
       const { intentProfile, tokens } = await buildCTOIntentProfile(userId);
       emitProfileSignals(intentProfile);
-      return { intentProfile, tokens };
+      return { intentProfile: mergePreserved(intentProfile), tokens };
     }
 
     return {
-      intentProfile: {
+      intentProfile: mergePreserved({
         role,
         focusMode: "planning",
         urgencyLevel: 2,
         contextSignals: {},
         timestamp: Date.now(),
-      },
+      }),
       tokens: {},
     };
   } catch {
     return {
-      intentProfile: {
+      intentProfile: mergePreserved({
         role,
         focusMode: "planning",
         urgencyLevel: 2,
         contextSignals: {},
         timestamp: Date.now(),
-      },
+      }),
       tokens: {},
     };
   }

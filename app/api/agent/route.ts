@@ -32,6 +32,12 @@ export async function POST(request: NextRequest) {
   const userId = body.userId ?? "demo-user";
   const userPrompt = body.userPrompt;
   const currentLayout = body.currentLayout;
+  const layoutSummary = currentLayout
+    ? Object.entries(currentLayout)
+        .map(([slot, items]) => `${slot}:${Array.isArray(items) ? items.map((p: Record<string, unknown>) => p.primitive).join("+") || "—" : "—"}`)
+        .join(" ")
+    : "none";
+  console.log(`[agent] role=${role} prompt=${userPrompt ? `"${userPrompt}"` : "none"} layout=[${layoutSummary}]`);
 
   if (!role || !["pm", "designer", "engineer", "cto"].includes(role)) {
     return Response.json({ error: "Invalid or missing role" }, { status: 400 });

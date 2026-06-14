@@ -78,12 +78,15 @@ const ROLE_DEFAULTS: Record<Role, LayoutSpec["slots"]> = {
   engineer: {
     "top-bar": [
       primitiveConfig("KPICard", { label: "Open PRs", value: "—" }),
-      primitiveConfig("KPICard", { label: "Assigned Tickets", value: "—" }),
+      primitiveConfig("KPICard", { label: "Assigned Issues", value: "—" }),
       primitiveConfig("KPICard", { label: "Failing Tests", value: "—" }),
     ],
-    "main-panel": [primitiveConfig("OpenPullRequestsPanel", {})],
-    "side-panel": [
+    "main-panel": [
+      primitiveConfig("OpenPullRequestsPanel", {}),
       primitiveConfig("AssignedTicketsPanel", {}),
+    ],
+    "side-panel": [
+      primitiveConfig("DeploymentStatusPanel", {}),
       primitiveConfig("ProductionErrorRatePanel", {}),
     ],
     "bottom-feed": [primitiveConfig("RecentCommitsPanel", {})],
@@ -94,7 +97,10 @@ const ROLE_DEFAULTS: Record<Role, LayoutSpec["slots"]> = {
       primitiveConfig("KPICard", { label: "Active Blockers", value: "—" }),
       primitiveConfig("KPICard", { label: "Sprint Completion", value: "—" }),
     ],
-    "main-panel": [primitiveConfig("EngineeringOKRs", {})],
+    "main-panel": [
+      primitiveConfig("EngineeringOKRs", {}),
+      primitiveConfig("ProjectHealthCard", {}),
+    ],
     "side-panel": [
       primitiveConfig("ProductionErrorRatePanel", {}),
       primitiveConfig("NotionDocFeed", {}),
@@ -126,15 +132,15 @@ function buildSystemPrompt(
 - "side-panel": 0-2 medium components
 - "bottom-feed": 0-1 medium components (omit if no relevant content exists)`,
     engineer: `SLOT CONSTRAINTS:
-- "top-bar": 1-3 compact status components (KPICard for counts, CI status, blocker counts)
-- "main-panel": exactly 1 primary Engineer component (OpenPullRequestsPanel, AssignedTicketsPanel, TechnicalBlockersPanel)
-- "side-panel": 0-2 medium Engineer components (PRReviewQueuePanel, BranchHealthPanel, DeploymentStatusPanel, ProductionErrorRatePanel)
-- "bottom-feed": 0-1 activity component (RecentCommitsPanel, FailingTestsPanel, MentionsCommentsPanel)`,
+- "top-bar": exactly 3 compact KPICards (Open PRs, Assigned Issues, Failing Tests — always all three)
+- "main-panel": 1-2 primary Engineer components stacked — use 2 to fill space; valid: OpenPullRequestsPanel, AssignedTicketsPanel, TechnicalBlockersPanel, PRReviewQueuePanel
+- "side-panel": 1-2 medium Engineer components — REQUIRED at least 1 (DeploymentStatusPanel, ProductionErrorRatePanel, BranchHealthPanel, MentionsCommentsPanel)
+- "bottom-feed": exactly 1 activity component — REQUIRED, never leave empty (RecentCommitsPanel, FailingTestsPanel, MentionsCommentsPanel)`,
     cto: `SLOT CONSTRAINTS:
 - "top-bar": 1-3 compact executive KPI components (KPICard for production health, risk, sprint completion)
-- "main-panel": exactly 1 primary CTO component (EngineeringOKRs, ProjectHealthCard, ProductionHealthPanel, DeliveryRiskPanel, MilestoneTrackerPanel)
+- "main-panel": 1-2 primary CTO components stacked vertically — use 2 when the primary component shows sparse data (e.g. ProductionHealthPanel with ≤2 services) to fill the space; valid: EngineeringOKRs, ProjectHealthCard, ProductionHealthPanel, DeliveryRiskPanel, MilestoneTrackerPanel
 - "side-panel": 0-2 medium CTO components (ProductionErrorRatePanel, NotionDocFeed, EngineerWorkloadPanel, OpenBlockersPanel, SprintCompletionRatePanel)
-- "bottom-feed": 0-1 component (NotionDocFeed, SprintCompletionRatePanel, OpenBlockersPanel)`,
+- "bottom-feed": exactly 1 component — REQUIRED, never leave empty (choose from: SprintCompletionRatePanel, OpenBlockersPanel, NotionDocFeed, EngineerWorkloadPanel)`,
   };
 
   const roleBiases: Record<Role, string> = {
@@ -162,26 +168,29 @@ function buildSystemPrompt(
 - ComponentLibraryStatus is always a valid top-bar item when figmaConnected
 - Default main-panel: FigmaFileList`,
     engineer: `ROLE BIASES FOR ENGINEER:
-- If assignedIssues > 0: include AssignedTicketsPanel in main-panel or side-panel
-- If openPRs > 0: include OpenPullRequestsPanel in main-panel or side-panel
-- If reviewRequestedPRs > 0: include PRReviewQueuePanel in side-panel
-- If recentCommits > 0: include RecentCommitsPanel in bottom-feed
-- If blockedIssues > 0: include TechnicalBlockersPanel in side-panel or bottom-feed
-- If unresolvedErrors > 0: include ProductionErrorRatePanel in side-panel
-- If fatalErrors > 0: promote ProductionErrorRatePanel to main-panel
-- If assignedIssues > 6 AND openPRs === 0: use AssignedTicketsPanel as main-panel
-- Default main-panel: OpenPullRequestsPanel
+- top-bar ALWAYS has exactly 3 KPICards: "Open PRs", "Assigned Issues", "Failing Tests"
+- ALWAYS pair 2 components in main-panel: first = primary work view, second = secondary context
+- If openPRs > 0 AND assignedIssues > 0: main-panel = [OpenPullRequestsPanel, AssignedTicketsPanel]
+- If openPRs === 0 AND assignedIssues > 0: main-panel = [AssignedTicketsPanel, TechnicalBlockersPanel]
+- If reviewRequestedPRs > 0: include PRReviewQueuePanel in main-panel or side-panel
+- If blockedIssues > 0: include TechnicalBlockersPanel in side-panel
+- If unresolvedErrors > 0: include ProductionErrorRatePanel in side-panel (non-negotiable)
+- If fatalErrors > 0: promote ProductionErrorRatePanel to first item in main-panel
+- side-panel ALWAYS has 2 items: prefer DeploymentStatusPanel + ProductionErrorRatePanel
+- bottom-feed ALWAYS required — default to RecentCommitsPanel
+- Default main-panel: [OpenPullRequestsPanel, AssignedTicketsPanel]
 - Do NOT include CTO-only primitives: ProductionHealthPanel, EngineerWorkloadPanel, DeliveryRiskPanel, ProjectHealthCard`,
     cto: `ROLE BIASES FOR CTO:
-- If fatalErrors > 0: promote ProductionHealthPanel to main-panel (production incident overrides everything)
+- If fatalErrors > 0: set main-panel = [ProductionHealthPanel, EngineeringOKRs] (incident + strategic view together)
 - If sentryConnected: ALWAYS include ProductionErrorRatePanel in side-panel (non-negotiable)
-- If notionConnected: ALWAYS include NotionDocFeed in side-panel or bottom-feed (non-negotiable)
-- If notionConnected AND okrCount > 0: use EngineeringOKRs as main-panel
-- If notionConnected AND okrsAtRisk > 0: EngineeringOKRs MUST be in main-panel
-- If !notionConnected AND fatalErrors == 0: use ProjectHealthCard as main-panel
+- If notionConnected: ALWAYS include NotionDocFeed in side-panel — this is non-negotiable when Notion is connected
+- If notionConnected AND okrCount > 0: use EngineeringOKRs as first item in main-panel, pair with ProjectHealthCard as second
+- If notionConnected AND okrsAtRisk > 0: EngineeringOKRs MUST be first in main-panel, ProjectHealthCard MUST be second
+- If !notionConnected: main-panel = [ProjectHealthCard, DeliveryRiskPanel]
 - If teamBlockers > 0: include OpenBlockersPanel in side-panel or bottom-feed
-- Default main-panel when notionConnected: EngineeringOKRs
-- Default main-panel when !notionConnected: ProjectHealthCard
+- ALWAYS put exactly 2 components in main-panel: valid pairs are [EngineeringOKRs, ProjectHealthCard], [ProjectHealthCard, DeliveryRiskPanel], [ProductionHealthPanel, EngineeringOKRs], [EngineeringOKRs, MilestoneTrackerPanel]
+- bottom-feed is ALWAYS required — default to SprintCompletionRatePanel if no other choice fits
+- Default main-panel: [EngineeringOKRs, ProjectHealthCard] (use this unless a signal above overrides it)
 - Do NOT include Engineer-only primitives: AssignedTicketsPanel, OpenPullRequestsPanel, RecentCommitsPanel, PRReviewQueuePanel, BranchHealthPanel, FailingTestsPanel`,
   };
 
@@ -195,7 +204,11 @@ CRITICAL — A user prompt is present. You MUST produce a layout that is meaning
 - The "reasoning" field MUST explain specifically how this layout addresses the user's prompt
 - Do NOT fall back to the role default layout${
   currentLayout
-    ? `\n\nCURRENT LAYOUT (you must differ from this):\n${JSON.stringify(currentLayout, null, 2)}`
+    ? `\n\nThe user's current layout is: ${JSON.stringify(currentLayout)}
+Your new layout MUST change the main-panel primitive.
+Your new layout MUST swap at least 2 primitives compared to the current layout.
+If your output would be identical to the current layout you have failed to understand the prompt.
+Produce a meaningfully different arrangement.`
     : ""
 }`
     : "";
@@ -213,7 +226,7 @@ ${roleBiases[role]}
 ${promptSection}
 RULES:
 1. Only use primitives from the registry above that are valid for the ${role} role
-2. main-panel must have exactly 1 item
+2. main-panel must have exactly 1 item for PM and Designer roles; 1-2 items for Engineer and CTO roles
 3. Every primitive name MUST be an exact match from the registry
 4. Set status to "loading" for all primitives
 5. The "reasoning" field should be 1-2 concise sentences explaining your choices
@@ -241,6 +254,13 @@ async function callNIMForLayout(
     : [];
   const userPrompt = typeof signals["userPrompt"] === "string" ? signals["userPrompt"] : undefined;
   const currentLayout = signals["currentLayout"] as Record<string, unknown> | undefined;
+
+  const currentSummary = currentLayout
+    ? Object.entries(currentLayout)
+        .map(([slot, items]) => `${slot}:${Array.isArray(items) ? items.map((p: Record<string, unknown>) => p.primitive).join("+") || "—" : "—"}`)
+        .join(" ")
+    : "none";
+  console.log(`[planner] prompt=${userPrompt ? `"${userPrompt}"` : "none"} current=[${currentSummary}]`);
 
   const userMessage = `Context signals for the ${role.toUpperCase()} user:
 ${JSON.stringify(signals, null, 2)}
@@ -287,15 +307,25 @@ Choose the best layout for this user right now.`;
     return parsed;
   }
 
+  let layoutSpec: LayoutSpec | null = null;
   try {
-    return await attempt();
+    layoutSpec = await attempt();
   } catch {
     try {
-      return await attempt();
+      layoutSpec = await attempt();
     } catch {
-      return null;
+      layoutSpec = null;
     }
   }
+  if (layoutSpec) {
+    const outSummary = Object.entries(layoutSpec.slots)
+      .map(([slot, items]) => `${slot}:${items.map((p) => p.primitive).join("+") || "—"}`)
+      .join(" ");
+    console.log(`[planner] → [${outSummary}] reason="${layoutSpec.reasoning.slice(0, 80)}${layoutSpec.reasoning.length > 80 ? "…" : ""}"`);
+  } else {
+    console.log("[planner] → null (falling back to role defaults)");
+  }
+  return layoutSpec;
 }
 
 // ─── Node export ───────────────────────────────────────────────────────────────

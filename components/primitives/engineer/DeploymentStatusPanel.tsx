@@ -72,18 +72,6 @@ export function DeploymentStatusPanel({ data, status }: DeploymentStatusPanelPro
     );
   }
 
-  if (status === "error") {
-    return (
-      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
-        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
-          <span className="text-danger text-sm font-bold font-mono">!</span>
-        </div>
-        <p className="text-xs text-danger font-medium">Failed to load deployments</p>
-        <p className="text-[10px] text-textmuted">Check Render connector</p>
-      </div>
-    );
-  }
-
   const deployments = data ?? [];
   const failed = deployments.filter((d) => d.status === "failed").length;
   const inProgress = deployments.filter((d) => d.status === "in_progress").length;
@@ -109,7 +97,7 @@ export function DeploymentStatusPanel({ data, status }: DeploymentStatusPanelPro
       {deployments.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No recent deployments</p>
-          <p className="text-[10px] text-textmuted/60">Connect Render to see deploy history</p>
+          <p className="text-[10px] text-textmuted/60">No deploys found across configured services</p>
         </div>
       ) : (
         <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">

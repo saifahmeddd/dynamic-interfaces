@@ -13,7 +13,7 @@
  */
 
 import type { AgentState } from "@/lib/agent/graph";
-import type { PrimitiveConfig, SlotName, PrimitiveName, KPICardData } from "@/types";
+import type { PrimitiveConfig, SlotName, PrimitiveName, KPICardData, DeploymentItem } from "@/types";
 
 // ── PM connectors ──────────────────────────────────────────────────────────────
 import {
@@ -195,9 +195,34 @@ export async function fetchDataForPrimitive(
       if (!github) return null;
       return getRecentCommits(github);
 
-    case "DeploymentStatusPanel":
-      if (!github) return null;
-      return getRecentDeployments(github);
+    case "DeploymentStatusPanel": {
+      if (!render) return [];
+      try {
+        const services = await getEngineerRenderServices(render);
+        const toStatus = (s: string): DeploymentItem["status"] => {
+          if (s === "live") return "success";
+          if (["build_in_progress", "update_in_progress", "pre_deploy_in_progress"].includes(s)) return "in_progress";
+          if (["build_failed", "update_failed", "pre_deploy_failed"].includes(s)) return "failed";
+          return "cancelled";
+        };
+        const toEnv = (t: string): DeploymentItem["environment"] => {
+          if (t === "web_service") return "production";
+          if (t === "private_service") return "staging";
+          return "preview";
+        };
+        return services.map((svc): DeploymentItem => ({
+          id: svc.latestDeploy?.id ?? svc.id,
+          environment: toEnv(svc.type),
+          status: toStatus(svc.status),
+          service: svc.name,
+          branch: svc.branch ?? "main",
+          deployedAt: svc.latestDeploy?.createdAt ?? svc.latestDeploy?.updatedAt ?? new Date().toISOString(),
+          triggeredBy: svc.latestDeploy?.trigger ?? "auto",
+        }));
+      } catch {
+        return [];
+      }
+    }
 
     case "AssignedTicketsPanel":
       if (!linear) return null;

@@ -91,7 +91,7 @@ export function ProductionHealthPanel({ data, status }: ProductionHealthPanelPro
   const degradedCount = services.filter((s) => s.status === "degraded").length;
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+    <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Production Health</h3>

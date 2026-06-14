@@ -31,6 +31,7 @@ import { getGitHubToken } from "@/lib/connectors/github";
 import { getLinearToken } from "@/lib/connectors/linear";
 import { getSentryToken } from "@/lib/connectors/sentry";
 import { getRenderToken } from "@/lib/connectors/render";
+import { getNotionToken } from "@/lib/connectors/notion";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -80,6 +81,7 @@ export async function POST(request: NextRequest) {
     linear: getLinearToken(),
     sentry: getSentryToken(),
     render: getRenderToken(),
+    notion: getNotionToken(),
   };
 
   try {

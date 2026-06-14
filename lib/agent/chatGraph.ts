@@ -37,7 +37,10 @@ import {
   getAssignedPRs,
   getReviewRequestedPRs,
   getRecentCommits,
-  getRecentDeployments,
+  getFailingTests,
+  getMentionsAndComments,
+  getPRMetrics,
+  getTeamPRCycleTime,
 } from "@/lib/connectors/github";
 import {
   getAssignedIssues,
@@ -46,6 +49,8 @@ import {
   getProjectMilestones,
   getProjectsAtRisk,
   getSprintCompletionRates,
+  getPersonalSprintProgress,
+  getCycleVelocity,
 } from "@/lib/connectors/linear";
 import {
   getUnresolvedIssues,
@@ -56,6 +61,19 @@ import {
   getCTORenderSnapshot,
   getRenderToken,
 } from "@/lib/connectors/render";
+import {
+  getClickUpSprintBurndown,
+  getClickUpListTasks,
+  getClickUpBlockerDetails,
+  getClickUpTagDistribution,
+} from "@/lib/connectors/clickup";
+import { getFigmaAllDesignTokens } from "@/lib/connectors/figma";
+import {
+  getZeplinAllDesignTokens,
+  getZeplinProjects,
+  getZeplinProjectScreens,
+} from "@/lib/connectors/zeplin";
+import { getEngineeringDocs, getOKRs } from "@/lib/connectors/notion";
 
 // ─── Chat Message Type ────────────────────────────────────────────────────────
 
@@ -161,9 +179,10 @@ async function fetchDataForPrimitive(
   const linear = tokens["linear"] ?? null;
   const sentry = tokens["sentry"] ?? null;
   const render = tokens["render"] ?? null;
+  const notion = tokens["notion"] ?? null;
 
   switch (primitive) {
-    // ── PM ──────────────────────────────────────────────────────────────────
+    // ── PM ───────────────────────────────────────────────────────────────────
     case "SprintTimeline":
       return clickup ? getClickUpSprintStatus(clickup) : null;
     case "KanbanBoard":
@@ -181,10 +200,38 @@ async function fetchDataForPrimitive(
           )
         : null;
     case "TeamVelocityWidget":
-      return clickup ? getClickUpWorkspaceTasks(clickup).then((tasks) => {
-        const done = tasks.filter((t) => t.status.toLowerCase() === "done").length;
-        return [{ sprintName: "Current Sprint", completed: done, planned: tasks.length }];
-      }) : null;
+      return clickup
+        ? getClickUpWorkspaceTasks(clickup).then((tasks) => {
+            const done = tasks.filter((t) => t.status.toLowerCase() === "done").length;
+            return [{ sprintName: "Current Sprint", completed: done, planned: tasks.length }];
+          })
+        : null;
+
+    // ── PM Phase 2 ────────────────────────────────────────────────────────────
+    case "BurndownChart":
+      if (!clickup) return null;
+      return getClickUpSprintStatus(clickup).then(async (sprint) => {
+        const listId = sprint?.listId ?? "demo-list-id";
+        return getClickUpSprintBurndown(listId, clickup);
+      });
+    case "SprintListView":
+      if (!clickup) return null;
+      return getClickUpSprintStatus(clickup).then((sprint) => {
+        if (sprint?.listId && sprint.listId !== "demo-list-id") {
+          return getClickUpListTasks(sprint.listId, clickup);
+        }
+        return getClickUpWorkspaceTasks(clickup);
+      });
+    case "BlockerFeed":
+      return clickup ? getClickUpBlockerDetails(clickup) : null;
+    case "TimeTrackingWidget":
+      if (!clickup) return null;
+      return getClickUpSprintStatus(clickup).then(async (sprint) => {
+        const listId = sprint?.listId ?? "demo-list-id";
+        return getClickUpSprintBurndown(listId, clickup);
+      });
+    case "TagDistributionChart":
+      return clickup ? getClickUpTagDistribution(clickup) : null;
 
     // ── Designer ─────────────────────────────────────────────────────────────
     case "FigmaFileList":
@@ -198,6 +245,8 @@ async function fetchDataForPrimitive(
               label: item.message.substring(0, 60),
               completed: false,
               author: item.author,
+              fileId: item.fileId,
+              fileName: item.fileName,
             }))
           )
         : null;
@@ -206,6 +255,44 @@ async function fetchDataForPrimitive(
     case "AssetLibraryStatus":
       return zeplin ? getZeplinStyleguideStatsFirst(zeplin) : null;
 
+    // ── Designer Phase 2 ──────────────────────────────────────────────────────
+    case "DesignTokenGrid": {
+      const [figmaTokens, zeplinTokens] = await Promise.allSettled([
+        figma ? getFigmaAllDesignTokens(figma) : Promise.resolve(null),
+        zeplin ? getZeplinAllDesignTokens(zeplin) : Promise.resolve(null),
+      ]);
+      return {
+        figma: figmaTokens.status === "fulfilled" ? figmaTokens.value : null,
+        zeplin: zeplinTokens.status === "fulfilled" ? zeplinTokens.value : null,
+      };
+    }
+    case "ComponentLibraryStatus":
+      return figma ? getFigmaAllDesignTokens(figma) : null;
+    case "TypographyScale": {
+      const [figmaStyles, zeplinStyles] = await Promise.allSettled([
+        figma ? getFigmaAllDesignTokens(figma) : Promise.resolve(null),
+        zeplin ? getZeplinAllDesignTokens(zeplin) : Promise.resolve(null),
+      ]);
+      return {
+        figmaStyles:
+          figmaStyles.status === "fulfilled" && figmaStyles.value
+            ? figmaStyles.value.styles.filter(
+                (s: { styleType: string }) => s.styleType === "TEXT"
+              )
+            : [],
+        zeplinStyles:
+          zeplinStyles.status === "fulfilled" && zeplinStyles.value
+            ? zeplinStyles.value.textStyles
+            : [],
+      };
+    }
+    case "ZeplinScreenList": {
+      if (!zeplin) return null;
+      const projects = await getZeplinProjects(zeplin);
+      if (!projects.length) return null;
+      return getZeplinProjectScreens(projects[0].id, zeplin);
+    }
+
     // ── Engineer ─────────────────────────────────────────────────────────────
     case "OpenPullRequestsPanel":
       return github ? getAssignedPRs(github) : null;
@@ -213,54 +300,236 @@ async function fetchDataForPrimitive(
       return github ? getReviewRequestedPRs(github) : null;
     case "RecentCommitsPanel":
       return github ? getRecentCommits(github) : null;
-    case "DeploymentStatusPanel":
-      return github ? getRecentDeployments(github) : null;
-    case "BranchHealthPanel":
-      return github ? getRecentCommits(github).then((commits) => {
-        const seen = new Map<string, (typeof commits)[0]>();
-        for (const c of commits) {
-          if (!seen.has(c.branch)) seen.set(c.branch, c);
-        }
-        return Array.from(seen.values()).map((c) => ({
-          branch: c.branch,
-          repo: c.repo,
-          status: "healthy" as const,
-          lastCommit: c.authoredAt,
-          openPRs: 0,
+    case "DeploymentStatusPanel": {
+      if (!render) return [];
+      try {
+        const services = await getEngineerRenderServices(render);
+        const toStatus = (s: string): "success" | "failed" | "in_progress" | "cancelled" => {
+          if (s === "live") return "success";
+          if (["build_in_progress", "update_in_progress", "pre_deploy_in_progress"].includes(s)) return "in_progress";
+          if (["build_failed", "update_failed", "pre_deploy_failed"].includes(s)) return "failed";
+          return "cancelled";
+        };
+        const toEnv = (t: string): "production" | "staging" | "preview" => {
+          if (t === "web_service") return "production";
+          if (t === "private_service") return "staging";
+          return "preview";
+        };
+        return services.map((svc) => ({
+          id: svc.latestDeploy?.id ?? svc.id,
+          environment: toEnv(svc.type),
+          status: toStatus(svc.status),
+          service: svc.name,
+          branch: svc.branch ?? "main",
+          deployedAt: svc.latestDeploy?.createdAt ?? svc.latestDeploy?.updatedAt ?? new Date().toISOString(),
+          triggeredBy: svc.latestDeploy?.trigger ?? "auto",
         }));
-      }) : null;
+      } catch {
+        return [];
+      }
+    }
+    case "BranchHealthPanel":
+      return github
+        ? getRecentCommits(github).then((commits) => {
+            const seen = new Map<string, (typeof commits)[0]>();
+            for (const c of commits) {
+              if (!seen.has(c.branch)) seen.set(c.branch, c);
+            }
+            return Array.from(seen.values()).map((c) => ({
+              branch: c.branch,
+              repo: c.repo,
+              status: "healthy" as const,
+              lastCommit: c.authoredAt,
+              openPRs: 0,
+            }));
+          })
+        : null;
     case "FailingTestsPanel":
-      return github ? [] : null;
+      return github ? getFailingTests(github) : null;
     case "MentionsCommentsPanel":
-      return github ? [] : null;
+      return github ? getMentionsAndComments(github) : null;
     case "AssignedTicketsPanel":
-      return linear ? getAssignedIssues(linear) : null;
+      return linear
+        ? getAssignedIssues(linear).then((issues) =>
+            issues.map((i) => ({
+              id: i.id,
+              title: i.title,
+              priority: i.priority,
+              status: i.status,
+              dueDate: i.dueDate,
+              url: i.url,
+            }))
+          )
+        : null;
     case "TechnicalBlockersPanel":
-      return linear ? getBlockedIssues(linear) : null;
+      return linear
+        ? getBlockedIssues(linear).then((issues) =>
+            issues.map((i) => ({
+              id: i.id,
+              title: i.title,
+              priority: i.priority,
+              status: i.status,
+              url: i.url,
+            }))
+          )
+        : null;
     case "ProductionErrorRatePanel":
       return sentry ? getUnresolvedIssues(sentry) : null;
+    case "SprintBurnupEngineer":
+      return linear ? getPersonalSprintProgress(linear) : null;
+    case "CodeReviewMetrics":
+      return github ? getPRMetrics(github) : null;
+    case "TeamPRCycleTime":
+      return github ? getTeamPRCycleTime(github) : null;
+    case "EngineeringHealthScore": {
+      const [velocityResult, sentryResult, prMetricsResult, completionResult] =
+        await Promise.allSettled([
+          linear ? getCycleVelocity(linear) : Promise.resolve(null),
+          sentry ? getUnresolvedIssues(sentry) : Promise.resolve(null),
+          github ? getPRMetrics(github) : Promise.resolve(null),
+          linear ? getSprintCompletionRates(linear) : Promise.resolve(null),
+        ]);
+      let velocityScore = 65;
+      if (velocityResult.status === "fulfilled" && velocityResult.value) {
+        const pts = velocityResult.value;
+        if (pts.length >= 2) {
+          const trend = pts[pts.length - 1].points - pts[pts.length - 2].points;
+          velocityScore = Math.min(100, Math.max(20, 65 + trend));
+        }
+      }
+      let productionScore = 80;
+      if (sentryResult.status === "fulfilled" && sentryResult.value) {
+        const issues = sentryResult.value;
+        const fatal = issues.filter((i) => i.level === "fatal").length;
+        productionScore = Math.max(0, Math.min(100, 100 - fatal * 30 - issues.length * 2));
+      }
+      let cycleTimeScore = 65;
+      if (prMetricsResult.status === "fulfilled" && prMetricsResult.value) {
+        const m = prMetricsResult.value;
+        if (m.avgTimeToMerge < 24) cycleTimeScore = 95;
+        else if (m.avgTimeToMerge < 48) cycleTimeScore = 80;
+        else if (m.avgTimeToMerge < 96) cycleTimeScore = 60;
+        else if (m.avgTimeToMerge < 168) cycleTimeScore = 40;
+        else cycleTimeScore = 20;
+      }
+      let deliveryScore = 65;
+      if (completionResult.status === "fulfilled" && completionResult.value) {
+        const pts = completionResult.value;
+        if (pts.length > 0) {
+          deliveryScore = Math.round(pts.reduce((s, p) => s + p.completionRate, 0) / pts.length);
+        }
+      }
+      const factors = [
+        { label: "Sprint Velocity", score: Math.round(velocityScore), weight: 0.25 },
+        { label: "Production Health", score: Math.round(productionScore), weight: 0.35 },
+        { label: "PR Cycle Time", score: Math.round(cycleTimeScore), weight: 0.2 },
+        { label: "Delivery Rate", score: Math.round(deliveryScore), weight: 0.2 },
+      ];
+      const score = Math.round(factors.reduce((s, f) => s + f.score * f.weight, 0));
+      return { score, trend: "neutral" as const, trendDelta: 0, factors };
+    }
 
     // ── CTO ──────────────────────────────────────────────────────────────────
-    case "OpenBlockersPanel":
-      return linear ? getBlockedIssues(linear) : null;
+    case "ExecutiveSummaryPanel": {
+      const [prs, blockers, errors, velocity, capacity] = await Promise.allSettled([
+        github ? getAssignedPRs(github) : Promise.resolve(null),
+        linear ? getBlockedIssues(linear) : Promise.resolve(null),
+        sentry ? getUnresolvedIssues(sentry) : Promise.resolve(null),
+        linear ? getCycleVelocity(linear) : Promise.resolve(null),
+        linear ? getMemberCapacity(linear) : Promise.resolve(null),
+      ]);
+      const openPRs = prs.status === "fulfilled" && prs.value ? (prs.value as unknown[]).length : 0;
+      const activeBlockers = blockers.status === "fulfilled" && blockers.value ? (blockers.value as unknown[]).length : 0;
+      const productionErrors = errors.status === "fulfilled" && errors.value ? (errors.value as unknown[]).length : 0;
+      let sprintProgress = 0;
+      if (velocity.status === "fulfilled" && velocity.value) {
+        const pts = velocity.value as Array<{ points: number }>;
+        if (pts.length > 0) {
+          const last = pts[pts.length - 1];
+          const prev = pts[pts.length - 2];
+          sprintProgress = prev ? Math.round((last.points / Math.max(prev.points, 1)) * 100) : 100;
+        }
+      }
+      const teamMembersOver =
+        capacity.status === "fulfilled" && capacity.value
+          ? (capacity.value as Array<{ capacity: string }>).filter((m) => m.capacity === "over").length
+          : 0;
+      return { openPRs, activeBlockers, productionErrors, sprintProgress, teamMembersOver };
+    }
+    case "ProjectHealthCard":
+      return linear
+        ? getProjectMilestones(linear).then((milestones) =>
+            milestones.map((m) => ({
+              id: m.id,
+              name: m.name ?? m.title,
+              status:
+                m.status === "on_track"
+                  ? ("on_track" as const)
+                  : m.status === "at_risk"
+                  ? ("at_risk" as const)
+                  : ("off_track" as const),
+              progress: m.percentComplete,
+              owner: m.owner,
+              targetDate: m.dueDate,
+              openIssues: 0,
+            }))
+          )
+        : null;
+    case "DeliveryRiskPanel":
+      return linear
+        ? getProjectsAtRisk(linear).then((projects) =>
+            projects.map((p) => ({
+              project: p.project,
+              owner: p.owner,
+              riskLevel:
+                p.risk === "high"
+                  ? ("high" as const)
+                  : p.risk === "medium"
+                  ? ("medium" as const)
+                  : ("low" as const),
+              daysOverdue: p.daysOverdue,
+              progress: 0,
+              targetDate: "TBD",
+            }))
+          )
+        : null;
     case "EngineerWorkloadPanel":
       return linear ? getMemberCapacity(linear) : null;
     case "MilestoneTrackerPanel":
       return linear ? getProjectMilestones(linear) : null;
-    case "DeliveryRiskPanel":
-      return linear ? getProjectsAtRisk(linear) : null;
+    case "OpenBlockersPanel":
+      return linear
+        ? getBlockedIssues(linear).then((issues) =>
+            issues.map((i) => ({
+              id: i.id,
+              title: i.title,
+              priority: i.priority,
+              status: i.status,
+              url: i.url,
+            }))
+          )
+        : null;
     case "SprintCompletionRatePanel":
-      return linear ? getSprintCompletionRates(linear).then((pts) =>
-        pts.map((p) => ({ sprint: p.sprint, committed: p.committed, completed: p.completed, rate: p.completionRate }))
-      ) : null;
+      return linear
+        ? getSprintCompletionRates(linear).then((pts) =>
+            pts.map((p) => ({
+              sprint: p.sprint,
+              committed: p.committed,
+              completed: p.completed,
+              rate: p.completionRate,
+            }))
+          )
+        : null;
     case "ProductionHealthPanel":
       return sentry ? getProjectErrorRates(sentry) : null;
-    case "ProjectHealthCard":
-      return linear ? getProjectMilestones(linear) : null;
-    case "ExecutiveSummaryPanel":
-      return null;
 
-    // ── Render ────────────────────────────────────────────────────────────────
+    // ── Notion (CTO) ──────────────────────────────────────────────────────────
+    case "NotionDocFeed":
+      return getEngineeringDocs(notion);
+    case "EngineeringOKRs":
+      return getOKRs(notion);
+
+    // ── Render (Engineer + CTO) ───────────────────────────────────────────────
     case "RenderServicePanel":
       return render ? getEngineerRenderServices(render) : null;
     case "InfraHealthPanel":
