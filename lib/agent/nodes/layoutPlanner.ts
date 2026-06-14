@@ -8,22 +8,10 @@
  * Retries once on parse failure, then falls back to role defaults.
  */
 
-import { ChatOpenAI } from "@langchain/openai";
 import type { AgentState } from "@/lib/agent/graph";
 import { getRegistryForPrompt } from "@/lib/agent/nodes/primitives-registry";
 import type { LayoutSpec, PrimitiveConfig, SlotName, Role } from "@/types";
-
-// ─── NIM client ────────────────────────────────────────────────────────────────
-
-const nim = new ChatOpenAI({
-  apiKey: process.env.NVIDIA_NIM_API_KEY,
-  configuration: {
-    baseURL: "https://integrate.api.nvidia.com/v1",
-  },
-  model: process.env.NVIDIA_NIM_MODEL ?? "meta/llama-3.3-70b-instruct",
-  temperature: 0.1,
-  maxTokens: 1024,
-});
+import { nimClient as nim } from "@/lib/llm/client";
 
 // ─── LayoutSpec JSON Schema ────────────────────────────────────────────────────
 
@@ -117,7 +105,13 @@ const ROLE_DEFAULTS: Record<Role, LayoutSpec["slots"]> = {
 
 // ─── System prompt builder ─────────────────────────────────────────────────────
 
-function buildSystemPrompt(role: Role): string {
+function buildSystemPrompt(
+  role: Role,
+  pinned: string[] = [],
+  dismissed: string[] = [],
+  userPrompt?: string,
+  currentLayout?: Record<string, unknown>
+): string {
   const registry = getRegistryForPrompt(role);
 
   const slotGuidance: Record<Role, string> = {
@@ -191,6 +185,21 @@ function buildSystemPrompt(role: Role): string {
 - Do NOT include Engineer-only primitives: AssignedTicketsPanel, OpenPullRequestsPanel, RecentCommitsPanel, PRReviewQueuePanel, BranchHealthPanel, FailingTestsPanel`,
   };
 
+  const promptSection = userPrompt
+    ? `\nUSER PROMPT: "${userPrompt}"
+
+CRITICAL — A user prompt is present. You MUST produce a layout that is meaningfully different from the current one:
+- Reinterpret which primitives are most relevant to the user's stated intent
+- Change the main-panel primitive unless it is the ONLY valid choice for this intent
+- Swap at least 2 primitives across slots compared to the current layout below
+- The "reasoning" field MUST explain specifically how this layout addresses the user's prompt
+- Do NOT fall back to the role default layout${
+  currentLayout
+    ? `\n\nCURRENT LAYOUT (you must differ from this):\n${JSON.stringify(currentLayout, null, 2)}`
+    : ""
+}`
+    : "";
+
   return `You are a dashboard layout planner for a ${role.toUpperCase()} role dashboard.
 
 Your job: given context signals about the user's current work state, decide which UI primitives to place in which dashboard slots.
@@ -201,7 +210,7 @@ ${registry}
 ${slotGuidance[role]}
 
 ${roleBiases[role]}
-
+${promptSection}
 RULES:
 1. Only use primitives from the registry above that are valid for the ${role} role
 2. main-panel must have exactly 1 item
@@ -210,7 +219,9 @@ RULES:
 5. The "reasoning" field should be 1-2 concise sentences explaining your choices
 6. Each primitive name must appear ONLY ONCE across ALL slots — never repeat a primitive in multiple slots
 7. Prefer primitives that have live connector signals in the context signals provided
-8. If a connector has no data, do not choose primitives that depend only on that connector unless no better role-valid primitive exists
+8. If a connector has no data, do not choose primitives that depend only on that connector unless no better role-valid primitive exists${pinned.length > 0 ? `
+9. ALWAYS include these user-pinned primitives (non-negotiable): ${pinned.join(", ")}` : ""}${dismissed.length > 0 ? `
+${pinned.length > 0 ? "10" : "9"}. NEVER include these user-dismissed primitives: ${dismissed.join(", ")}` : ""}
 
 Output ONLY the JSON object. No explanation, no markdown.`;
 }
@@ -221,8 +232,18 @@ async function callNIMForLayout(
   role: Role,
   intentProfile: AgentState["intentProfile"]
 ): Promise<LayoutSpec | null> {
+  const signals = intentProfile?.contextSignals ?? {};
+  const pinned = Array.isArray(signals["pinnedPrimitives"])
+    ? (signals["pinnedPrimitives"] as string[])
+    : [];
+  const dismissed = Array.isArray(signals["dismissedPrimitives"])
+    ? (signals["dismissedPrimitives"] as string[])
+    : [];
+  const userPrompt = typeof signals["userPrompt"] === "string" ? signals["userPrompt"] : undefined;
+  const currentLayout = signals["currentLayout"] as Record<string, unknown> | undefined;
+
   const userMessage = `Context signals for the ${role.toUpperCase()} user:
-${JSON.stringify(intentProfile?.contextSignals ?? {}, null, 2)}
+${JSON.stringify(signals, null, 2)}
 
 Focus mode: ${intentProfile?.focusMode ?? "planning"}
 Urgency level: ${intentProfile?.urgencyLevel ?? 2}/5
@@ -232,7 +253,7 @@ Choose the best layout for this user right now.`;
   async function attempt(): Promise<LayoutSpec | null> {
     const response = await nim.invoke(
       [
-        { role: "system", content: buildSystemPrompt(role) },
+        { role: "system", content: buildSystemPrompt(role, pinned, dismissed, userPrompt, currentLayout) },
         { role: "user", content: userMessage },
       ],
       {
@@ -282,12 +303,21 @@ Choose the best layout for this user right now.`;
 export async function layoutPlannerNode(
   state: AgentState
 ): Promise<Partial<AgentState>> {
+  const { role, intentProfile } = state;
+
+  const focusLabel: Record<string, string> = {
+    shipping:   "shipping mode",
+    reviewing:  "review mode",
+    monitoring: "monitoring mode",
+    planning:   "planning mode",
+  };
+  const urgency = intentProfile?.urgencyLevel ?? 2;
+  const focus = intentProfile?.focusMode ?? "planning";
+  const urgencyHint = urgency >= 4 ? " — high urgency detected" : urgency >= 3 ? " — moderate urgency" : "";
   state.streamWriter?.({
     type: "AGENT_THINKING",
-    message: "Planning your dashboard layout...",
+    message: `Planning layout for ${focusLabel[focus] ?? focus}${urgencyHint}...`,
   });
-
-  const { role, intentProfile } = state;
 
   const layoutSpec = await callNIMForLayout(role, intentProfile);
 

@@ -13,7 +13,7 @@
  */
 
 import type { AgentState } from "@/lib/agent/graph";
-import type { PrimitiveConfig, SlotName, PrimitiveName } from "@/types";
+import type { PrimitiveConfig, SlotName, PrimitiveName, KPICardData } from "@/types";
 
 // ── PM connectors ──────────────────────────────────────────────────────────────
 import {
@@ -44,6 +44,10 @@ import {
   getReviewRequestedPRs,
   getRecentCommits,
   getRecentDeployments,
+  getFailingTests,
+  getMentionsAndComments,
+  getPRMetrics,
+  getTeamPRCycleTime,
 } from "@/lib/connectors/github";
 import {
   getAssignedIssues,
@@ -53,6 +57,7 @@ import {
   getProjectsAtRisk,
   getSprintCompletionRates,
   getProjectMilestones,
+  getPersonalSprintProgress,
 } from "@/lib/connectors/linear";
 import {
   getUnresolvedIssues,
@@ -69,9 +74,10 @@ import {
 
 // ─── Per-primitive data fetcher ────────────────────────────────────────────────
 
-async function fetchDataForPrimitive(
+export async function fetchDataForPrimitive(
   primitive: PrimitiveName,
-  tokens: Record<string, string | null>
+  tokens: Record<string, string | null>,
+  context?: { role?: string; props?: Record<string, unknown>; signals?: Record<string, unknown> }
 ): Promise<unknown> {
   const figma = tokens["figma"] ?? null;
   const zeplin = tokens["zeplin"] ?? null;
@@ -236,11 +242,11 @@ async function fetchDataForPrimitive(
 
     case "FailingTestsPanel":
       if (!github) return null;
-      return [];
+      return getFailingTests(github);
 
     case "MentionsCommentsPanel":
       if (!github) return null;
-      return [];
+      return getMentionsAndComments(github);
 
     // ── CTO ────────────────────────────────────────────────────────────────────
     case "ExecutiveSummaryPanel":
@@ -368,9 +374,29 @@ async function fetchDataForPrimitive(
     case "EngineeringOKRs":
       return getOKRs(notion);
 
+    // ── Engineer — previously missing cases ────────────────────────────────
+    case "SprintBurnupEngineer":
+      if (!linear) return null;
+      return getPersonalSprintProgress(linear);
+
+    case "CodeReviewMetrics":
+      if (!github) return null;
+      return getPRMetrics(github);
+
+    case "TeamPRCycleTime":
+      if (!github) return null;
+      return getTeamPRCycleTime(github);
+
+    case "EngineeringHealthScore":
+      return buildEngineeringHealthScore(tokens);
+
     // ── Shared ─────────────────────────────────────────────────────────────────
     case "KPICard":
-      return {};
+      return computeKPICardData(
+        context?.role,
+        context?.props?.label as string | undefined,
+        context?.signals ?? {}
+      );
 
     default:
       return null;
@@ -378,6 +404,146 @@ async function fetchDataForPrimitive(
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
+
+function computeKPICardData(
+  role: string | undefined,
+  label: string | undefined,
+  signals: Record<string, unknown>
+): KPICardData {
+  const l = label ?? "";
+
+  const MAP: Record<string, () => KPICardData> = {
+    "Open PRs": () => ({
+      label: "Open PRs",
+      value: String((signals.openPRs as number) ?? "—"),
+      trend: "neutral",
+    }),
+    "Assigned Tickets": () => ({
+      label: "Assigned Tickets",
+      value: String((signals.assignedIssues as number) ?? "—"),
+      trend: "neutral",
+    }),
+    "Failing Tests": () => ({
+      label: "Failing Tests",
+      value: String((signals.unresolvedErrors as number) ?? "—"),
+      trend: ((signals.unresolvedErrors as number) ?? 0) > 0 ? "down" : "neutral",
+      delta: ((signals.fatalErrors as number) ?? 0) > 0 ? `${signals.fatalErrors} fatal` : undefined,
+    }),
+    "Review Queue": () => ({
+      label: "Review Queue",
+      value: String((signals.reviewRequestedPRs as number) ?? "—"),
+      trend: "neutral",
+    }),
+    "Blocked Issues": () => ({
+      label: "Blocked Issues",
+      value: String(((signals.blockedIssues as number) ?? (signals.teamBlockers as number)) ?? "—"),
+      trend: ((signals.blockedIssues as number) ?? 0) > 0 ? "down" : "neutral",
+    }),
+    "Production Health": () => ({
+      label: "Production Health",
+      value: ((signals.fatalErrors as number) ?? 0) > 0 ? "Critical" : "Healthy",
+      trend: ((signals.fatalErrors as number) ?? 0) > 0 ? "down" : "up",
+    }),
+    "Active Blockers": () => ({
+      label: "Active Blockers",
+      value: String((signals.teamBlockers as number) ?? "—"),
+      trend: ((signals.teamBlockers as number) ?? 0) > 0 ? "down" : "neutral",
+    }),
+    "Sprint Completion": () => ({
+      label: "Sprint Completion",
+      value: (signals.avgVelocity !== undefined) ? `${signals.avgVelocity} pts` : "—",
+      trend: ((signals.velocityTrend as number) ?? 0) > 0 ? "up" : "neutral",
+    }),
+    "Avg Velocity": () => ({
+      label: "Avg Velocity",
+      value: (signals.avgVelocity !== undefined) ? `${signals.avgVelocity}` : "—",
+      trend: ((signals.velocityTrend as number) ?? 0) > 0 ? "up" : "down",
+    }),
+    "OKRs At Risk": () => ({
+      label: "OKRs At Risk",
+      value: String((signals.okrsAtRisk as number) ?? "—"),
+      trend: ((signals.okrsAtRisk as number) ?? 0) > 0 ? "down" : "neutral",
+    }),
+    "Services Live": () => ({
+      label: "Services Live",
+      value: String((signals.renderLiveCount as number) ?? "—"),
+      trend: "neutral",
+    }),
+    "Production Errors": () => ({
+      label: "Production Errors",
+      value: String((signals.productionErrors as number) ?? "—"),
+      trend: ((signals.productionErrors as number) ?? 0) > 0 ? "down" : "neutral",
+    }),
+  };
+
+  const compute = MAP[l];
+  if (compute) return compute();
+
+  // Fallback: if label matches a signal key by rough name, try to surface it
+  void role;
+  return { label: l || "—", value: "—", trend: "neutral" };
+}
+
+async function buildEngineeringHealthScore(tokens: Record<string, string | null>) {
+  const linear = tokens["linear"] ?? null;
+  const sentry = tokens["sentry"] ?? null;
+  const github = tokens["github"] ?? null;
+
+  const [velocityResult, sentryResult, prMetricsResult, completionResult] =
+    await Promise.allSettled([
+      linear ? getCycleVelocity(linear) : Promise.resolve(null),
+      sentry ? getUnresolvedIssues(sentry) : Promise.resolve(null),
+      github ? getPRMetrics(github) : Promise.resolve(null),
+      linear ? getSprintCompletionRates(linear) : Promise.resolve(null),
+    ]);
+
+  let velocityScore = 65;
+  if (velocityResult.status === "fulfilled" && velocityResult.value !== null) {
+    const pts = velocityResult.value;
+    if (pts.length >= 2) {
+      const trend = pts[pts.length - 1].points - pts[pts.length - 2].points;
+      velocityScore = Math.min(100, Math.max(20, 65 + trend));
+    }
+  }
+
+  let productionScore = 80;
+  if (sentryResult.status === "fulfilled" && sentryResult.value !== null) {
+    const issues = sentryResult.value;
+    const fatal = issues.filter((i) => i.level === "fatal").length;
+    productionScore = Math.max(0, Math.min(100, 100 - fatal * 30 - issues.length * 2));
+  }
+
+  let cycleTimeScore = 65;
+  if (prMetricsResult.status === "fulfilled" && prMetricsResult.value !== null) {
+    const m = prMetricsResult.value;
+    if (m.avgTimeToMerge < 24) cycleTimeScore = 95;
+    else if (m.avgTimeToMerge < 48) cycleTimeScore = 80;
+    else if (m.avgTimeToMerge < 96) cycleTimeScore = 60;
+    else if (m.avgTimeToMerge < 168) cycleTimeScore = 40;
+    else cycleTimeScore = 20;
+  }
+
+  let deliveryScore = 65;
+  if (completionResult.status === "fulfilled" && completionResult.value !== null) {
+    const pts = completionResult.value;
+    if (pts.length > 0) {
+      deliveryScore = Math.round(
+        pts.reduce((s, p) => s + p.completionRate, 0) / pts.length
+      );
+    }
+  }
+
+  const factors = [
+    { label: "Sprint Velocity", score: Math.round(velocityScore), weight: 0.25 },
+    { label: "Production Health", score: Math.round(productionScore), weight: 0.35 },
+    { label: "PR Cycle Time", score: Math.round(cycleTimeScore), weight: 0.2 },
+    { label: "Delivery Rate", score: Math.round(deliveryScore), weight: 0.2 },
+  ];
+
+  const score = Math.round(factors.reduce((s, f) => s + f.score * f.weight, 0));
+
+  return { score, trend: "neutral" as const, trendDelta: 0, factors };
+}
 
 async function buildExecutiveSummary(tokens: Record<string, string | null>) {
   const linear = tokens["linear"] ?? null;
@@ -458,18 +624,31 @@ export async function dataHydratorNode(
   }
 
   const results = await Promise.allSettled(
-    allPrimitives.map(({ config }) => fetchDataForPrimitive(config.primitive, tokens))
+    allPrimitives.map(({ config }) =>
+      fetchDataForPrimitive(
+        config.primitive,
+        tokens,
+        config.primitive === "KPICard"
+          ? {
+              role: state.role,
+              props: config.props,
+              signals: state.intentProfile?.contextSignals,
+            }
+          : undefined
+      )
+    )
   );
 
   results.forEach((result, i) => {
     const { slot, idx, config } = allPrimitives[i];
 
     if (result.status === "fulfilled" && result.value !== null) {
-      hydratedSlots[slot][idx] = { ...config, status: "hydrated", data: result.value };
+      const fetchedAt = Date.now();
+      hydratedSlots[slot][idx] = { ...config, status: "hydrated", data: result.value, fetchedAt };
       streamWriter?.({
         type: "TOOL_CALL_END",
         tool: config.primitive,
-        result: { slot, status: "hydrated", data: result.value },
+        result: { slot, status: "hydrated", data: result.value, fetchedAt },
       });
     } else {
       const isEmpty = result.status === "fulfilled" && result.value === null;
@@ -483,6 +662,6 @@ export async function dataHydratorNode(
     }
   });
 
-  streamWriter?.({ type: "RUN_FINISHED" });
+  streamWriter?.({ type: "RUN_FINISHED", message: layoutSpec.reasoning ?? undefined });
   return { slots: hydratedSlots };
 }

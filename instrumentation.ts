@@ -29,7 +29,10 @@ export function register() {
       if (EXPECTED_NAMES.has(err.name)) return true;
       const code = (err as NodeJS.ErrnoException).code;
       if (code && EXPECTED_CODES.has(code)) return true;
-      // undici errors: UND_ERR_SOCKET, UND_ERR_CONNECT_TIMEOUT, etc.
+      // undici internal abort: thrown when client disconnects mid-SSE stream.
+      // err.message is literally "aborted" or "This operation was aborted".
+      if (err.message === "aborted" || err.message === "This operation was aborted") return true;
+      // undici error names: UND_ERR_SOCKET, UND_ERR_CONNECT_TIMEOUT, etc.
       if (err.message?.includes("UND_ERR_")) return true;
       return false;
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import type { PRItem, PrimitiveStatus } from "@/types";
 
 interface OpenPullRequestsPanelProps {
@@ -52,7 +53,48 @@ function repoInitials(repo: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function OpenPullRequestsPanel({ data }: OpenPullRequestsPanelProps) {
+export function OpenPullRequestsPanel({ data, status }: OpenPullRequestsPanelProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-28 rounded" />
+            <Skeleton className="h-2.5 w-16 rounded" />
+          </div>
+          <Skeleton className="h-5 w-14 rounded-full" />
+        </div>
+        <div className="space-y-1.5">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex items-start gap-2.5 rounded-lg border border-border/40 bg-background/60 p-2.5">
+              <Skeleton className="h-6 w-6 rounded shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3 w-full rounded" />
+                <div className="flex gap-2">
+                  <Skeleton className="h-2.5 w-20 rounded" />
+                  <Skeleton className="h-2.5 w-12 rounded" />
+                  <Skeleton className="h-2.5 w-12 rounded" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
+          <span className="text-danger text-sm font-bold font-mono">!</span>
+        </div>
+        <p className="text-xs text-danger font-medium">Failed to load pull requests</p>
+        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+      </div>
+    );
+  }
+
   const prs = (data ?? []).slice().sort(
     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
   );
@@ -62,12 +104,15 @@ export function OpenPullRequestsPanel({ data }: OpenPullRequestsPanelProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Pull Requests</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Pull Requests</h3>
           {failingCI > 0 && (
-            <p className="text-[10px] text-danger mt-0.5">{failingCI} CI failing</p>
+            <p className="text-[10px] text-danger mt-0.5 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-danger animate-pulse inline-block" />
+              {failingCI} CI failing
+            </p>
           )}
         </div>
-        <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full">
+        <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full tabular-nums">
           {prs.length} open
         </span>
       </div>
@@ -108,7 +153,7 @@ export function OpenPullRequestsPanel({ data }: OpenPullRequestsPanelProps) {
                       <span className={`w-1.5 h-1.5 rounded-full ${CI_DOT_CLS[pr.ciStatus]}`} />
                       {CI_LABEL[pr.ciStatus]}
                     </span>
-                    <span className={`text-[9px] font-mono ml-auto shrink-0 ${age.cls}`}>{age.label}</span>
+                    <span className={`text-[9px] font-mono ml-auto shrink-0 tabular-nums ${age.cls}`}>{age.label}</span>
                   </div>
                 </div>
               </a>

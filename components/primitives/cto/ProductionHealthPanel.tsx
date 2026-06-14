@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ServiceHealth, PrimitiveStatus } from "@/types";
 
 interface ProductionHealthPanelProps {
@@ -37,7 +38,50 @@ function latencyStyle(p99: number): string {
   return "text-textprimary";
 }
 
-export function ProductionHealthPanel({ data }: ProductionHealthPanelProps) {
+export function ProductionHealthPanel({ data, status }: ProductionHealthPanelProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-36 rounded" />
+            <Skeleton className="h-2.5 w-28 rounded" />
+          </div>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <div className="grid grid-cols-[1fr_60px_60px_60px_56px] gap-2 px-3 pb-1.5">
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} className="h-2.5 rounded" />
+          ))}
+        </div>
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="grid grid-cols-[1fr_60px_60px_60px_56px] gap-2 items-center px-3 py-2">
+            <div className="flex items-center gap-2">
+              <Skeleton className="w-1.5 h-1.5 rounded-full shrink-0" />
+              <Skeleton className="h-3 flex-1 rounded" />
+            </div>
+            <Skeleton className="h-3 w-8 rounded ml-auto" />
+            <Skeleton className="h-3 w-8 rounded ml-auto" />
+            <Skeleton className="h-3 w-8 rounded ml-auto" />
+            <Skeleton className="h-3 w-10 rounded ml-auto" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
+          <span className="text-danger text-sm font-bold font-mono">!</span>
+        </div>
+        <p className="text-xs text-danger font-medium">Failed to load production health</p>
+        <p className="text-[10px] text-textmuted">Check Sentry connector</p>
+      </div>
+    );
+  }
+
   const services = (data ?? []).slice().sort((a, b) => {
     const order = { down: 0, degraded: 1, healthy: 2 };
     return order[a.status] - order[b.status];
@@ -50,7 +94,7 @@ export function ProductionHealthPanel({ data }: ProductionHealthPanelProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Production Health</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Production Health</h3>
           <p className="text-[10px] text-textmuted mt-0.5">
             {downCount === 0 && degradedCount === 0
               ? <span className="text-success">All services healthy</span>
@@ -58,11 +102,11 @@ export function ProductionHealthPanel({ data }: ProductionHealthPanelProps) {
           </p>
         </div>
         {downCount > 0 ? (
-          <span className="text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30">
+          <span className="text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30 tabular-nums">
             {downCount} down
           </span>
         ) : degradedCount > 0 ? (
-          <span className="text-xs font-mono bg-warning/15 text-warning px-2 py-0.5 rounded-full border border-warning/30">
+          <span className="text-xs font-mono bg-warning/15 text-warning px-2 py-0.5 rounded-full border border-warning/30 tabular-nums">
             {degradedCount} degraded
           </span>
         ) : (
@@ -78,7 +122,6 @@ export function ProductionHealthPanel({ data }: ProductionHealthPanelProps) {
         </div>
       ) : (
         <div className="space-y-0 max-h-72 overflow-y-auto pr-1">
-          {/* Table header */}
           <div className="grid grid-cols-[1fr_60px_60px_60px_56px] gap-2 px-3 pb-1.5 border-b border-border/40">
             <span className="text-[9px] font-mono text-textmuted uppercase tracking-wider">Service</span>
             <span className="text-[9px] font-mono text-textmuted uppercase tracking-wider text-right">Err/hr</span>
@@ -96,16 +139,16 @@ export function ProductionHealthPanel({ data }: ProductionHealthPanelProps) {
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_DOT[svc.status]}`} />
                 <span className="text-xs text-textprimary truncate">{svc.service}</span>
               </div>
-              <span className={`text-[10px] font-mono text-right ${errorRateStyle(svc.errorRate)}`}>
+              <span className={`text-[10px] font-mono text-right tabular-nums ${errorRateStyle(svc.errorRate)}`}>
                 {svc.errorRate.toFixed(2)}
               </span>
-              <span className="text-[10px] font-mono text-textmuted text-right">
+              <span className="text-[10px] font-mono text-textmuted text-right tabular-nums">
                 {svc.p50Latency}ms
               </span>
-              <span className={`text-[10px] font-mono text-right ${latencyStyle(svc.p99Latency)}`}>
+              <span className={`text-[10px] font-mono text-right tabular-nums ${latencyStyle(svc.p99Latency)}`}>
                 {svc.p99Latency}ms
               </span>
-              <span className={`text-[10px] font-mono text-right ${uptimeStyle(svc.uptime)}`}>
+              <span className={`text-[10px] font-mono text-right tabular-nums ${uptimeStyle(svc.uptime)}`}>
                 {svc.uptime.toFixed(2)}%
               </span>
             </div>

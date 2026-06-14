@@ -17,6 +17,10 @@ import type {
   CommitItem,
   DeploymentItem,
   ThroughputDataPoint,
+  PRMetrics,
+  EngineerCycleTime,
+  FailingTest,
+  MentionItem,
 } from "@/types";
 
 export function getGitHubToken(): string | null {
@@ -305,13 +309,6 @@ export async function enrichPRsWithCIStatus(
 
 // ─── New: PR review metrics for CodeReviewMetrics primitive ───────────────────
 
-export interface PRMetrics {
-  avgTimeToFirstReview: number;
-  avgTimeToMerge: number;
-  approvalRate: number;
-  totalReviewed: number;
-}
-
 /**
  * PR review metrics for the current user: avg time to first review,
  * avg time to merge, and approval rate.
@@ -389,13 +386,111 @@ export async function getPRMetrics(token: string): Promise<PRMetrics> {
   };
 }
 
-// ─── New: Per-engineer PR cycle time for TeamPRCycleTime primitive ────────────
+// ─── New: Failing CI check runs for FailingTestsPanel ─────────────────────────
 
-export interface EngineerCycleTime {
-  name: string;
-  avgCycleHours: number;
-  prCount: number;
+/**
+ * Returns check runs with conclusion "failure" across the org's most active repos.
+ * Used by FailingTestsPanel primitive (Engineer).
+ */
+export async function getFailingTests(token: string): Promise<import("@/types").FailingTest[]> {
+  const octokit = makeClient(token);
+  const org = process.env.GITHUB_ORG;
+
+  if (!org) return [];
+
+  try {
+    const { data: repos } = await octokit.rest.repos.listForOrg({
+      org,
+      sort: "pushed",
+      per_page: 8,
+    });
+
+    const checkResults = await Promise.allSettled(
+      repos.map(async (repo) => {
+        try {
+          const { data: commits } = await octokit.rest.repos.listCommits({
+            owner: org,
+            repo: repo.name,
+            per_page: 1,
+          });
+          if (!commits[0]) return [];
+
+          const { data: checkRuns } = await octokit.rest.checks.listForRef({
+            owner: org,
+            repo: repo.name,
+            ref: commits[0].sha,
+            filter: "latest",
+            per_page: 20,
+          });
+
+          return checkRuns.check_runs
+            .filter((run) => run.conclusion === "failure")
+            .map((run) => ({
+              id: String(run.id),
+              name: run.name,
+              repo: `${org}/${repo.name}`,
+              branch: commits[0].commit.message.split("\n")[0].slice(0, 60),
+              failedAt: run.completed_at ?? run.started_at ?? new Date().toISOString(),
+              url: run.html_url ?? undefined,
+            }));
+        } catch {
+          return [];
+        }
+      })
+    );
+
+    const all: import("@/types").FailingTest[] = [];
+    for (const r of checkResults) {
+      if (r.status === "fulfilled") all.push(...r.value);
+    }
+    return all.slice(0, 20);
+  } catch {
+    return [];
+  }
 }
+
+// ─── New: Mentions and review requests for MentionsCommentsPanel ───────────────
+
+/**
+ * Returns unread GitHub notifications where the user was mentioned or
+ * requested as a reviewer.
+ * Used by MentionsCommentsPanel primitive (Engineer).
+ */
+export async function getMentionsAndComments(token: string): Promise<import("@/types").MentionItem[]> {
+  const octokit = makeClient(token);
+
+  try {
+    const { data: notifications } = await octokit.rest.activity.listNotificationsForAuthenticatedUser({
+      all: false,
+      participating: true,
+      per_page: 30,
+    });
+
+    return notifications
+      .filter((n) => n.reason === "mention" || n.reason === "review_requested")
+      .map((n) => {
+        const reason = n.reason as string;
+        const type: import("@/types").MentionItem["type"] =
+          reason === "review_requested" ? "review"
+          : n.subject.type === "PullRequest" ? "pr_comment"
+          : "issue_comment";
+
+        return {
+          id: n.id,
+          body: n.subject.title,
+          author: "",
+          repo: n.repository.full_name,
+          url: n.subject.url.replace("api.github.com/repos", "github.com").replace("/pulls/", "/pull/"),
+          createdAt: n.updated_at,
+          type,
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+
+// ─── New: Per-engineer PR cycle time for TeamPRCycleTime primitive ────────────
 
 /**
  * Average PR open-to-merge time per engineer across the org.

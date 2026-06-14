@@ -13,10 +13,15 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useLayoutStore } from "@/store/layoutStore";
-import type { AGUIEvent, Role } from "@/types";
+import type { AGUIEvent, Role, SlotName, PrimitiveConfig } from "@/types";
 
 interface UseAgentStreamResult {
-  trigger: (role: Role, userId?: string) => void;
+  trigger: (
+    role: Role,
+    userId?: string,
+    userPrompt?: string,
+    currentLayout?: Record<SlotName, PrimitiveConfig[]>
+  ) => void;
   isRunning: boolean;
   error: string | null;
 }
@@ -25,28 +30,41 @@ export function useAgentStream(): UseAgentStreamResult {
   const processEvent = useLayoutStore((s) => s.processEvent);
   const resetLayout = useLayoutStore((s) => s.resetLayout);
   const setRole = useLayoutStore((s) => s.setRole);
+  const clearForReassembly = useLayoutStore((s) => s.clearForReassembly);
+  const setLastReasoning = useLayoutStore((s) => s.setLastReasoning);
 
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const trigger = useCallback(
-    (role: Role, userId = "demo-user") => {
+    (
+      role: Role,
+      userId = "demo-user",
+      userPrompt?: string,
+      currentLayout?: Record<SlotName, PrimitiveConfig[]>
+    ) => {
       // Cancel any in-flight request
       abortRef.current?.abort();
       abortRef.current = new AbortController();
 
       setRole(role);
-      resetLayout();
       setIsRunning(true);
       setError(null);
 
       const run = async () => {
+        // If re-assembling with a prompt, animate existing cards out first
+        if (userPrompt) {
+          clearForReassembly();
+          await new Promise((r) => setTimeout(r, 200));
+        }
+        resetLayout();
+
         try {
           const response = await fetch("/api/agent", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ role, userId }),
+            body: JSON.stringify({ role, userId, userPrompt, currentLayout }),
             signal: abortRef.current!.signal,
           });
 
@@ -85,11 +103,12 @@ export function useAgentStream(): UseAgentStreamResult {
                 processEvent(event);
 
                 if (event.type === "RUN_FINISHED") {
+                  if (event.message) setLastReasoning(event.message);
                   setIsRunning(false);
                   return;
                 }
               } catch {
-                console.warn("[useAgentStream] Failed to parse event:", jsonStr);
+                // ignore malformed SSE lines
               }
             }
           }
@@ -105,7 +124,7 @@ export function useAgentStream(): UseAgentStreamResult {
 
       void run();
     },
-    [processEvent, resetLayout, setRole]
+    [processEvent, resetLayout, setRole, clearForReassembly, setLastReasoning]
   );
 
   return { trigger, isRunning, error };

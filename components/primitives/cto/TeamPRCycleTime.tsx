@@ -1,12 +1,7 @@
 "use client";
 
-import type { PrimitiveStatus } from "@/types";
-
-export interface EngineerCycleTime {
-  name: string;
-  avgCycleHours: number;
-  prCount: number;
-}
+import { Skeleton } from "@/components/ui/skeleton";
+import type { PrimitiveStatus, EngineerCycleTime } from "@/types";
 
 interface TeamPRCycleTimeProps {
   data?: EngineerCycleTime[] | null;
@@ -37,7 +32,46 @@ function initials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function TeamPRCycleTime({ data }: TeamPRCycleTimeProps) {
+export function TeamPRCycleTime({ data, status }: TeamPRCycleTimeProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-28 rounded" />
+            <Skeleton className="h-2.5 w-36 rounded" />
+          </div>
+          <div className="text-right space-y-1">
+            <Skeleton className="h-5 w-10 rounded ml-auto" />
+            <Skeleton className="h-2.5 w-14 rounded ml-auto" />
+          </div>
+        </div>
+        <div className="space-y-3">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <Skeleton className="w-5 h-5 rounded-full shrink-0" />
+                <Skeleton className="h-3 flex-1 rounded" />
+                <Skeleton className="h-2.5 w-10 rounded shrink-0" />
+                <Skeleton className="h-3 w-8 rounded shrink-0" />
+              </div>
+              <Skeleton className="h-1.5 w-full rounded-full ml-7" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <p className="text-xs text-danger font-medium">Failed to load PR cycle time</p>
+        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+      </div>
+    );
+  }
+
   const members = (data ?? []).slice().sort(
     (a, b) => b.avgCycleHours - a.avgCycleHours
   );
@@ -53,17 +87,17 @@ export function TeamPRCycleTime({ data }: TeamPRCycleTimeProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">PR Cycle Time</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">PR Cycle Time</h3>
           <p className="text-[10px] text-textmuted mt-0.5">Open → merged per engineer</p>
         </div>
         <div className="text-right">
-          <p className={`text-sm font-mono font-bold ${cycleTimeColor(avgHours)}`}>{formatHours(avgHours)}</p>
+          <p className={`text-sm font-mono font-bold tabular-nums ${cycleTimeColor(avgHours)}`}>{formatHours(avgHours)}</p>
           <p className="text-[9px] text-textmuted">team avg</p>
         </div>
       </div>
 
       {outliers > 0 && (
-        <p className="text-[10px] text-warning">{outliers} engineer{outliers !== 1 ? "s" : ""} significantly above average</p>
+        <p className="text-[10px] text-warning tabular-nums">{outliers} engineer{outliers !== 1 ? "s" : ""} significantly above average</p>
       )}
 
       {members.length === 0 ? (
@@ -85,8 +119,8 @@ export function TeamPRCycleTime({ data }: TeamPRCycleTimeProps) {
                     </span>
                   </div>
                   <span className="text-xs text-textprimary flex-1 truncate">{member.name}</span>
-                  <span className="text-[9px] font-mono text-textmuted shrink-0">{member.prCount} PRs</span>
-                  <span className={`text-xs font-mono font-bold shrink-0 ${cycleTimeColor(member.avgCycleHours)}`}>
+                  <span className="text-[9px] font-mono text-textmuted shrink-0 tabular-nums">{member.prCount} PRs</span>
+                  <span className={`text-xs font-mono font-bold shrink-0 tabular-nums ${cycleTimeColor(member.avgCycleHours)}`}>
                     {formatHours(member.avgCycleHours)}
                   </span>
                 </div>

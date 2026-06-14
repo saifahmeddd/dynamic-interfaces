@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import type { MilestoneItem, PrimitiveStatus } from "@/types";
 
 interface MilestoneTrackerPanelProps {
@@ -41,7 +42,51 @@ function ownerInitials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function MilestoneTrackerPanel({ data }: MilestoneTrackerPanelProps) {
+export function MilestoneTrackerPanel({ data, status }: MilestoneTrackerPanelProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-24 rounded" />
+            <Skeleton className="h-2.5 w-28 rounded" />
+          </div>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <div className="space-y-2.5">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="rounded-lg border border-border/40 bg-background/60 p-3 space-y-2">
+              <div className="flex items-start gap-2">
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-3 w-3/4 rounded" />
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="w-4 h-4 rounded-full shrink-0" />
+                    <Skeleton className="h-2.5 w-20 rounded" />
+                  </div>
+                </div>
+                <Skeleton className="h-4 w-14 rounded shrink-0" />
+              </div>
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="h-2.5 w-16 rounded" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
+          <span className="text-danger text-sm font-bold font-mono">!</span>
+        </div>
+        <p className="text-xs text-danger font-medium">Failed to load milestones</p>
+        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+      </div>
+    );
+  }
+
   const milestones = (data ?? []).slice().sort(
     (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]
   );
@@ -51,13 +96,13 @@ export function MilestoneTrackerPanel({ data }: MilestoneTrackerPanelProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Milestones</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Milestones</h3>
           {atRisk > 0 && (
             <p className="text-[10px] text-warning mt-0.5">{atRisk} need attention</p>
           )}
         </div>
         {atRisk > 0 ? (
-          <span className="text-xs font-mono bg-warning/15 text-warning px-2 py-0.5 rounded-full border border-warning/30">
+          <span className="text-xs font-mono bg-warning/15 text-warning px-2 py-0.5 rounded-full border border-warning/30 tabular-nums">
             {atRisk} at risk
           </span>
         ) : milestones.length > 0 ? (
@@ -98,7 +143,7 @@ export function MilestoneTrackerPanel({ data }: MilestoneTrackerPanelProps) {
                     style={{ width: `${m.percentComplete}%` }}
                   />
                   {m.percentComplete > 10 && (
-                    <span className="absolute inset-0 flex items-center pl-2 text-[8px] font-mono font-bold text-white/70">
+                    <span className="absolute inset-0 flex items-center pl-2 text-[8px] font-mono font-bold text-white/70 tabular-nums">
                       {m.percentComplete}%
                     </span>
                   )}

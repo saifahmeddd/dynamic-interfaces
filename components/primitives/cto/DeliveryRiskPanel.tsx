@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import type { DeliveryRiskItem, PrimitiveStatus } from "@/types";
 
 interface DeliveryRiskPanelProps {
@@ -45,7 +46,51 @@ function ownerInitials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function DeliveryRiskPanel({ data }: DeliveryRiskPanelProps) {
+export function DeliveryRiskPanel({ data, status }: DeliveryRiskPanelProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-24 rounded" />
+            <Skeleton className="h-2.5 w-28 rounded" />
+          </div>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <div className="space-y-2">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="rounded-lg border border-border/40 bg-background/60 p-3 space-y-2">
+              <div className="flex items-start gap-2">
+                <Skeleton className="h-5 w-10 rounded shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-3 w-3/4 rounded" />
+                  <div className="flex gap-2">
+                    <Skeleton className="w-4 h-4 rounded-full shrink-0" />
+                    <Skeleton className="h-2.5 w-20 rounded" />
+                    <Skeleton className="h-2.5 w-16 rounded ml-auto" />
+                  </div>
+                </div>
+              </div>
+              <Skeleton className="h-1.5 w-full rounded-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
+          <span className="text-danger text-sm font-bold font-mono">!</span>
+        </div>
+        <p className="text-xs text-danger font-medium">Failed to load delivery risk</p>
+        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+      </div>
+    );
+  }
+
   const items = (data ?? []).slice().sort(
     (a, b) => RISK_ORDER[a.riskLevel] - RISK_ORDER[b.riskLevel]
   );
@@ -55,13 +100,13 @@ export function DeliveryRiskPanel({ data }: DeliveryRiskPanelProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Delivery Risk</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Delivery Risk</h3>
           {highRisk > 0 && (
             <p className="text-[10px] text-danger mt-0.5">{highRisk} project{highRisk !== 1 ? "s" : ""} at high risk</p>
           )}
         </div>
         {highRisk > 0 ? (
-          <span className="text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30">
+          <span className="text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30 tabular-nums">
             {highRisk} at risk
           </span>
         ) : (
@@ -105,7 +150,7 @@ export function DeliveryRiskPanel({ data }: DeliveryRiskPanelProps) {
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-[9px] text-textmuted">Progress</span>
-                  <span className="text-[9px] font-mono text-textprimary">{item.progress}%</span>
+                  <span className="text-[9px] font-mono text-textprimary tabular-nums">{item.progress}%</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-border/60 overflow-hidden">
                   <div
@@ -116,7 +161,7 @@ export function DeliveryRiskPanel({ data }: DeliveryRiskPanelProps) {
               </div>
 
               {item.daysOverdue > 0 && (
-                <p className="text-[9px] text-danger font-mono font-bold">
+                <p className="text-[9px] text-danger font-mono font-bold tabular-nums">
                   {item.daysOverdue}d overdue
                 </p>
               )}

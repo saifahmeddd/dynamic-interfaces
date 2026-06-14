@@ -1,13 +1,7 @@
 "use client";
 
-import type { PrimitiveStatus } from "@/types";
-
-export interface PRMetrics {
-  avgTimeToFirstReview: number;
-  avgTimeToMerge: number;
-  approvalRate: number;
-  totalReviewed: number;
-}
+import { Skeleton } from "@/components/ui/skeleton";
+import type { PrimitiveStatus, PRMetrics } from "@/types";
 
 interface CodeReviewMetricsProps {
   data?: PRMetrics | null;
@@ -38,32 +32,66 @@ function approvalColor(rate: number): string {
   return "text-danger";
 }
 
-export function CodeReviewMetrics({ data }: CodeReviewMetricsProps) {
-  const metrics = data ?? {
-    avgTimeToFirstReview: 0,
-    avgTimeToMerge: 0,
-    approvalRate: 0,
-    totalReviewed: 0,
-  };
+export function CodeReviewMetrics({ data, status }: CodeReviewMetricsProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-36 rounded" />
+            <Skeleton className="h-2.5 w-28 rounded" />
+          </div>
+          <Skeleton className="h-5 w-12 rounded-full" />
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="rounded-lg border border-border/40 bg-background/60 p-3 text-center space-y-2">
+              <Skeleton className="h-7 w-12 rounded mx-auto" />
+              <Skeleton className="h-2.5 w-14 rounded mx-auto" />
+              <Skeleton className="h-2.5 w-10 rounded mx-auto" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
+        <p className="text-xs text-danger font-medium">Failed to load review metrics</p>
+        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
+        <p className="text-xs text-textmuted">No review metrics available</p>
+        <p className="text-[10px] text-textmuted/60">Connect GitHub to see cycle time</p>
+      </div>
+    );
+  }
 
   const stats = [
     {
       label: "First Review",
-      value: formatHours(metrics.avgTimeToFirstReview),
-      color: reviewTimeColor(metrics.avgTimeToFirstReview),
+      value: formatHours(data.avgTimeToFirstReview),
+      color: reviewTimeColor(data.avgTimeToFirstReview),
       desc: "avg wait time",
     },
     {
       label: "Time to Merge",
-      value: formatHours(metrics.avgTimeToMerge),
-      color: mergeTimeColor(metrics.avgTimeToMerge),
+      value: formatHours(data.avgTimeToMerge),
+      color: mergeTimeColor(data.avgTimeToMerge),
       desc: "open → merged",
     },
     {
       label: "Approval Rate",
-      value: `${Math.round(metrics.approvalRate)}%`,
-      color: approvalColor(metrics.approvalRate),
-      desc: `${metrics.totalReviewed} reviewed`,
+      value: `${Math.round(data.approvalRate)}%`,
+      color: approvalColor(data.approvalRate),
+      desc: `${data.totalReviewed} reviewed`,
     },
   ];
 
@@ -71,11 +99,11 @@ export function CodeReviewMetrics({ data }: CodeReviewMetricsProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Code Review Metrics</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Code Review Metrics</h3>
           <p className="text-[10px] text-textmuted mt-0.5">Personal PR cycle time</p>
         </div>
-        <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full">
-          {metrics.totalReviewed} PRs
+        <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full tabular-nums">
+          {data.totalReviewed} PRs
         </span>
       </div>
 
@@ -85,7 +113,7 @@ export function CodeReviewMetrics({ data }: CodeReviewMetricsProps) {
             key={stat.label}
             className="rounded-lg border border-border/50 bg-background/60 p-3 text-center"
           >
-            <p className={`text-xl font-mono font-bold leading-none ${stat.color}`}>
+            <p className={`text-xl font-mono font-bold leading-none tabular-nums ${stat.color}`}>
               {stat.value}
             </p>
             <p className="text-[9px] text-textmuted uppercase tracking-wider mt-1.5 font-medium">{stat.label}</p>

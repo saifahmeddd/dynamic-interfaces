@@ -1,7 +1,7 @@
 "use client";
 
-import type { NotionOKR, PrimitiveStatus } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { NotionOKR, PrimitiveStatus } from "@/types";
 
 interface EngineeringOKRsProps {
   data?: NotionOKR[] | null;
@@ -23,9 +23,9 @@ function statusStyle(status: string): string {
 export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
   if (status === "loading") {
     return (
-      <div className="rounded-xl border border-border bg-surface p-4 space-y-4 animate-pulse">
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-4">
         <div className="flex items-center justify-between">
-          <Skeleton className="h-3 w-32 rounded" />
+          <Skeleton className="h-3.5 w-32 rounded" />
           <Skeleton className="h-4 w-6 rounded-full" />
         </div>
         {[...Array(3)].map((_, i) => (
@@ -44,14 +44,23 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
     );
   }
 
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
+        <p className="text-xs text-danger font-medium">Failed to load OKRs</p>
+        <p className="text-[10px] text-textmuted">Check Notion connector</p>
+      </div>
+    );
+  }
+
   const okrs = data ?? [];
 
   return (
     <div className="rounded-xl border border-border bg-surface p-4 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-textprimary">Engineering OKRs</h3>
+        <h3 className="text-sm font-semibold text-textprimary tracking-tight">Engineering OKRs</h3>
         {okrs.length > 0 && (
-          <span className="text-[10px] font-mono bg-border/40 text-textmuted rounded-full px-1.5 py-0.5">
+          <span className="text-[10px] font-mono bg-border/40 text-textmuted rounded-full px-1.5 py-0.5 tabular-nums">
             {okrs.length}
           </span>
         )}
@@ -60,6 +69,7 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
       {okrs.length === 0 ? (
         <div className="py-6 text-center">
           <p className="text-textmuted text-sm">No OKRs found</p>
+          <p className="text-[10px] text-textmuted/60 mt-1">Connect Notion to see OKR progress</p>
         </div>
       ) : (
         <div className="space-y-3.5 max-h-72 overflow-y-auto pr-1">
@@ -77,9 +87,7 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
                     .replace(/^OKR\s+Q\d+\s+\d+:\s*/i, "")
                     .replace(/^OKR:\s*/i, "")}
                 </span>
-                <span
-                  className={`shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border ${statusStyle(okr.status)}`}
-                >
+                <span className={`shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border ${statusStyle(okr.status)}`}>
                   {okr.status}
                 </span>
               </div>
@@ -91,7 +99,7 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
                     style={{ width: `${okr.progress}%` }}
                   />
                 </div>
-                <span className="shrink-0 text-[10px] font-mono text-cto w-8 text-right">
+                <span className="shrink-0 text-[10px] font-mono text-cto w-8 text-right tabular-nums">
                   {okr.progress}%
                 </span>
               </div>

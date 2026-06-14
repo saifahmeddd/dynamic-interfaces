@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useRef, useEffect, type FormEvent, type KeyboardEvent } from "react";
+import { useState, useRef, useEffect, forwardRef, useImperativeHandle, type FormEvent, type KeyboardEvent } from "react";
 import { useLayoutStore } from "@/store/layoutStore";
 import type { Role } from "@/types";
+
+export interface PromptBarHandle {
+  focus: () => void;
+}
 
 interface PromptBarProps {
   role: Role;
@@ -43,11 +47,15 @@ const ROLE_ACCENT: Record<Role, { border: string; text: string; bg: string; grad
   },
 };
 
-export default function PromptBar({ role, onSubmit }: PromptBarProps) {
+const PromptBar = forwardRef<PromptBarHandle, PromptBarProps>(function PromptBar({ role, onSubmit }, ref) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const isThinking = useLayoutStore((s) => s.agent.thinking);
   const prevThinking = useRef(isThinking);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => inputRef.current?.focus(),
+  }));
 
   const accent = ROLE_ACCENT[role] ?? ROLE_ACCENT.pm;
   const placeholder = ROLE_PLACEHOLDER[role] ?? ROLE_PLACEHOLDER.pm;
@@ -118,7 +126,15 @@ export default function PromptBar({ role, onSubmit }: PromptBarProps) {
             ↵
           </button>
         )}
+
+        {!value && !isThinking && (
+          <span className="shrink-0 text-[9px] font-mono text-textmuted/30 hidden sm:block">
+            ⌘K
+          </span>
+        )}
       </form>
     </div>
   );
-}
+});
+
+export default PromptBar;

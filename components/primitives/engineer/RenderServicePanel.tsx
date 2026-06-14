@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import type { RenderServiceSummary, RenderDeployStatus, PrimitiveStatus } from "@/types";
 
 interface RenderServicePanelProps {
@@ -63,7 +64,47 @@ function timeAgo(isoDate: string): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-export function RenderServicePanel({ data }: RenderServicePanelProps) {
+export function RenderServicePanel({ data, status }: RenderServicePanelProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-28 rounded" />
+            <Skeleton className="h-2.5 w-20 rounded" />
+          </div>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <div className="space-y-1.5">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="rounded-lg border border-border/40 bg-background/60 p-3 space-y-1.5">
+              <div className="flex items-center gap-2">
+                <Skeleton className="w-2 h-2 rounded-full shrink-0" />
+                <Skeleton className="h-4 w-12 rounded" />
+                <Skeleton className="h-4 w-20 rounded" />
+                <Skeleton className="h-3 w-14 rounded ml-auto" />
+              </div>
+              <Skeleton className="h-3 w-3/4 rounded" />
+              <Skeleton className="h-2.5 w-1/2 rounded" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
+          <span className="text-danger text-sm font-bold font-mono">!</span>
+        </div>
+        <p className="text-xs text-danger font-medium">Failed to load Render services</p>
+        <p className="text-[10px] text-textmuted">Check RENDER_SERVICE_IDS in env</p>
+      </div>
+    );
+  }
+
   const services = (data ?? []).slice().sort((a, b) => {
     const aFailed = isFailedStatus(a.status) ? 0 : a.status === "live" ? 2 : 1;
     const bFailed = isFailedStatus(b.status) ? 0 : b.status === "live" ? 2 : 1;
@@ -77,23 +118,23 @@ export function RenderServicePanel({ data }: RenderServicePanelProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Render Services</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Render Services</h3>
           <p className="text-[10px] text-textmuted mt-0.5">
-            <span className="text-success">{liveCount} live</span>
+            <span className="text-success tabular-nums">{liveCount} live</span>
             {failedCount > 0 && (
               <>
                 <span className="mx-1 text-border/60">·</span>
-                <span className="text-danger">{failedCount} failed</span>
+                <span className="text-danger tabular-nums">{failedCount} failed</span>
               </>
             )}
           </p>
         </div>
         {failedCount > 0 ? (
-          <span className="text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30">
+          <span className="text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30 tabular-nums">
             {failedCount} failed
           </span>
         ) : (
-          <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full">
+          <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full tabular-nums">
             {services.length} total
           </span>
         )}
@@ -120,13 +161,13 @@ export function RenderServicePanel({ data }: RenderServicePanelProps) {
                   {svc.type.replace(/_/g, " ")}
                 </span>
                 {svc.latestDeploy && (
-                  <span className="text-[9px] font-mono text-textmuted ml-auto">{timeAgo(svc.latestDeploy.createdAt)}</span>
+                  <span className="text-[9px] font-mono text-textmuted ml-auto tabular-nums">{timeAgo(svc.latestDeploy.createdAt)}</span>
                 )}
               </div>
               <div className="flex items-center gap-2">
                 <p className="text-xs text-textprimary font-semibold truncate flex-1">{svc.name}</p>
                 {svc.recentFailures > 0 && (
-                  <span className="text-[9px] font-mono text-danger shrink-0">
+                  <span className="text-[9px] font-mono text-danger shrink-0 tabular-nums">
                     {svc.recentFailures} recent {svc.recentFailures === 1 ? "failure" : "failures"}
                   </span>
                 )}

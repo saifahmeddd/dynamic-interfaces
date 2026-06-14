@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import type { PRItem, PrimitiveStatus } from "@/types";
 
 interface PRReviewQueuePanelProps {
@@ -34,7 +35,47 @@ function repoInitials(repo: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function PRReviewQueuePanel({ data }: PRReviewQueuePanelProps) {
+export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-28 rounded" />
+            <Skeleton className="h-2.5 w-20 rounded" />
+          </div>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <div className="space-y-1.5">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="flex items-start gap-2.5 rounded-lg border border-warning/20 bg-warning/5 p-2.5">
+              <Skeleton className="h-6 w-6 rounded shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3 w-full rounded" />
+                <div className="flex gap-2">
+                  <Skeleton className="h-2.5 w-20 rounded" />
+                  <Skeleton className="h-2.5 w-16 rounded" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
+          <span className="text-danger text-sm font-bold font-mono">!</span>
+        </div>
+        <p className="text-xs text-danger font-medium">Failed to load review queue</p>
+        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+      </div>
+    );
+  }
+
   const prs = (data ?? []).slice().sort(
     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
   );
@@ -48,13 +89,13 @@ export function PRReviewQueuePanel({ data }: PRReviewQueuePanelProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Review Queue</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Review Queue</h3>
           {overdue > 0 && (
             <p className="text-[10px] text-danger mt-0.5">{overdue} waiting 48h+</p>
           )}
         </div>
         {prs.length > 0 ? (
-          <span className="text-xs font-mono bg-warning/15 text-warning px-2 py-0.5 rounded-full border border-warning/30">
+          <span className="text-xs font-mono bg-warning/15 text-warning px-2 py-0.5 rounded-full border border-warning/30 tabular-nums">
             {prs.length} awaiting
           </span>
         ) : (
@@ -95,7 +136,7 @@ export function PRReviewQueuePanel({ data }: PRReviewQueuePanelProps) {
                       <span className={`w-1.5 h-1.5 rounded-full ${CI_DOT_CLS[pr.ciStatus]}`} />
                       CI {pr.ciStatus}
                     </span>
-                    <span className={`text-[9px] font-mono ml-auto shrink-0 font-bold ${wait.cls}`}>{wait.label}</span>
+                    <span className={`text-[9px] font-mono ml-auto shrink-0 font-bold tabular-nums ${wait.cls}`}>{wait.label}</span>
                   </div>
                 </div>
               </a>

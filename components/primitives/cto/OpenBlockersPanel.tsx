@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import type { AssignedTicket, PrimitiveStatus } from "@/types";
 
 interface OpenBlockersPanelProps {
@@ -25,7 +26,47 @@ const PRIORITY_ORDER: Record<AssignedTicket["priority"], number> = {
   urgent: 0, high: 1, medium: 2, low: 3,
 };
 
-export function OpenBlockersPanel({ data }: OpenBlockersPanelProps) {
+export function OpenBlockersPanel({ data, status }: OpenBlockersPanelProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-28 rounded" />
+            <Skeleton className="h-2.5 w-16 rounded" />
+          </div>
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <div className="space-y-1.5">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="flex items-start gap-2.5 rounded-lg border border-danger/20 bg-danger/5 p-2.5">
+              <Skeleton className="w-4 h-4 rounded-full shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3 w-full rounded" />
+                <div className="flex gap-2">
+                  <Skeleton className="h-4 w-12 rounded" />
+                  <Skeleton className="h-2.5 w-16 rounded" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
+          <span className="text-danger text-sm font-bold font-mono">!</span>
+        </div>
+        <p className="text-xs text-danger font-medium">Failed to load blockers</p>
+        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+      </div>
+    );
+  }
+
   const blockers = (data ?? []).slice().sort(
     (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]
   );
@@ -36,13 +77,16 @@ export function OpenBlockersPanel({ data }: OpenBlockersPanelProps) {
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Open Blockers</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Open Blockers</h3>
           {urgentCount > 0 && (
-            <p className="text-[10px] text-danger mt-0.5">{urgentCount} urgent</p>
+            <p className="text-[10px] text-danger mt-0.5 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-danger animate-pulse inline-block" />
+              {urgentCount} urgent
+            </p>
           )}
         </div>
         {blockers.length > 0 ? (
-          <span className="text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30">
+          <span className="text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30 tabular-nums">
             {blockers.length} blocked
           </span>
         ) : (

@@ -13,7 +13,7 @@ export type SlotName =
   | "side-panel"
   | "bottom-feed";
 
-export type PrimitiveStatus = "empty" | "loading" | "hydrated" | "error";
+export type PrimitiveStatus = "empty" | "loading" | "hydrated" | "error" | "clearing";
 
 // ─── Primitive Names ──────────────────────────────────────────────────────────
 
@@ -93,6 +93,7 @@ export interface PrimitiveConfig {
   props: Record<string, unknown>;
   status: PrimitiveStatus;
   data?: unknown;
+  fetchedAt?: number;
 }
 
 export interface LayoutSpec {
@@ -391,7 +392,7 @@ export interface ZeplinDesignTokenSummary {
 
 // ─── MCP Integration ──────────────────────────────────────────────────────────
 
-export type MCPProvider = "figma" | "clickup" | "zeplin" | "github" | "linear" | "sentry";
+export type MCPProvider = "figma" | "clickup" | "zeplin" | "github" | "linear" | "sentry" | "render" | "notion";
 
 export interface MCPIntegration {
   id: string;
@@ -590,6 +591,40 @@ export interface ProjectHealth {
   owner: string;
   targetDate: string;
   openIssues: number;
+}
+
+// ─── Engineer Connector Return Types ─────────────────────────────────────────
+
+export interface PRMetrics {
+  avgTimeToFirstReview: number;
+  avgTimeToMerge: number;
+  approvalRate: number;
+  totalReviewed: number;
+}
+
+export interface EngineerCycleTime {
+  name: string;
+  avgCycleHours: number;
+  prCount: number;
+}
+
+export interface PersonalSprintProgress {
+  sprintName: string;
+  assignedIssues: number;
+  completedIssues: number;
+  inProgressIssues: number;
+  percentComplete: number;
+}
+
+export interface HealthScoreData {
+  score: number;
+  trend: "up" | "down" | "neutral";
+  trendDelta: number;
+  factors: {
+    label: string;
+    score: number;
+    weight: number;
+  }[];
 }
 
 // ─── Render Data Types ────────────────────────────────────────────────────────

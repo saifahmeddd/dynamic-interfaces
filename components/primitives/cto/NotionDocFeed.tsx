@@ -1,7 +1,7 @@
 "use client";
 
-import type { NotionDoc, NotionDocType, PrimitiveStatus } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { NotionDoc, NotionDocType, PrimitiveStatus } from "@/types";
 
 interface NotionDocFeedProps {
   data?: NotionDoc[] | null;
@@ -41,19 +41,28 @@ function initials(name: string): string {
 export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
   if (status === "loading") {
     return (
-      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 animate-pulse">
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <Skeleton className="h-3 w-28 rounded" />
+          <Skeleton className="h-3.5 w-32 rounded" />
           <Skeleton className="h-4 w-6 rounded-full" />
         </div>
         {[...Array(4)].map((_, i) => (
           <div key={i} className="flex items-center gap-3 py-1.5">
-            <Skeleton className="h-4 w-14 rounded" />
+            <Skeleton className="h-4 w-14 rounded shrink-0" />
             <Skeleton className="h-3 flex-1 rounded" />
-            <Skeleton className="h-6 w-6 rounded-full" />
-            <Skeleton className="h-3 w-10 rounded" />
+            <Skeleton className="h-6 w-6 rounded-full shrink-0" />
+            <Skeleton className="h-3 w-10 rounded shrink-0" />
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
+        <p className="text-xs text-danger font-medium">Failed to load engineering docs</p>
+        <p className="text-[10px] text-textmuted">Check Notion connector</p>
       </div>
     );
   }
@@ -63,9 +72,9 @@ export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-textprimary">Engineering Docs</h3>
+        <h3 className="text-sm font-semibold text-textprimary tracking-tight">Engineering Docs</h3>
         {docs.length > 0 && (
-          <span className="text-[10px] font-mono bg-border/40 text-textmuted rounded-full px-1.5 py-0.5">
+          <span className="text-[10px] font-mono bg-border/40 text-textmuted rounded-full px-1.5 py-0.5 tabular-nums">
             {docs.length}
           </span>
         )}
@@ -74,6 +83,7 @@ export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
       {docs.length === 0 ? (
         <div className="py-6 text-center">
           <p className="text-textmuted text-sm">No recent documents</p>
+          <p className="text-[10px] text-textmuted/60 mt-1">Connect Notion to see ADRs, RFCs, and OKRs</p>
         </div>
       ) : (
         <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
@@ -85,9 +95,7 @@ export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
               rel="noopener noreferrer"
               className="flex items-center gap-2.5 rounded-lg border border-border bg-background/40 px-2.5 py-2 hover:border-border/80 transition-colors group"
             >
-              <span
-                className={`shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border ${typeStyle(doc.type)}`}
-              >
+              <span className={`shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border ${typeStyle(doc.type)}`}>
                 {doc.type === "Meeting Notes" ? "MTG" : doc.type}
               </span>
 
@@ -101,7 +109,7 @@ export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
                 </span>
               )}
 
-              <span className="shrink-0 text-[10px] font-mono text-textmuted">
+              <span className="shrink-0 text-[10px] font-mono text-textmuted tabular-nums">
                 {timeAgo(doc.lastEdited)}
               </span>
             </a>

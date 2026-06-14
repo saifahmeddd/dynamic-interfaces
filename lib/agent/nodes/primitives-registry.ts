@@ -302,10 +302,10 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
   {
     name: "BurndownChart",
     description:
-      "Current sprint burndown with projected completion line. For PM role: sourced from ClickUp sprint time estimates vs spent. For CTO/Engineer: sourced from Linear cycle data.",
-    roleAffinity: ["cto", "engineer", "pm"],
+      "Current sprint burndown with projected completion line. Sourced from ClickUp sprint time estimates vs spent.",
+    roleAffinity: ["pm"],
     slots: ["main-panel", "side-panel"],
-    dataSource: "clickup.sprint.burndown | linear.cycles.current",
+    dataSource: "clickup.sprint.burndown",
     size: "large",
   },
   {

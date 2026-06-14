@@ -7,9 +7,11 @@
  * Handles loading skeletons, error states, and empty states centrally.
  */
 
+import { useState, useCallback } from "react";
 import { useLayoutStore } from "@/store/layoutStore";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { PrimitiveConfig } from "@/types";
+import { PrimitiveControls } from "@/components/shell/PrimitiveControls";
+import type { PrimitiveConfig, SlotName } from "@/types";
 
 // ── PM Primitives ──────────────────────────────────────────────────────────────
 import { SprintTimeline } from "@/components/primitives/pm/SprintTimeline";
@@ -141,12 +143,63 @@ const ROLE_ACCENT_CLASS: Record<string, string> = {
   cto: "border-cto/20",
 };
 
-export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
-  const { primitive, status, data, props } = config;
-  const role = useLayoutStore((s) => s.role);
-  const accentBorder = ROLE_ACCENT_CLASS[role ?? "pm"] ?? "border-border";
+function useSlotForPrimitive(primitive: string): SlotName | null {
+  const slots = useLayoutStore((s) => s.slots);
+  for (const [slot, configs] of Object.entries(slots)) {
+    if (configs.some((c) => c.primitive === primitive)) return slot as SlotName;
+  }
+  return null;
+}
 
-  if (status === "loading") {
+function timeAgo(ts: number): string {
+  const sec = Math.floor((Date.now() - ts) / 1000);
+  if (sec < 60) return `${sec}s ago`;
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min}m ago`;
+  return `${Math.floor(min / 60)}h ago`;
+}
+
+export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
+  const { primitive, status, data, props, fetchedAt } = config;
+  const role = useLayoutStore((s) => s.role);
+  const pinnedPrimitives = useLayoutStore((s) => s.pinnedPrimitives);
+  const refreshPrimitive = useLayoutStore((s) => s.refreshPrimitive);
+  const mountPrimitive = useLayoutStore((s) => s.mountPrimitive);
+  const slot = useSlotForPrimitive(primitive);
+  const accentBorder = ROLE_ACCENT_CLASS[role ?? "pm"] ?? "border-border";
+  const isPinned = role ? (pinnedPrimitives[role] ?? []).includes(primitive) : false;
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = useCallback(async () => {
+    if (!slot || refreshing) return;
+    setRefreshing(true);
+    refreshPrimitive(slot, primitive);
+    try {
+      const res = await fetch("/api/primitive", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ primitive }),
+      });
+      const json = await res.json() as { data?: unknown; fetchedAt?: number; error?: string };
+      if (json.data !== undefined) {
+        mountPrimitive(slot, {
+          primitive,
+          props,
+          status: "hydrated",
+          data: json.data,
+          fetchedAt: json.fetchedAt,
+        });
+      } else {
+        mountPrimitive(slot, { primitive, props, status: "error" });
+      }
+    } catch {
+      mountPrimitive(slot, { primitive, props, status: "error" });
+    } finally {
+      setRefreshing(false);
+    }
+  }, [slot, primitive, props, refreshing, refreshPrimitive, mountPrimitive]);
+
+  if (status === "loading" || status === "clearing") {
     return <LoadingSkeleton primitiveName={primitive} />;
   }
 
@@ -164,10 +217,24 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
     return null;
   }
 
+  const refreshBar = fetchedAt && status === "hydrated" ? (
+    <div className="flex items-center justify-between px-1 mb-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+      <span className="text-[9px] font-mono text-textmuted/50">{timeAgo(fetchedAt)}</span>
+      <button
+        onClick={handleRefresh}
+        disabled={refreshing}
+        className="text-[9px] font-mono text-textmuted/50 hover:text-textmuted transition-colors disabled:opacity-30"
+        aria-label="Refresh"
+      >
+        {refreshing ? "..." : "↺ refresh"}
+      </button>
+    </div>
+  ) : null;
+
   if (status === "empty") {
     return (
       <div
-        className="transition-opacity duration-500 rounded-xl"
+        className="relative group transition-opacity duration-500 rounded-xl"
         style={{ animation: "primitiveIn 0.4s ease-out" }}
       >
         <style>{`
@@ -176,6 +243,7 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
             to   { opacity: 1; transform: translateY(0); }
           }
         `}</style>
+        <PrimitiveControls primitive={primitive} isPinned={isPinned} />
         <Component {...props} data={null} status="empty" />
       </div>
     );
@@ -183,9 +251,11 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
 
   return (
     <div
-      className="transition-opacity duration-500 rounded-xl"
+      className="relative group transition-opacity duration-500 rounded-xl"
       style={{ animation: "primitiveIn 0.4s ease-out" }}
     >
+      <PrimitiveControls primitive={primitive} isPinned={isPinned} />
+      {refreshBar}
       <Component {...props} data={data} status={status} />
     </div>
   );

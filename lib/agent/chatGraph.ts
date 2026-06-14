@@ -365,8 +365,6 @@ RULES:
       chatReply?: string;
     };
 
-    console.log("[chatGraph/classifyIntent] Result:", parsed);
-
     // Validate targetComponent is a real PrimitiveName in registry
     const validComponent =
       parsed.targetComponent &&

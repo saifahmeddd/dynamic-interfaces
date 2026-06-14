@@ -8,7 +8,9 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { SentryIssue, PrimitiveStatus } from "@/types";
+import { TOKENS } from "@/lib/tokens";
 
 interface ProductionErrorRatePanelProps {
   data?: SentryIssue[] | null;
@@ -46,12 +48,51 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
   return (
     <div className="bg-surface border border-border rounded-lg px-2.5 py-1.5 text-[10px] shadow-xl">
       <p className="text-textmuted font-mono">{label}</p>
-      <p className="text-danger font-mono font-bold">{payload[0].value} events</p>
+      <p className="text-danger font-mono font-bold tabular-nums">{payload[0].value} events</p>
     </div>
   );
 }
 
-export function ProductionErrorRatePanel({ data }: ProductionErrorRatePanelProps) {
+export function ProductionErrorRatePanel({ data, status }: ProductionErrorRatePanelProps) {
+  if (status === "loading") {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-40 rounded" />
+            <Skeleton className="h-2.5 w-24 rounded" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-5 w-16 rounded-full" />
+          </div>
+        </div>
+        <Skeleton className="w-full h-20 rounded-lg" />
+        <div className="space-y-1.5">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="flex items-center gap-2 rounded-lg border border-border/40 bg-background/60 px-2.5 py-2">
+              <Skeleton className="w-1.5 h-1.5 rounded-full shrink-0" />
+              <Skeleton className="h-4 w-10 rounded shrink-0" />
+              <Skeleton className="h-3 flex-1 rounded" />
+              <Skeleton className="h-2.5 w-10 rounded shrink-0" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
+          <span className="text-danger text-sm font-bold font-mono">!</span>
+        </div>
+        <p className="text-xs text-danger font-medium">Failed to load error rate</p>
+        <p className="text-[10px] text-textmuted">Check Sentry connector</p>
+      </div>
+    );
+  }
+
   const issues = data ?? [];
   const fatal = issues.filter((i) => i.level === "fatal").length;
   const errors = issues.filter((i) => i.level === "error").length;
@@ -71,18 +112,18 @@ export function ProductionErrorRatePanel({ data }: ProductionErrorRatePanelProps
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">Production Error Rate</h3>
+          <h3 className="text-sm font-semibold text-textprimary tracking-tight">Production Error Rate</h3>
           <p className="text-[10px] text-textmuted mt-0.5">Sentry · last 8h</p>
         </div>
         <div className="flex items-center gap-2">
           {fatal > 0 && (
-            <span className="flex items-center gap-1 text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30">
+            <span className="flex items-center gap-1 text-xs font-mono bg-danger/15 text-danger px-2 py-0.5 rounded-full border border-danger/30 tabular-nums">
               <span className="w-1.5 h-1.5 rounded-full bg-danger animate-pulse" />
               {fatal} fatal
             </span>
           )}
           {errors > 0 && (
-            <span className="text-xs font-mono text-warning bg-warning/10 border border-warning/20 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-mono text-warning bg-warning/10 border border-warning/20 px-2 py-0.5 rounded-full tabular-nums">
               {errors} errors
             </span>
           )}
@@ -109,13 +150,13 @@ export function ProductionErrorRatePanel({ data }: ProductionErrorRatePanelProps
               <AreaChart data={chartData} margin={{ top: 2, right: 0, bottom: 0, left: -22 }}>
                 <defs>
                   <linearGradient id="errorAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#EF4444" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#EF4444" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor={TOKENS.danger} stopOpacity={0.3} />
+                    <stop offset="100%" stopColor={TOKENS.danger} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <XAxis
                   dataKey="time"
-                  tick={{ fill: "#6B7280", fontSize: 8, fontFamily: "Geist Mono, monospace" }}
+                  tick={{ fill: TOKENS.textmuted, fontSize: 8, fontFamily: "Geist Mono, monospace" }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -124,7 +165,7 @@ export function ProductionErrorRatePanel({ data }: ProductionErrorRatePanelProps
                 <Area
                   type="monotone"
                   dataKey="errors"
-                  stroke="#EF4444"
+                  stroke={TOKENS.danger}
                   strokeWidth={1.5}
                   fill="url(#errorAreaGrad)"
                   isAnimationActive
@@ -147,8 +188,8 @@ export function ProductionErrorRatePanel({ data }: ProductionErrorRatePanelProps
                   {issue.level.toUpperCase()}
                 </span>
                 <span className="text-[10px] text-textprimary truncate flex-1 group-hover:text-danger/90 transition-colors">{issue.title}</span>
-                <span className="shrink-0 text-[9px] font-mono text-textmuted">{timeAgo(issue.lastSeen)}</span>
-                <span className="shrink-0 text-[9px] font-mono text-textmuted">{issue.count.toLocaleString()}×</span>
+                <span className="shrink-0 text-[9px] font-mono text-textmuted tabular-nums">{timeAgo(issue.lastSeen)}</span>
+                <span className="shrink-0 text-[9px] font-mono text-textmuted tabular-nums">{issue.count.toLocaleString()}×</span>
               </a>
             ))}
           </div>

@@ -574,6 +574,44 @@ async function buildCTOIntentProfile(_userId: string): Promise<{
   };
 }
 
+// ─── Signal-aware thinking message builders ────────────────────────────────────
+
+function buildEngineerThinkingMessage(signals: Record<string, unknown>): string {
+  const parts: string[] = [];
+  const prs = (signals.openPRs as number) ?? 0;
+  const reviews = (signals.reviewRequestedPRs as number) ?? 0;
+  const blocked = (signals.blockedIssues as number) ?? 0;
+  const fatal = (signals.fatalErrors as number) ?? 0;
+  const renderFailed = (signals.renderFailedCount as number) ?? 0;
+
+  if (fatal > 0) parts.push(`${fatal} fatal error${fatal !== 1 ? "s" : ""} in production`);
+  if (renderFailed > 0) parts.push(`${renderFailed} service${renderFailed !== 1 ? "s" : ""} failing`);
+  if (blocked > 0) parts.push(`${blocked} blocked issue${blocked !== 1 ? "s" : ""}`);
+  if (reviews > 0) parts.push(`${reviews} review${reviews !== 1 ? "s" : ""} requested`);
+  if (prs > 0 && parts.length < 2) parts.push(`${prs} open PR${prs !== 1 ? "s" : ""}`);
+
+  if (parts.length === 0) return "Workspace clear — planning your layout...";
+  return `Detected: ${parts.slice(0, 3).join(", ")} — prioritizing accordingly...`;
+}
+
+function buildCTOThinkingMessage(signals: Record<string, unknown>): string {
+  const parts: string[] = [];
+  const fatal = (signals.fatalErrors as number) ?? 0;
+  const blockers = (signals.teamBlockers as number) ?? 0;
+  const velocityTrend = (signals.velocityTrend as number) ?? 0;
+  const renderFailed = (signals.renderFailedCount as number) ?? 0;
+  const okrsAtRisk = (signals.okrsAtRisk as number) ?? 0;
+
+  if (fatal > 0) parts.push(`${fatal} fatal production error${fatal !== 1 ? "s" : ""}`);
+  if (renderFailed > 0) parts.push(`${renderFailed} infra service${renderFailed !== 1 ? "s" : ""} down`);
+  if (blockers > 0) parts.push(`${blockers} team blocker${blockers !== 1 ? "s" : ""}`);
+  if (okrsAtRisk > 0) parts.push(`${okrsAtRisk} OKR${okrsAtRisk !== 1 ? "s" : ""} at risk`);
+  if (velocityTrend < -5 && parts.length < 3) parts.push("velocity declining");
+
+  if (parts.length === 0) return "All systems nominal — composing executive view...";
+  return `Detected: ${parts.slice(0, 3).join(", ")} — assembling leadership view...`;
+}
+
 // ─── Node export ───────────────────────────────────────────────────────────────
 
 export async function roleProfilerNode(
@@ -585,6 +623,24 @@ export async function roleProfilerNode(
   });
 
   const { role, userId } = state;
+
+  const emitProfileSignals = (intentProfile: IntentProfile) => {
+    // Emit the intentProfile so the client can show urgency indicators during assembly
+    state.streamWriter?.({ type: "STATE_DELTA", key: "intentProfile", value: intentProfile });
+
+    // Role-specific signal narration
+    if (role === "engineer") {
+      state.streamWriter?.({
+        type: "AGENT_THINKING",
+        message: buildEngineerThinkingMessage(intentProfile.contextSignals),
+      });
+    } else if (role === "cto") {
+      state.streamWriter?.({
+        type: "AGENT_THINKING",
+        message: buildCTOThinkingMessage(intentProfile.contextSignals),
+      });
+    }
+  };
 
   try {
     if (role === "pm") {
@@ -599,11 +655,13 @@ export async function roleProfilerNode(
 
     if (role === "engineer") {
       const { intentProfile, tokens } = await buildEngineerIntentProfile(userId);
+      emitProfileSignals(intentProfile);
       return { intentProfile, tokens };
     }
 
     if (role === "cto") {
       const { intentProfile, tokens } = await buildCTOIntentProfile(userId);
+      emitProfileSignals(intentProfile);
       return { intentProfile, tokens };
     }
 
