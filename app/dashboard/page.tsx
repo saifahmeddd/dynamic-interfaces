@@ -67,6 +67,12 @@ export default function DashboardPage({ searchParams }: DashboardPageProps) {
             </span>
           )}
           <Link
+            href="/workspaces"
+            className="text-xs text-textmuted hover:text-textprimary transition-colors"
+          >
+            📂 Workspaces
+          </Link>
+          <Link
             href={`/connect?role=${role}`}
             className="text-xs text-textmuted hover:text-textprimary transition-colors"
           >

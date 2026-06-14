@@ -102,16 +102,28 @@ export default function Home() {
         ))}
       </div>
 
-      {/* Connect link */}
-      <p className="mt-8 text-xs text-textmuted">
-        Need to connect your apps?{" "}
-        <a
-          href="/connect"
-          className="text-textprimary hover:underline underline-offset-2"
-        >
-          Set up integrations →
-        </a>
-      </p>
+      {/* Connect & Workspaces link */}
+      <div className="mt-8 flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-xs text-textmuted text-center">
+        <span>
+          Need to connect your apps?{" "}
+          <a
+            href="/connect"
+            className="text-textprimary hover:underline underline-offset-2 font-medium"
+          >
+            Set up integrations
+          </a>
+        </span>
+        <span className="hidden sm:inline opacity-30">|</span>
+        <span>
+          Looking for project management?{" "}
+          <a
+            href="/workspaces"
+            className="text-textprimary hover:underline underline-offset-2 font-medium"
+          >
+            Go to Workspaces →
+          </a>
+        </span>
+      </div>
     </div>
   );
 }
