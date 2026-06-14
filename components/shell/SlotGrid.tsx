@@ -16,20 +16,52 @@ import { useLayoutStore } from "@/store/layoutStore";
 import { PrimitiveRenderer } from "./PrimitiveRenderer";
 import { AgentOverlay } from "./AgentOverlay";
 
+const ROLE_ACCENT: Record<string, string> = {
+  pm: "text-pm",
+  designer: "text-designer",
+  engineer: "text-engineer",
+  cto: "text-cto",
+};
+
+const SLOT_LABEL_STYLE = "text-[9px] font-medium uppercase tracking-[0.15em] mb-2 opacity-40";
+
 export function SlotGrid() {
   const slots = useLayoutStore((s) => s.slots);
   const isThinking = useLayoutStore((s) => s.agent.thinking);
+  const role = useLayoutStore((s) => s.role);
+  const accentText = ROLE_ACCENT[role ?? "pm"] ?? "text-textmuted";
 
   return (
     <div className="relative min-h-screen bg-background">
       {/* Agent thinking overlay */}
       {isThinking && <AgentOverlay />}
 
+      {/* Keyframes for slot animations */}
+      <style>{`
+        @keyframes slotFadeUp {
+          from { opacity: 0; transform: translateY(8px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes slotFadeIn {
+          from { opacity: 0; transform: scale(0.97); }
+          to   { opacity: 1; transform: scale(1); }
+        }
+        .slot-anim-top-0 { animation: slotFadeUp 0.3s ease-out 0ms both; }
+        .slot-anim-top-1 { animation: slotFadeUp 0.3s ease-out 100ms both; }
+        .slot-anim-top-2 { animation: slotFadeUp 0.3s ease-out 200ms both; }
+        .slot-anim-main  { animation: slotFadeUp 0.35s ease-out 200ms both; }
+        .slot-anim-side  { animation: slotFadeIn 0.35s ease-out 350ms both; }
+        .slot-anim-feed  { animation: slotFadeIn 0.35s ease-out 500ms both; }
+      `}</style>
+
       {/* Top Bar */}
       {slots["top-bar"].length > 0 && (
         <div className="flex gap-4 px-6 pt-6 pb-0">
           {slots["top-bar"].map((config, i) => (
-            <div key={`top-bar-${i}`} className="flex-1">
+            <div
+              key={`top-bar-${i}`}
+              className={`flex-1 slot-anim-top-${Math.min(i, 2)}`}
+            >
               <PrimitiveRenderer config={config} />
             </div>
           ))}
@@ -38,8 +70,11 @@ export function SlotGrid() {
 
       {/* Main + Side Panel */}
       <div className="flex gap-4 px-6 pt-4 pb-0" style={{ minHeight: "420px" }}>
-        {/* Main panel — full width if side panel is empty, otherwise 8/12 columns */}
-        <div className={slots["side-panel"].length > 0 ? "flex-[8] min-w-0" : "flex-1 min-w-0"}>
+        {/* Main panel */}
+        <div className={`${slots["side-panel"].length > 0 ? "flex-[8]" : "flex-1"} min-w-0 slot-anim-main`}>
+          {slots["main-panel"].length > 0 && (
+            <p className={`${SLOT_LABEL_STYLE} ${accentText}`}>Main</p>
+          )}
           {slots["main-panel"].map((config, i) => (
             <PrimitiveRenderer key={`main-${i}`} config={config} />
           ))}
@@ -48,9 +83,12 @@ export function SlotGrid() {
           )}
         </div>
 
-        {/* Side panel — 4/12 columns (rendered only when populated or during agent planning) */}
+        {/* Side panel */}
         {(slots["side-panel"].length > 0 || isThinking) && (
-          <div className="flex-[4] min-w-0 flex flex-col gap-4">
+          <div className="flex-[4] min-w-0 flex flex-col gap-4 slot-anim-side">
+            {slots["side-panel"].length > 0 && (
+              <p className={`${SLOT_LABEL_STYLE} ${accentText}`}>Side</p>
+            )}
             {slots["side-panel"].map((config, i) => (
               <PrimitiveRenderer key={`side-${i}`} config={config} />
             ))}
@@ -58,9 +96,10 @@ export function SlotGrid() {
         )}
       </div>
 
-      {/* Bottom Feed (rendered only when populated) */}
+      {/* Bottom Feed */}
       {slots["bottom-feed"].length > 0 && (
-        <div className="px-6 pt-4 pb-6">
+        <div className="px-6 pt-4 pb-6 slot-anim-feed">
+          <p className={`${SLOT_LABEL_STYLE} ${accentText}`}>Feed</p>
           {slots["bottom-feed"].map((config, i) => (
             <PrimitiveRenderer key={`bottom-${i}`} config={config} />
           ))}

@@ -7,6 +7,7 @@
  * Handles loading skeletons, error states, and empty states centrally.
  */
 
+import { useLayoutStore } from "@/store/layoutStore";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PrimitiveConfig } from "@/types";
 
@@ -48,6 +49,9 @@ import { BranchHealthPanel } from "@/components/primitives/engineer/BranchHealth
 import { FailingTestsPanel } from "@/components/primitives/engineer/FailingTestsPanel";
 import { PRReviewQueuePanel } from "@/components/primitives/engineer/PRReviewQueuePanel";
 import { TechnicalBlockersPanel } from "@/components/primitives/engineer/TechnicalBlockersPanel";
+import { RenderServicePanel } from "@/components/primitives/engineer/RenderServicePanel";
+import { CodeReviewMetrics } from "@/components/primitives/engineer/CodeReviewMetrics";
+import { SprintBurnupEngineer } from "@/components/primitives/engineer/SprintBurnupEngineer";
 
 // ── CTO Primitives ─────────────────────────────────────────────────────────────
 import { ExecutiveSummaryPanel } from "@/components/primitives/cto/ExecutiveSummaryPanel";
@@ -59,6 +63,11 @@ import { OpenBlockersPanel } from "@/components/primitives/cto/OpenBlockersPanel
 import { SprintCompletionRatePanel } from "@/components/primitives/cto/SprintCompletionRatePanel";
 import { ProductionErrorRatePanel } from "@/components/primitives/cto/ProductionErrorRatePanel";
 import { ProjectHealthCard } from "@/components/primitives/cto/ProjectHealthCard";
+import { InfraHealthPanel } from "@/components/primitives/cto/InfraHealthPanel";
+import { EngineeringHealthScore } from "@/components/primitives/cto/EngineeringHealthScore";
+import { TeamPRCycleTime } from "@/components/primitives/cto/TeamPRCycleTime";
+import { NotionDocFeed } from "@/components/primitives/cto/NotionDocFeed";
+import { EngineeringOKRs } from "@/components/primitives/cto/EngineeringOKRs";
 
 // ── Component registry ─────────────────────────────────────────────────────────
 
@@ -99,6 +108,9 @@ const COMPONENT_MAP: Record<string, React.ComponentType<any>> = {
   FailingTestsPanel,
   PRReviewQueuePanel,
   TechnicalBlockersPanel,
+  RenderServicePanel,
+  CodeReviewMetrics,
+  SprintBurnupEngineer,
   // CTO
   ExecutiveSummaryPanel,
   ProductionHealthPanel,
@@ -109,6 +121,11 @@ const COMPONENT_MAP: Record<string, React.ComponentType<any>> = {
   SprintCompletionRatePanel,
   ProductionErrorRatePanel,
   ProjectHealthCard,
+  InfraHealthPanel,
+  EngineeringHealthScore,
+  TeamPRCycleTime,
+  NotionDocFeed,
+  EngineeringOKRs,
 };
 
 // ── Component ──────────────────────────────────────────────────────────────────
@@ -117,8 +134,17 @@ interface PrimitiveRendererProps {
   config: PrimitiveConfig;
 }
 
+const ROLE_ACCENT_CLASS: Record<string, string> = {
+  pm: "border-pm/20",
+  designer: "border-designer/20",
+  engineer: "border-engineer/20",
+  cto: "border-cto/20",
+};
+
 export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
   const { primitive, status, data, props } = config;
+  const role = useLayoutStore((s) => s.role);
+  const accentBorder = ROLE_ACCENT_CLASS[role ?? "pm"] ?? "border-border";
 
   if (status === "loading") {
     return <LoadingSkeleton primitiveName={primitive} />;
@@ -132,21 +158,37 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
     );
   }
 
-  if (status === "empty") {
-    return (
-      <div className="rounded-xl border border-dashed border-border/30 p-6 text-center text-xs text-textmuted">
-        {primitive} — Connect a data source to enable this widget
-      </div>
-    );
-  }
-
   const Component = COMPONENT_MAP[primitive];
 
   if (!Component) {
     return null;
   }
 
-  return <Component {...props} data={data} status={status} />;
+  if (status === "empty") {
+    return (
+      <div
+        className="transition-opacity duration-500 rounded-xl"
+        style={{ animation: "primitiveIn 0.4s ease-out" }}
+      >
+        <style>{`
+          @keyframes primitiveIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+          }
+        `}</style>
+        <Component {...props} data={null} status="empty" />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="transition-opacity duration-500 rounded-xl"
+      style={{ animation: "primitiveIn 0.4s ease-out" }}
+    >
+      <Component {...props} data={data} status={status} />
+    </div>
+  );
 }
 
 // ── Loading skeleton ───────────────────────────────────────────────────────────
@@ -171,6 +213,7 @@ const LARGE_PRIMITIVES = new Set([
   "DeliveryRiskPanel",
   "MilestoneTrackerPanel",
   "ProductionHealthPanel",
+  "EngineeringHealthScore",
 ]);
 
 function LoadingSkeleton({ primitiveName }: { primitiveName: string }) {

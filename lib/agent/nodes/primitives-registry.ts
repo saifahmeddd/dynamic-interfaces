@@ -371,6 +371,79 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
     dataSource: "linear.projects.health",
     size: "large",
   },
+  {
+    name: "RenderServicePanel",
+    description:
+      "Live status of each Render service (web_service, background_worker, etc.) — shows deploy status, recent failures, branch, and service URL. Promote to side-panel when any service has a failed deploy.",
+    roleAffinity: ["engineer"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "render.services",
+    size: "medium",
+  },
+  {
+    name: "CodeReviewMetrics",
+    description:
+      "Three personal PR cycle time KPIs: avg time to first review, avg time to merge, and approval rate. Shows the engineer's review performance over the last 30 days. Use in side-panel or top-bar.",
+    roleAffinity: ["engineer"],
+    slots: ["side-panel", "top-bar"],
+    dataSource: "github.prs.metrics",
+    size: "small",
+  },
+  {
+    name: "SprintBurnupEngineer",
+    description:
+      "Personal sprint burnup for the current engineer: completed vs total assigned issues in the active sprint. Shows a circular progress arc with large percentage. Use in side-panel.",
+    roleAffinity: ["engineer"],
+    slots: ["side-panel"],
+    dataSource: "linear.cycles.personal",
+    size: "small",
+  },
+  {
+    name: "InfraHealthPanel",
+    description:
+      "Infrastructure health snapshot across all Render services — live / failed / building counts with per-service status list and URLs. Always visible for CTO when Render is connected.",
+    roleAffinity: ["cto"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "render.infra_snapshot",
+    size: "medium",
+  },
+  {
+    name: "EngineeringHealthScore",
+    description:
+      "Composite engineering health score (0-100) derived from velocity trend, incident rate, PR cycle time, and sprint completion rate. Shows large number with factor breakdown. Use in top-bar or main-panel for CTO.",
+    roleAffinity: ["cto"],
+    slots: ["top-bar", "main-panel"],
+    dataSource: "computed.health_score",
+    size: "medium",
+  },
+  {
+    name: "TeamPRCycleTime",
+    description:
+      "Average PR open-to-merge time per engineer sorted slowest to fastest. Horizontal bar chart highlighting outliers. Use in side-panel or bottom-feed to identify review bottlenecks.",
+    roleAffinity: ["cto"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "github.prs.cycletime",
+    size: "medium",
+  },
+  // ─── Notion / CTO Doc Primitives ──────────────────────────────────────────
+  {
+    name: "NotionDocFeed",
+    description:
+      "Recent engineering documents from Notion: ADRs, RFCs, OKRs, Meeting Notes. Shows type badge, title, author initials, and last-edited time. Use in side-panel or bottom-feed when notionConnected. Always include when notionConnected.",
+    roleAffinity: ["cto"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "notion.docs",
+    size: "medium",
+  },
+  {
+    name: "EngineeringOKRs",
+    description:
+      "OKR progress bars from Notion. Shows each OKR title, status badge (On Track/At Risk/Off Track), and progress bar with percentage in CTO color. Use in main-panel or side-panel when okrCount > 0. Promote to main-panel when any OKR is At Risk.",
+    roleAffinity: ["cto"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "notion.okrs",
+    size: "large",
+  },
 ];
 
 // ─── Helper functions ──────────────────────────────────────────────────────────

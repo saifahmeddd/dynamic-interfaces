@@ -58,6 +58,14 @@ import {
   getUnresolvedIssues,
   getProjectErrorRates,
 } from "@/lib/connectors/sentry";
+import {
+  getEngineeringDocs,
+  getOKRs,
+} from "@/lib/connectors/notion";
+import {
+  getEngineerRenderServices,
+  getCTORenderSnapshot,
+} from "@/lib/connectors/render";
 
 // ─── Per-primitive data fetcher ────────────────────────────────────────────────
 
@@ -71,6 +79,8 @@ async function fetchDataForPrimitive(
   const github = tokens["github"] ?? null;
   const linear = tokens["linear"] ?? null;
   const sentry = tokens["sentry"] ?? null;
+  const render = tokens["render"] ?? null;
+  const notion = tokens["notion"] ?? null;
 
   switch (primitive) {
     // ── PM ─────────────────────────────────────────────────────────────────────
@@ -304,6 +314,15 @@ async function fetchDataForPrimitive(
       if (!sentry) return null;
       return getUnresolvedIssues(sentry);
 
+    // ── Render (Engineer + CTO) ────────────────────────────────────────────────
+    case "RenderServicePanel":
+      if (!render) return null;
+      return getEngineerRenderServices(render);
+
+    case "InfraHealthPanel":
+      if (!render) return null;
+      return getCTORenderSnapshot(render);
+
     // ── Designer Phase 2 Primitives ────────────────────────────────────────────
     case "DesignTokenGrid": {
       const [figmaTokens, zeplinTokens] = await Promise.allSettled([
@@ -341,6 +360,13 @@ async function fetchDataForPrimitive(
       if (!projects.length) return null;
       return getZeplinProjectScreens(projects[0].id, zeplin);
     }
+
+    // ── Notion (CTO) ───────────────────────────────────────────────────────────
+    case "NotionDocFeed":
+      return getEngineeringDocs(notion);
+
+    case "EngineeringOKRs":
+      return getOKRs(notion);
 
     // ── Shared ─────────────────────────────────────────────────────────────────
     case "KPICard":

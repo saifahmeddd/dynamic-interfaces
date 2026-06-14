@@ -8,62 +8,106 @@ interface AssignedTicketsPanelProps {
 }
 
 const PRIORITY_BADGE: Record<AssignedTicket["priority"], string> = {
-  urgent: "bg-danger/10 text-danger border-danger/20",
-  high: "bg-warning/10 text-warning border-warning/20",
-  medium: "bg-engineer/10 text-engineer border-engineer/20",
-  low: "bg-border/30 text-textmuted border-border/30",
+  urgent: "bg-danger/15 text-danger border-danger/30",
+  high: "bg-warning/15 text-warning border-warning/30",
+  medium: "bg-engineer/15 text-engineer border-engineer/30",
+  low: "bg-border/40 text-textmuted border-border/50",
 };
 
-function timeUntil(isoDate: string): string {
+const PRIORITY_ICON: Record<AssignedTicket["priority"], string> = {
+  urgent: "URGENT",
+  high: "HIGH",
+  medium: "MED",
+  low: "LOW",
+};
+
+const PRIORITY_LEFT: Record<AssignedTicket["priority"], string> = {
+  urgent: "border-l-danger",
+  high: "border-l-warning",
+  medium: "border-l-engineer",
+  low: "border-l-border",
+};
+
+function dueLabel(isoDate: string): { label: string; cls: string } {
   const diff = new Date(isoDate).getTime() - Date.now();
   const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-  if (days < 0) return `${Math.abs(days)}d overdue`;
-  if (days === 0) return "Due today";
-  return `${days}d left`;
+  if (days < 0) return { label: `${Math.abs(days)}d overdue`, cls: "text-danger" };
+  if (days === 0) return { label: "Due today", cls: "text-warning" };
+  if (days <= 2) return { label: `${days}d left`, cls: "text-warning" };
+  return { label: `${days}d left`, cls: "text-textmuted" };
 }
 
+const PRIORITY_ORDER: Record<AssignedTicket["priority"], number> = {
+  urgent: 0, high: 1, medium: 2, low: 3,
+};
+
 export function AssignedTicketsPanel({ data }: AssignedTicketsPanelProps) {
-  const tickets = data ?? [];
+  const tickets = (data ?? []).slice().sort(
+    (a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]
+  );
+
+  const urgentCount = tickets.filter((t) => t.priority === "urgent").length;
+  const highCount = tickets.filter((t) => t.priority === "high").length;
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+    <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-textprimary">Assigned Tickets</h3>
-        <span className="text-xs font-mono text-textmuted">{tickets.length} open</span>
+        <div>
+          <h3 className="text-sm font-semibold text-textprimary">Assigned Tickets</h3>
+          {(urgentCount > 0 || highCount > 0) && (
+            <p className="text-[10px] text-textmuted mt-0.5">
+              {urgentCount > 0 && <span className="text-danger">{urgentCount} urgent</span>}
+              {urgentCount > 0 && highCount > 0 && <span className="text-border/80 mx-1">·</span>}
+              {highCount > 0 && <span className="text-warning">{highCount} high</span>}
+            </p>
+          )}
+        </div>
+        <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full">
+          {tickets.length}
+        </span>
       </div>
 
       {tickets.length === 0 ? (
-        <div className="py-6 text-center">
-          <p className="text-textmuted text-sm">No assigned tickets.</p>
+        <div className="flex flex-col items-center justify-center py-8 gap-2">
+          <div className="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center">
+            <span className="text-success text-sm font-bold">✓</span>
+          </div>
+          <p className="text-xs text-textmuted">No assigned tickets</p>
         </div>
       ) : (
-        <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-          {tickets.map((ticket) => (
-            <a
-              key={ticket.id}
-              href={ticket.url ?? "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-start gap-2.5 rounded-lg p-2.5 hover:bg-border/20 transition-colors group"
-            >
-              <span
-                className={`shrink-0 mt-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded border ${PRIORITY_BADGE[ticket.priority]}`}
+        <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+          {tickets.map((ticket) => {
+            const due = ticket.dueDate ? dueLabel(ticket.dueDate) : null;
+            return (
+              <a
+                key={ticket.id}
+                href={ticket.url ?? "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-start gap-2.5 rounded-lg border-l-2 border border-border/50 bg-background/60 p-2.5 hover:bg-border/20 hover:border-engineer/30 transition-all group ${PRIORITY_LEFT[ticket.priority]}`}
               >
-                {ticket.priority[0].toUpperCase()}
-              </span>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-textprimary truncate group-hover:text-engineer transition-colors">
-                  {ticket.title}
-                </p>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-[10px] text-textmuted font-mono">{ticket.id}</span>
-                  {ticket.dueDate && (
-                    <span className="text-[10px] text-textmuted">{timeUntil(ticket.dueDate)}</span>
-                  )}
+                <span
+                  className={`shrink-0 mt-0.5 text-[9px] font-mono px-1.5 py-0.5 rounded border font-bold tracking-wider ${PRIORITY_BADGE[ticket.priority]}`}
+                >
+                  {PRIORITY_ICON[ticket.priority]}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-textprimary truncate group-hover:text-engineer transition-colors leading-relaxed">
+                    {ticket.title}
+                  </p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-[10px] text-textmuted font-mono">{ticket.id}</span>
+                    {ticket.status && (
+                      <span className="text-[10px] text-textmuted/60 font-mono">{ticket.status}</span>
+                    )}
+                    {due && (
+                      <span className={`text-[10px] font-mono ml-auto ${due.cls}`}>{due.label}</span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </a>
-          ))}
+              </a>
+            );
+          })}
         </div>
       )}
     </div>

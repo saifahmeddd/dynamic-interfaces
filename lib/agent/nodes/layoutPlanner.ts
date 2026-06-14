@@ -106,10 +106,10 @@ const ROLE_DEFAULTS: Record<Role, LayoutSpec["slots"]> = {
       primitiveConfig("KPICard", { label: "Active Blockers", value: "—" }),
       primitiveConfig("KPICard", { label: "Sprint Completion", value: "—" }),
     ],
-    "main-panel": [primitiveConfig("ProjectHealthCard", {})],
+    "main-panel": [primitiveConfig("EngineeringOKRs", {})],
     "side-panel": [
-      primitiveConfig("EngineerWorkloadPanel", {}),
       primitiveConfig("ProductionErrorRatePanel", {}),
+      primitiveConfig("NotionDocFeed", {}),
     ],
     "bottom-feed": [primitiveConfig("SprintCompletionRatePanel", {})],
   },
@@ -138,9 +138,9 @@ function buildSystemPrompt(role: Role): string {
 - "bottom-feed": 0-1 activity component (RecentCommitsPanel, FailingTestsPanel, MentionsCommentsPanel)`,
     cto: `SLOT CONSTRAINTS:
 - "top-bar": 1-3 compact executive KPI components (KPICard for production health, risk, sprint completion)
-- "main-panel": exactly 1 primary CTO component (ProjectHealthCard, ProductionHealthPanel, DeliveryRiskPanel, MilestoneTrackerPanel)
-- "side-panel": 0-2 medium CTO components (EngineerWorkloadPanel, OpenBlockersPanel, SprintCompletionRatePanel, ProductionErrorRatePanel)
-- "bottom-feed": 0-1 trend component (ProductionErrorRatePanel, SprintCompletionRatePanel, OpenBlockersPanel)`,
+- "main-panel": exactly 1 primary CTO component (EngineeringOKRs, ProjectHealthCard, ProductionHealthPanel, DeliveryRiskPanel, MilestoneTrackerPanel)
+- "side-panel": 0-2 medium CTO components (ProductionErrorRatePanel, NotionDocFeed, EngineerWorkloadPanel, OpenBlockersPanel, SprintCompletionRatePanel)
+- "bottom-feed": 0-1 component (NotionDocFeed, SprintCompletionRatePanel, OpenBlockersPanel)`,
   };
 
   const roleBiases: Record<Role, string> = {
@@ -179,12 +179,15 @@ function buildSystemPrompt(role: Role): string {
 - Default main-panel: OpenPullRequestsPanel
 - Do NOT include CTO-only primitives: ProductionHealthPanel, EngineerWorkloadPanel, DeliveryRiskPanel, ProjectHealthCard`,
     cto: `ROLE BIASES FOR CTO:
-- If fatalErrors > 0: promote ProductionHealthPanel to main-panel
-- If unresolvedErrors > 0: always include ProductionErrorRatePanel in side-panel or bottom-feed
-- If teamBlockers > 0: include OpenBlockersPanel in side-panel
-- Always include EngineerWorkloadPanel in side-panel or bottom-feed
-- If milestones exist: include MilestoneTrackerPanel in main-panel or side-panel
-- Default main-panel: ProjectHealthCard
+- If fatalErrors > 0: promote ProductionHealthPanel to main-panel (production incident overrides everything)
+- If sentryConnected: ALWAYS include ProductionErrorRatePanel in side-panel (non-negotiable)
+- If notionConnected: ALWAYS include NotionDocFeed in side-panel or bottom-feed (non-negotiable)
+- If notionConnected AND okrCount > 0: use EngineeringOKRs as main-panel
+- If notionConnected AND okrsAtRisk > 0: EngineeringOKRs MUST be in main-panel
+- If !notionConnected AND fatalErrors == 0: use ProjectHealthCard as main-panel
+- If teamBlockers > 0: include OpenBlockersPanel in side-panel or bottom-feed
+- Default main-panel when notionConnected: EngineeringOKRs
+- Default main-panel when !notionConnected: ProjectHealthCard
 - Do NOT include Engineer-only primitives: AssignedTicketsPanel, OpenPullRequestsPanel, RecentCommitsPanel, PRReviewQueuePanel, BranchHealthPanel, FailingTestsPanel`,
   };
 

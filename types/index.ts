@@ -57,7 +57,10 @@ type EngineerPrimitiveName =
   | "BranchHealthPanel"
   | "FailingTestsPanel"
   | "PRReviewQueuePanel"
-  | "TechnicalBlockersPanel";
+  | "TechnicalBlockersPanel"
+  | "RenderServicePanel"
+  | "CodeReviewMetrics"
+  | "SprintBurnupEngineer";
 
 /** CTO primitives */
 type CTOPrimitiveName =
@@ -69,7 +72,12 @@ type CTOPrimitiveName =
   | "OpenBlockersPanel"
   | "SprintCompletionRatePanel"
   | "ProductionErrorRatePanel"
-  | "ProjectHealthCard";
+  | "ProjectHealthCard"
+  | "InfraHealthPanel"
+  | "EngineeringHealthScore"
+  | "TeamPRCycleTime"
+  | "NotionDocFeed"
+  | "EngineeringOKRs";
 
 export type PrimitiveName =
   | SharedPrimitiveName
@@ -582,4 +590,78 @@ export interface ProjectHealth {
   owner: string;
   targetDate: string;
   openIssues: number;
+}
+
+// ─── Render Data Types ────────────────────────────────────────────────────────
+
+export type RenderDeployStatus =
+  | "live"
+  | "build_in_progress"
+  | "update_in_progress"
+  | "deactivated"
+  | "build_failed"
+  | "update_failed"
+  | "canceled"
+  | "pre_deploy_in_progress"
+  | "pre_deploy_failed";
+
+export type RenderServiceType =
+  | "web_service"
+  | "private_service"
+  | "background_worker"
+  | "static_site"
+  | "cron_job";
+
+export interface RenderDeploy {
+  id: string;
+  status: RenderDeployStatus;
+  trigger: "api" | "deploy_hook" | "auto" | "manual" | "rollback" | "other";
+  createdAt: string;
+  updatedAt: string;
+  finishedAt?: string;
+  commitMessage?: string;
+  commitId?: string;
+}
+
+export interface RenderServiceSummary {
+  id: string;
+  name: string;
+  type: RenderServiceType;
+  status: RenderDeployStatus;
+  serviceUrl?: string;
+  branch?: string;
+  latestDeploy?: RenderDeploy;
+  recentFailures: number;
+}
+
+export interface RenderInfraSnapshot {
+  totalServices: number;
+  liveCount: number;
+  failedCount: number;
+  buildingCount: number;
+  deactivatedCount: number;
+  services: RenderServiceSummary[];
+}
+
+// ─── Notion Data Types ────────────────────────────────────────────────────────
+
+export type NotionDocType = "ADR" | "RFC" | "OKR" | "Meeting Notes";
+
+export interface NotionDoc {
+  id: string;
+  title: string;
+  author: string;
+  type: NotionDocType | string;
+  lastEdited: string;
+  url: string;
+  status: string;
+}
+
+export interface NotionOKR {
+  id: string;
+  title: string;
+  status: string;
+  progress: number;
+  lastEdited: string;
+  url: string;
 }

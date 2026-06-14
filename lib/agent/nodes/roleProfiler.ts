@@ -50,6 +50,12 @@ import {
   getSentryToken,
   getUnresolvedIssues,
 } from "@/lib/connectors/sentry";
+import {
+  getRenderToken,
+  getEngineerRenderServices,
+  getCTORenderSnapshot,
+} from "@/lib/connectors/render";
+import { getNotionToken, getOKRs } from "@/lib/connectors/notion";
 import type { IntentProfile, MCPProvider, Role } from "@/types";
 
 // ─── Token resolution ──────────────────────────────────────────────────────────
@@ -342,11 +348,13 @@ async function buildEngineerIntentProfile(_userId: string): Promise<{
   const githubToken = getGitHubToken();
   const linearToken = getLinearToken();
   const sentryToken = getSentryToken();
+  const renderToken = getRenderToken();
 
   const contextSignals: Record<string, unknown> = {
     githubConnected: Boolean(githubToken),
     linearConnected: Boolean(linearToken),
     sentryConnected: Boolean(sentryToken),
+    renderConnected: Boolean(renderToken),
   };
 
   const calls: Promise<void>[] = [];
@@ -397,20 +405,42 @@ async function buildEngineerIntentProfile(_userId: string): Promise<{
     );
   }
 
+  if (renderToken) {
+    calls.push(
+      getEngineerRenderServices(renderToken)
+        .then((services) => {
+          contextSignals.renderServiceCount = services.length;
+          contextSignals.renderFailedCount = services.filter(
+            (s) =>
+              s.status === "build_failed" ||
+              s.status === "update_failed" ||
+              s.status === "pre_deploy_failed"
+          ).length;
+          contextSignals.renderBuildingCount = services.filter(
+            (s) =>
+              s.status === "build_in_progress" ||
+              s.status === "update_in_progress"
+          ).length;
+        })
+        .catch(() => {})
+    );
+  }
+
   await Promise.allSettled(calls);
 
   const blocked = (contextSignals.blockedIssues as number) ?? 0;
   const fatal = (contextSignals.fatalErrors as number) ?? 0;
   const urgent = (contextSignals.urgentIssues as number) ?? 0;
   const reviewPRs = (contextSignals.reviewRequestedPRs as number) ?? 0;
+  const renderFailed = (contextSignals.renderFailedCount as number) ?? 0;
 
   let urgencyLevel: IntentProfile["urgencyLevel"] = 2;
-  if (fatal > 0 || blocked > 3) urgencyLevel = 4;
+  if (fatal > 0 || blocked > 3 || renderFailed > 0) urgencyLevel = 4;
   else if (blocked > 0 || urgent > 2 || reviewPRs > 5) urgencyLevel = 3;
-  else if (blocked === 0 && fatal === 0 && urgent === 0) urgencyLevel = 1;
+  else if (blocked === 0 && fatal === 0 && urgent === 0 && renderFailed === 0) urgencyLevel = 1;
 
   const focusMode: IntentProfile["focusMode"] =
-    fatal > 0 ? "monitoring"
+    fatal > 0 || renderFailed > 0 ? "monitoring"
     : blocked > 0 ? "monitoring"
     : reviewPRs > 3 ? "reviewing"
     : "planning";
@@ -423,7 +453,12 @@ async function buildEngineerIntentProfile(_userId: string): Promise<{
       contextSignals,
       timestamp: Date.now(),
     },
-    tokens: { github: githubToken, linear: linearToken, sentry: sentryToken },
+    tokens: {
+      github: githubToken,
+      linear: linearToken,
+      sentry: sentryToken,
+      render: renderToken,
+    },
   };
 }
 
@@ -436,11 +471,15 @@ async function buildCTOIntentProfile(_userId: string): Promise<{
   const githubToken = getGitHubToken();
   const linearToken = getLinearToken();
   const sentryToken = getSentryToken();
+  const renderToken = getRenderToken();
+  const notionToken = getNotionToken();
 
   const contextSignals: Record<string, unknown> = {
     githubConnected: Boolean(githubToken),
     linearConnected: Boolean(linearToken),
     sentryConnected: Boolean(sentryToken),
+    renderConnected: Boolean(renderToken),
+    notionConnected: Boolean(notionToken),
   };
 
   const calls: Promise<void>[] = [];
@@ -475,19 +514,44 @@ async function buildCTOIntentProfile(_userId: string): Promise<{
     );
   }
 
+  if (renderToken) {
+    calls.push(
+      getCTORenderSnapshot(renderToken)
+        .then((snapshot) => {
+          contextSignals.renderTotalServices = snapshot.totalServices;
+          contextSignals.renderLiveCount = snapshot.liveCount;
+          contextSignals.renderFailedCount = snapshot.failedCount;
+          contextSignals.renderBuildingCount = snapshot.buildingCount;
+        })
+        .catch(() => {})
+    );
+  }
+
+  if (notionToken) {
+    calls.push(
+      getOKRs(notionToken)
+        .then((okrs) => {
+          contextSignals.okrCount = okrs.length;
+          contextSignals.okrsAtRisk = okrs.filter((o) => o.status === "At Risk").length;
+        })
+        .catch(() => {})
+    );
+  }
+
   await Promise.allSettled(calls);
 
   const fatal = (contextSignals.fatalErrors as number) ?? 0;
   const blockers = (contextSignals.teamBlockers as number) ?? 0;
   const velocityTrend = (contextSignals.velocityTrend as number) ?? 0;
+  const renderFailed = (contextSignals.renderFailedCount as number) ?? 0;
 
   let urgencyLevel: IntentProfile["urgencyLevel"] = 2;
-  if (fatal > 0 || blockers > 5) urgencyLevel = 4;
+  if (fatal > 0 || blockers > 5 || renderFailed > 0) urgencyLevel = 4;
   else if (blockers > 2 || velocityTrend < -10) urgencyLevel = 3;
-  else if (velocityTrend > 5 && fatal === 0 && blockers === 0) urgencyLevel = 1;
+  else if (velocityTrend > 5 && fatal === 0 && blockers === 0 && renderFailed === 0) urgencyLevel = 1;
 
   const focusMode: IntentProfile["focusMode"] =
-    fatal > 0 ? "monitoring"
+    fatal > 0 || renderFailed > 0 ? "monitoring"
     : blockers > 3 ? "monitoring"
     : velocityTrend < -5 ? "planning"
     : "reviewing";
@@ -500,7 +564,13 @@ async function buildCTOIntentProfile(_userId: string): Promise<{
       contextSignals,
       timestamp: Date.now(),
     },
-    tokens: { github: githubToken, linear: linearToken, sentry: sentryToken },
+    tokens: {
+      github: githubToken,
+      linear: linearToken,
+      sentry: sentryToken,
+      render: renderToken,
+      notion: notionToken,
+    },
   };
 }
 

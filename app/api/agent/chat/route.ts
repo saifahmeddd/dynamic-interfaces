@@ -30,6 +30,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getGitHubToken } from "@/lib/connectors/github";
 import { getLinearToken } from "@/lib/connectors/linear";
 import { getSentryToken } from "@/lib/connectors/sentry";
+import { getRenderToken } from "@/lib/connectors/render";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -78,6 +79,7 @@ export async function POST(request: NextRequest) {
     github: getGitHubToken(),
     linear: getLinearToken(),
     sentry: getSentryToken(),
+    render: getRenderToken(),
   };
 
   try {

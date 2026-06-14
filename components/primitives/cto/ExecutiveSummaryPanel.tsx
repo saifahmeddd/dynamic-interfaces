@@ -20,48 +20,73 @@ export function ExecutiveSummaryPanel({ data }: ExecutiveSummaryPanelProps) {
     {
       label: "Open PRs",
       value: summary.openPRs,
-      accent: "text-engineer",
-      alert: summary.openPRs > 10,
+      unit: "",
+      status: summary.openPRs > 10 ? "danger" : summary.openPRs > 5 ? "warning" : "neutral",
+      desc: summary.openPRs > 10 ? "High queue" : summary.openPRs > 5 ? "Moderate" : "Healthy",
     },
     {
       label: "Active Blockers",
       value: summary.activeBlockers,
-      accent: summary.activeBlockers > 0 ? "text-danger" : "text-success",
-      alert: summary.activeBlockers > 3,
+      unit: "",
+      status: summary.activeBlockers > 3 ? "danger" : summary.activeBlockers > 0 ? "warning" : "success",
+      desc: summary.activeBlockers === 0 ? "Clear" : summary.activeBlockers > 3 ? "Critical" : "Action needed",
     },
     {
-      label: "Production Errors",
+      label: "Prod Errors",
       value: summary.productionErrors,
-      accent: summary.productionErrors > 0 ? "text-danger" : "text-success",
-      alert: summary.productionErrors > 0,
+      unit: "",
+      status: summary.productionErrors > 0 ? "danger" : "success",
+      desc: summary.productionErrors === 0 ? "All clear" : "Investigate",
     },
     {
-      label: "Sprint Progress",
-      value: `${summary.sprintProgress}%`,
-      accent: summary.sprintProgress >= 70 ? "text-success" : "text-warning",
-      alert: false,
+      label: "Sprint",
+      value: summary.sprintProgress,
+      unit: "%",
+      status: summary.sprintProgress >= 70 ? "success" : summary.sprintProgress >= 40 ? "warning" : "danger",
+      desc: summary.sprintProgress >= 70 ? "On track" : "At risk",
     },
     {
       label: "Over Capacity",
       value: summary.teamMembersOver,
-      accent: summary.teamMembersOver > 0 ? "text-warning" : "text-success",
-      alert: summary.teamMembersOver > 2,
+      unit: "",
+      status: summary.teamMembersOver > 2 ? "danger" : summary.teamMembersOver > 0 ? "warning" : "success",
+      desc: summary.teamMembersOver === 0 ? "Balanced" : `${summary.teamMembersOver} engineers`,
     },
-  ];
+  ] as const;
+
+  const statusStyle = {
+    danger: { value: "text-danger", bg: "bg-danger/8 border-danger/25", left: "border-l-danger" },
+    warning: { value: "text-warning", bg: "bg-warning/8 border-warning/25", left: "border-l-warning" },
+    success: { value: "text-success", bg: "bg-success/8 border-success/25", left: "border-l-success" },
+    neutral: { value: "text-cto", bg: "border-border/40 bg-background/60", left: "border-l-cto" },
+  } as const;
 
   return (
     <div className="rounded-xl border border-border bg-surface p-4 space-y-4">
-      <h3 className="text-sm font-semibold text-textprimary">Executive Summary</h3>
-      <div className="grid grid-cols-5 gap-3">
-        {metrics.map((m) => (
-          <div
-            key={m.label}
-            className={`rounded-lg border p-3 text-center ${m.alert ? "border-danger/30 bg-danger/5" : "border-border bg-background/40"}`}
-          >
-            <p className={`text-2xl font-mono font-bold ${m.accent}`}>{m.value}</p>
-            <p className="text-[10px] text-textmuted mt-1 leading-tight">{m.label}</p>
-          </div>
-        ))}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-sm font-semibold text-textprimary">Executive Summary</h3>
+          <p className="text-[10px] text-textmuted mt-0.5">Engineering health at a glance</p>
+        </div>
+        <div className="w-2 h-2 rounded-full bg-cto animate-pulse" />
+      </div>
+
+      <div className="grid grid-cols-5 gap-2.5">
+        {metrics.map((m) => {
+          const s = statusStyle[m.status];
+          return (
+            <div
+              key={m.label}
+              className={`rounded-lg border-l-2 border p-3 text-center ${s.bg} ${s.left}`}
+            >
+              <p className={`text-2xl font-mono font-bold leading-none ${s.value}`}>
+                {m.value}{m.unit}
+              </p>
+              <p className="text-[9px] text-textmuted mt-1.5 leading-tight font-medium uppercase tracking-wider">{m.label}</p>
+              <p className={`text-[9px] mt-1 font-mono ${s.value} opacity-80`}>{m.desc}</p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -302,3 +302,145 @@ export async function enrichPRsWithCIStatus(
 
   return enriched.map((r, i) => (r.status === "fulfilled" ? r.value : prs[i]));
 }
+
+// ─── New: PR review metrics for CodeReviewMetrics primitive ───────────────────
+
+export interface PRMetrics {
+  avgTimeToFirstReview: number;
+  avgTimeToMerge: number;
+  approvalRate: number;
+  totalReviewed: number;
+}
+
+/**
+ * PR review metrics for the current user: avg time to first review,
+ * avg time to merge, and approval rate.
+ * Used by CodeReviewMetrics primitive (Engineer).
+ */
+export async function getPRMetrics(token: string): Promise<PRMetrics> {
+  const octokit = makeClient(token);
+  const username = process.env.GITHUB_USERNAME;
+  const org = process.env.GITHUB_ORG;
+
+  if (!username) {
+    return { avgTimeToFirstReview: 0, avgTimeToMerge: 0, approvalRate: 0, totalReviewed: 0 };
+  }
+
+  const q = `is:pr is:merged author:${username}${org ? ` org:${org}` : ""} created:>${new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]}`;
+
+  const { data } = await octokit.rest.search.issuesAndPullRequests({
+    q,
+    per_page: 30,
+    sort: "updated",
+  });
+
+  if (data.items.length === 0) {
+    return { avgTimeToFirstReview: 0, avgTimeToMerge: 0, approvalRate: 0, totalReviewed: 0 };
+  }
+
+  let totalFirstReviewHours = 0;
+  let totalMergeHours = 0;
+  let approvedCount = 0;
+  let counted = 0;
+
+  for (const item of data.items.slice(0, 15)) {
+    try {
+      const created = new Date(item.created_at).getTime();
+      const closed = item.closed_at ? new Date(item.closed_at).getTime() : Date.now();
+      const mergeHours = (closed - created) / (1000 * 60 * 60);
+
+      const repoParts = item.repository_url.split("/");
+      const [owner, repo] = [repoParts[repoParts.length - 2], repoParts[repoParts.length - 1]];
+      const prNumber = parseInt(item.url.split("/").pop() ?? "0", 10);
+
+      if (!prNumber || !owner || !repo) continue;
+
+      const { data: reviews } = await octokit.rest.pulls.listReviews({
+        owner, repo,
+        pull_number: prNumber,
+        per_page: 10,
+      });
+
+      const firstReview = reviews.find((r) => r.submitted_at);
+      const firstReviewHours = firstReview
+        ? (new Date(firstReview.submitted_at ?? "").getTime() - created) / (1000 * 60 * 60)
+        : mergeHours;
+
+      const approved = reviews.some((r) => r.state === "APPROVED");
+
+      totalFirstReviewHours += Math.max(0, firstReviewHours);
+      totalMergeHours += Math.max(0, mergeHours);
+      if (approved) approvedCount++;
+      counted++;
+    } catch {
+      // skip this PR on error
+    }
+  }
+
+  if (counted === 0) {
+    return { avgTimeToFirstReview: 0, avgTimeToMerge: 0, approvalRate: 0, totalReviewed: data.items.length };
+  }
+
+  return {
+    avgTimeToFirstReview: totalFirstReviewHours / counted,
+    avgTimeToMerge: totalMergeHours / counted,
+    approvalRate: (approvedCount / counted) * 100,
+    totalReviewed: data.items.length,
+  };
+}
+
+// ─── New: Per-engineer PR cycle time for TeamPRCycleTime primitive ────────────
+
+export interface EngineerCycleTime {
+  name: string;
+  avgCycleHours: number;
+  prCount: number;
+}
+
+/**
+ * Average PR open-to-merge time per engineer across the org.
+ * Used by TeamPRCycleTime primitive (CTO).
+ */
+export async function getTeamPRCycleTime(token: string): Promise<EngineerCycleTime[]> {
+  const octokit = makeClient(token);
+  const org = process.env.GITHUB_ORG;
+
+  if (!org) return [];
+
+  const since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+  const q = `is:pr is:merged org:${org} merged:>${since}`;
+
+  const { data } = await octokit.rest.search.issuesAndPullRequests({
+    q,
+    per_page: 50,
+    sort: "updated",
+  });
+
+  const authorMap = new Map<string, { totalHours: number; count: number }>();
+
+  for (const item of data.items) {
+    const author = (item.user as { login: string } | null)?.login;
+    if (!author) continue;
+    if (!item.closed_at) continue;
+
+    const created = new Date(item.created_at).getTime();
+    const closed = new Date(item.closed_at).getTime();
+    const hours = (closed - created) / (1000 * 60 * 60);
+
+    if (!authorMap.has(author)) {
+      authorMap.set(author, { totalHours: 0, count: 0 });
+    }
+    const entry = authorMap.get(author)!;
+    entry.totalHours += hours;
+    entry.count++;
+  }
+
+  return Array.from(authorMap.entries())
+    .map(([name, { totalHours, count }]) => ({
+      name,
+      avgCycleHours: count > 0 ? totalHours / count : 0,
+      prCount: count,
+    }))
+    .sort((a, b) => b.avgCycleHours - a.avgCycleHours)
+    .slice(0, 10);
+}

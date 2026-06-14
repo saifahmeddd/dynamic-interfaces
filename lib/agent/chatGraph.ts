@@ -51,6 +51,11 @@ import {
   getUnresolvedIssues,
   getProjectErrorRates,
 } from "@/lib/connectors/sentry";
+import {
+  getEngineerRenderServices,
+  getCTORenderSnapshot,
+  getRenderToken,
+} from "@/lib/connectors/render";
 
 // ─── Chat Message Type ────────────────────────────────────────────────────────
 
@@ -155,6 +160,7 @@ async function fetchDataForPrimitive(
   const github = tokens["github"] ?? null;
   const linear = tokens["linear"] ?? null;
   const sentry = tokens["sentry"] ?? null;
+  const render = tokens["render"] ?? null;
 
   switch (primitive) {
     // ── PM ──────────────────────────────────────────────────────────────────
@@ -253,6 +259,12 @@ async function fetchDataForPrimitive(
       return linear ? getProjectMilestones(linear) : null;
     case "ExecutiveSummaryPanel":
       return null;
+
+    // ── Render ────────────────────────────────────────────────────────────────
+    case "RenderServicePanel":
+      return render ? getEngineerRenderServices(render) : null;
+    case "InfraHealthPanel":
+      return render ? getCTORenderSnapshot(render) : null;
 
     // ── Shared ────────────────────────────────────────────────────────────────
     case "KPICard":

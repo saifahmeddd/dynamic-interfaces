@@ -331,3 +331,58 @@ export async function getProjectMilestones(token: string): Promise<MilestoneItem
 
   return milestones;
 }
+
+// ─── New: Personal sprint progress for SprintBurnupEngineer primitive ─────────
+
+export interface PersonalSprintProgress {
+  sprintName: string;
+  assignedIssues: number;
+  completedIssues: number;
+  inProgressIssues: number;
+  percentComplete: number;
+}
+
+/**
+ * Personal sprint progress for the current engineer.
+ * Reads the active cycle and counts issues assigned to the viewer.
+ * Used by SprintBurnupEngineer primitive (Engineer).
+ */
+export async function getPersonalSprintProgress(token: string): Promise<PersonalSprintProgress> {
+  const client = makeClient(token);
+
+  const me = await client.viewer;
+  const teams = await client.teams({ first: 1 });
+  const team = teams.nodes[0];
+
+  if (!team) {
+    return { sprintName: "No sprint", assignedIssues: 0, completedIssues: 0, inProgressIssues: 0, percentComplete: 0 };
+  }
+
+  const cycles = await team.cycles({
+    filter: { isActive: { eq: true } },
+    first: 1,
+  });
+
+  const cycle = cycles.nodes[0];
+  if (!cycle) {
+    return { sprintName: "No active sprint", assignedIssues: 0, completedIssues: 0, inProgressIssues: 0, percentComplete: 0 };
+  }
+
+  const issues = await cycle.issues({
+    filter: { assignee: { id: { eq: me.id } } },
+    first: 50,
+  });
+
+  const all = issues.nodes;
+  const completed = all.filter((i) => i.completedAt !== null).length;
+  const inProgress = all.filter((i) => i.completedAt === null && i.startedAt !== null).length;
+  const pct = all.length > 0 ? Math.round((completed / all.length) * 100) : 0;
+
+  return {
+    sprintName: cycle.name ?? `Cycle ${cycle.number}`,
+    assignedIssues: all.length,
+    completedIssues: completed,
+    inProgressIssues: inProgress,
+    percentComplete: pct,
+  };
+}
