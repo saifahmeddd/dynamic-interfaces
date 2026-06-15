@@ -58,22 +58,28 @@ const ROLE_DEFAULTS: Record<Role, LayoutSpec["slots"]> = {
   pm: {
     "top-bar": [
       primitiveConfig("KPICard", { label: "Sprint Progress", value: "—" }),
-      primitiveConfig("KPICard", { label: "Open Tasks", value: "—" }),
       primitiveConfig("TimeTrackingWidget", {}),
+      primitiveConfig("InAppCustomFieldsSummary", {}),
     ],
-    "main-panel": [primitiveConfig("SprintTimeline", {})],
-    "side-panel": [primitiveConfig("BlockerFeed", {})],
-    "bottom-feed": [primitiveConfig("TeamVelocityWidget", {})],
+    "main-panel": [
+      primitiveConfig("InAppProjectOverview", { span: "full" }),
+      primitiveConfig("InAppTaskMetrics", {}),
+    ],
+    "side-panel": [primitiveConfig("InAppWikiTree", {})],
+    "bottom-feed": [primitiveConfig("InAppActivityFeed", {})],
   },
   designer: {
     "top-bar": [
       primitiveConfig("KPICard", { label: "Open Files", value: "—" }),
-      primitiveConfig("ComponentLibraryStatus", {}),
       primitiveConfig("AssetLibraryStatus", {}),
+      primitiveConfig("DesignSystemCoverageWidget", {}),
     ],
-    "main-panel": [primitiveConfig("FigmaFileList", {})],
+    "main-panel": [
+      primitiveConfig("FigmaFileList", { span: "full" }),
+      primitiveConfig("ZeplinScreenGrid", {}),
+    ],
     "side-panel": [primitiveConfig("DesignHandoffStatus", {})],
-    "bottom-feed": [primitiveConfig("TypographyScale", {})],
+    "bottom-feed": [primitiveConfig("AnnotationFeed", {})],
   },
   engineer: {
     "top-bar": [
@@ -122,15 +128,15 @@ function buildSystemPrompt(
 
   const slotGuidance: Record<Role, string> = {
     pm: `SLOT CONSTRAINTS:
-- "top-bar": 1-3 small components (KPICard, TimeTrackingWidget, ComponentLibraryStatus)
-- "main-panel": exactly 1 large component (SprintTimeline, KanbanBoard, RoadmapView, SprintListView, BurndownChart)
-- "side-panel": 0-2 medium components
-- "bottom-feed": 0-1 medium components (omit if no relevant content exists)`,
+- "top-bar": 1-3 small components (KPICard, TimeTrackingWidget, InAppCustomFieldsSummary)
+- "main-panel": 1-3 components configured in a responsive Bento grid layout. Valid components: SprintTimeline, KanbanBoard, RoadmapView, SprintListView, BurndownChart, InAppProjectOverview, InAppEpicTracker, InAppSprintPlanner, InAppTaskMetrics
+- "side-panel": 0-2 medium components (e.g. InAppWikiTree, BlockerFeed)
+- "bottom-feed": 0-1 medium/wide components (e.g. InAppActivityFeed, TeamVelocityWidget)`,
     designer: `SLOT CONSTRAINTS:
-- "top-bar": 1-3 small components (KPICard, AssetLibraryStatus, DesignHandoffStatus, ComponentLibraryStatus)
-- "main-panel": exactly 1 large component (FigmaFileList, DesignTokenGrid, ZeplinScreenList, DesignHandoffStatus)
-- "side-panel": 0-2 medium components
-- "bottom-feed": 0-1 medium components (omit if no relevant content exists)`,
+- "top-bar": 1-3 small components (KPICard, AssetLibraryStatus, DesignSystemCoverageWidget, FigmaCollaboratorsPanel)
+- "main-panel": 1-3 components configured in a responsive Bento grid layout. Valid components: FigmaFileList, DesignTokenGrid, ZeplinScreenList, DesignHandoffStatus, ZeplinScreenGrid, FigmaPageNavigator
+- "side-panel": 0-2 medium components (e.g. FigmaVersionHistory, DesignHandoffChecklist)
+- "bottom-feed": 0-1 medium/wide components (e.g. ZeplinActivityFeed, TypographyScale)`,
     engineer: `SLOT CONSTRAINTS:
 - "top-bar": exactly 3 compact KPICards (Open PRs, Assigned Issues, Failing Tests — always all three)
 - "main-panel": 1-2 primary Engineer components stacked — use 2 to fill space; valid: OpenPullRequestsPanel, AssignedTicketsPanel, TechnicalBlockersPanel, PRReviewQueuePanel
@@ -145,28 +151,26 @@ function buildSystemPrompt(
 
   const roleBiases: Record<Role, string> = {
     pm: `ROLE BIASES FOR PM:
-- If sprintDaysRemaining < 2: promote KanbanBoard to main-panel (sprint closing urgency)
-- If sprintDaysRemaining >= 2 AND totalTasks > 15: prefer SprintListView in main-panel for full task visibility
-- If blockedTasks > 0 OR topBlockerNames has entries: place BlockerFeed in side-panel
-- If urgencyLevel >= 4: add KPICard("Blockers") and TimeTrackingWidget in top-bar
-- If sprintVelocityRatio < 0.3 AND sprintDaysRemaining < 5: add BurndownChart to side-panel (team is behind)
-- If topTags has entries: add TagDistributionChart in bottom-feed
-- If overdueTaskCount > 3: include TimeTrackingWidget in side-panel
-- If sprintPercentComplete < 20 AND sprintDaysRemaining > 7: prefer RoadmapView in main-panel
-- TimeTrackingWidget is always a valid top-bar item when sprint is active
-- Default main-panel: SprintTimeline`,
+- If inAppConnected is true: include in-app PM primitives, but do NOT suppress ClickUp primitives. Mixed layouts are preferred when both sources are live.
+- If inAppProjectsCount > 0: include InAppProjectOverview in main-panel.
+- If inAppSprintsCount > 0: include InAppSprintPlanner in main-panel.
+- If inAppTasksCount > 0: include InAppTaskMetrics in main-panel or side-panel.
+- If inAppPagesCount > 0: include InAppWikiTree in side-panel.
+- If clickupConnected is true and totalTasks > 0: include at least one ClickUp task primitive such as KanbanBoard, SprintListView, SprintTimeline, BurndownChart, or TeamVelocityWidget.
+- If both inAppTasksCount > 0 and totalTasks > 0: prefer a split layout where one primary card reflects in-app PM data and one supporting card reflects ClickUp sprint execution.
+- If overdueTaskCount > 0 OR inAppOverdueTasks > 0: include TimeTrackingWidget or InAppTaskMetrics.
+- If sprintDaysRemaining < 2: promote KanbanBoard to main-panel.
+- If blockedTasks > 0: place BlockerFeed or InAppTaskMetrics.
+- If activity feed is relevant: place InAppActivityFeed in bottom-feed.
+- Default main-panel if both sources are connected: [InAppProjectOverview, SprintListView]
+- Default main-panel if only database is connected: [InAppProjectOverview, InAppSprintPlanner]`,
     designer: `ROLE BIASES FOR DESIGNER:
-- If designTokenCount > 50: use DesignTokenGrid as main-panel
-- If designTokenCount > 50 AND componentCount > 20: add ComponentLibraryStatus in top-bar
-- If textStyleCount > 0 OR zeplinTextStyleCount > 0: add TypographyScale in side-panel or bottom-feed
-- If screensWithAnnotations > 3: prefer ZeplinScreenList as main-panel (over FigmaFileList)
-- If unresolvedComments > 10: promote AnnotationFeed to side-panel
-- If unresolvedComments === 0: do NOT include AnnotationFeed or DesignChecklistPanel in any slot
-- If screensReadyForDev > 5: promote DesignHandoffStatus to main-panel
-- If figmaConnected AND designTokenCount === 0: always include FigmaFileList in main-panel
-- If zeplinConnected: always include DesignHandoffStatus or ZeplinScreenList
-- ComponentLibraryStatus is always a valid top-bar item when figmaConnected
-- Default main-panel: FigmaFileList`,
+- If figmaConnected is true: prioritize FigmaPageNavigator (main-panel/side-panel), FigmaFileList, AnnotationFeed, and ComponentLibraryStatus.
+- If zeplinConnected is true: prioritize ZeplinScreenGrid (main-panel), DesignHandoffStatus (side-panel), AssetLibraryStatus, and DesignSystemCoverageWidget.
+- If designTokenCount > 50: use DesignTokenGrid as main-panel.
+- If unresolvedComments > 10: promote AnnotationFeed.
+- If screensReadyForDev > 5: promote DesignHandoffStatus or ZeplinScreenGrid to main-panel.
+- Default main-panel if connected: [FigmaFileList, ZeplinScreenGrid]`,
     engineer: `ROLE BIASES FOR ENGINEER:
 - top-bar ALWAYS has exactly 3 KPICards: "Open PRs", "Assigned Issues", "Failing Tests"
 - ALWAYS pair 2 components in main-panel: first = primary work view, second = secondary context
@@ -226,15 +230,16 @@ ${roleBiases[role]}
 ${promptSection}
 RULES:
 1. Only use primitives from the registry above that are valid for the ${role} role
-2. main-panel must have exactly 1 item for PM and Designer roles; 1-2 items for Engineer and CTO roles
+2. main-panel should have 1-3 items for PM and Designer roles and 1-2 items for Engineer and CTO roles
 3. Every primitive name MUST be an exact match from the registry
 4. Set status to "loading" for all primitives
 5. The "reasoning" field should be 1-2 concise sentences explaining your choices
 6. Each primitive name must appear ONLY ONCE across ALL slots — never repeat a primitive in multiple slots
 7. Prefer primitives that have live connector signals in the context signals provided
-8. If a connector has no data, do not choose primitives that depend only on that connector unless no better role-valid primitive exists${pinned.length > 0 ? `
-9. ALWAYS include these user-pinned primitives (non-negotiable): ${pinned.join(", ")}` : ""}${dismissed.length > 0 ? `
-${pinned.length > 0 ? "10" : "9"}. NEVER include these user-dismissed primitives: ${dismissed.join(", ")}` : ""}
+8. If a connector or in-app source has no data, do not choose primitives that depend on it
+9. For PM and Designer, use Bento thinking: mix one anchor card with 1-2 supporting cards when the signals justify it. Do not stretch every card full width.${pinned.length > 0 ? `
+10. ALWAYS include these user-pinned primitives (non-negotiable): ${pinned.join(", ")}` : ""}${dismissed.length > 0 ? `
+${pinned.length > 0 ? "11" : "10"}. NEVER include these user-dismissed primitives: ${dismissed.join(", ")}` : ""}
 
 Output ONLY the JSON object. No explanation, no markdown.`;
 }

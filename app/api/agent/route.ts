@@ -21,7 +21,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
-  let body: { role?: string; userId?: string; userPrompt?: string; currentLayout?: Record<string, unknown> } = {};
+  let body: { role?: string; userId?: string; workspaceId?: string; userPrompt?: string; currentLayout?: Record<string, unknown> } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch (err) {
@@ -30,14 +30,40 @@ export async function POST(request: NextRequest) {
   }
   const role = body.role as Role | undefined;
   const userId = body.userId ?? "demo-user";
+  let workspaceId = body.workspaceId ?? null;
   const userPrompt = body.userPrompt;
   const currentLayout = body.currentLayout;
+
+  if (!workspaceId) {
+    try {
+      const { createClient } = await import("@/lib/supabase/server");
+      const supabase = await createClient();
+      const { data: ws } = await (supabase as any)
+        .from("workspaces")
+        .select("id")
+        .eq("slug", "halyo")
+        .maybeSingle();
+      if (ws) {
+        workspaceId = ws.id;
+      } else {
+        const { data: firstWs } = await (supabase as any)
+          .from("workspaces")
+          .select("id")
+          .limit(1)
+          .maybeSingle();
+        if (firstWs) workspaceId = firstWs.id;
+      }
+    } catch (err) {
+      console.warn("[agent/route] Failed to resolve default workspaceId:", err);
+    }
+  }
+
   const layoutSummary = currentLayout
     ? Object.entries(currentLayout)
         .map(([slot, items]) => `${slot}:${Array.isArray(items) ? items.map((p: Record<string, unknown>) => p.primitive).join("+") || "—" : "—"}`)
         .join(" ")
     : "none";
-  console.log(`[agent] role=${role} prompt=${userPrompt ? `"${userPrompt}"` : "none"} layout=[${layoutSummary}]`);
+  console.log(`[agent] role=${role} workspaceId=${workspaceId} prompt=${userPrompt ? `"${userPrompt}"` : "none"} layout=[${layoutSummary}]`);
 
   if (!role || !["pm", "designer", "engineer", "cto"].includes(role)) {
     return Response.json({ error: "Invalid or missing role" }, { status: 400 });
@@ -80,6 +106,7 @@ export async function POST(request: NextRequest) {
       await compiledAgent.invoke({
         role,
         userId,
+        workspaceId,
         tokens: {},
         intentProfile: (prefs.pinned.length > 0 || prefs.dismissed.length > 0 || userPrompt)
           ? {

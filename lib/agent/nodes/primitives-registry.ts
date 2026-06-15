@@ -112,6 +112,70 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
     dataSource: "clickup.tasks.tags",
     size: "medium",
   },
+  // ── PM In-App Project Management new ───────────────────────────────────────
+  {
+    name: "InAppProjectOverview",
+    description:
+      "Workspace project list tracker showing all active/completed projects, descriptions, progress bars, and status codes.",
+    roleAffinity: ["pm"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "supabase.projects",
+    size: "large",
+  },
+  {
+    name: "InAppEpicTracker",
+    description:
+      "Milestone tracker displaying active epics, status badges, progress lines, and start/due dates.",
+    roleAffinity: ["pm"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "supabase.epics",
+    size: "large",
+  },
+  {
+    name: "InAppSprintPlanner",
+    description:
+      "Lists sprints in active, planning, and completed cycles along with goals and dates.",
+    roleAffinity: ["pm"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "supabase.sprints",
+    size: "large",
+  },
+  {
+    name: "InAppTaskMetrics",
+    description:
+      "Comprehensive breakdown of task status, priority counts, and story-point metrics.",
+    roleAffinity: ["pm"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "supabase.tasks",
+    size: "medium",
+  },
+  {
+    name: "InAppWikiTree",
+    description:
+      "Nestable navigation tree structure of project wiki guides, pages, and documentation.",
+    roleAffinity: ["pm"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "supabase.pages",
+    size: "medium",
+  },
+  {
+    name: "InAppActivityFeed",
+    description:
+      "Chronological workspace task updates feed tracking status movements, priorities, and edits.",
+    roleAffinity: ["pm"],
+    slots: ["bottom-feed", "side-panel"],
+    dataSource: "supabase.task_activities",
+    size: "medium",
+  },
+  {
+    name: "InAppCustomFieldsSummary",
+    description:
+      "Lists active custom fields defined in the workspace with field types and options.",
+    roleAffinity: ["pm"],
+    slots: ["side-panel", "top-bar"],
+    dataSource: "supabase.custom_fields",
+    size: "small",
+  },
 
   // ─── Designer Primitives ───────────────────────────────────────────────────
   {
@@ -195,6 +259,70 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
     slots: ["main-panel", "side-panel"],
     dataSource: "zeplin.screens.list",
     size: "large",
+  },
+  // ── Designer new ───────────────────────────────────────────────────────────
+  {
+    name: "FigmaCollaboratorsPanel",
+    description:
+      "Lists active users collaborating and editing Figma files with live statuses.",
+    roleAffinity: ["designer"],
+    slots: ["side-panel", "top-bar"],
+    dataSource: "figma.collaborators",
+    size: "medium",
+  },
+  {
+    name: "FigmaVersionHistory",
+    description:
+      "Version history log of figma file edits, revision messages, and commit times.",
+    roleAffinity: ["designer"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "figma.versions",
+    size: "medium",
+  },
+  {
+    name: "FigmaPageNavigator",
+    description:
+      "Outline list of pages, frames, and layers inside the active Figma file.",
+    roleAffinity: ["designer"],
+    slots: ["side-panel", "main-panel"],
+    dataSource: "figma.pages",
+    size: "medium",
+  },
+  {
+    name: "ZeplinScreenGrid",
+    description:
+      "Visual grid card view of screens in Zeplin showing images, tags, and notes.",
+    roleAffinity: ["designer"],
+    slots: ["main-panel", "side-panel"],
+    dataSource: "zeplin.screens.grid",
+    size: "large",
+  },
+  {
+    name: "ZeplinActivityFeed",
+    description:
+      "Recent comments, annotation updates, and export logs feed from Zeplin projects.",
+    roleAffinity: ["designer"],
+    slots: ["bottom-feed", "side-panel"],
+    dataSource: "zeplin.activity",
+    size: "medium",
+  },
+  {
+    name: "DesignHandoffChecklist",
+    description:
+      "Actionable checklist of screen handoff tasks pending implementation.",
+    roleAffinity: ["designer"],
+    slots: ["side-panel", "bottom-feed"],
+    dataSource: "zeplin.handoff_checklist",
+    size: "medium",
+  },
+  {
+    name: "DesignSystemCoverageWidget",
+    description:
+      "Composite metrics and chart tracking Figma component matching and coverage against implemented code.",
+    roleAffinity: ["designer"],
+    slots: ["top-bar", "side-panel"],
+    dataSource: "zeplin.coverage",
+    size: "small",
   },
 
   // ─── Engineer Primitives ───────────────────────────────────────────────────

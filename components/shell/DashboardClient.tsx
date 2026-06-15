@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLayoutStore } from "@/store/layoutStore";
 import { useAgentStream } from "@/hooks/useAgentStream";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
@@ -29,6 +29,8 @@ interface DashboardClientProps {
 
 export default function DashboardClient({ role }: DashboardClientProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const workspaceId = searchParams.get("workspaceId");
   const { trigger, error } = useAgentStream();
   const hasBooted = useRef(false);
   const slots = useLayoutStore((s) => s.slots);
@@ -49,17 +51,17 @@ export default function DashboardClient({ role }: DashboardClientProps) {
   useEffect(() => {
     if (hasBooted.current) return;
     hasBooted.current = true;
-    trigger(role, DEMO_USER_ID);
-  }, [role, trigger]);
+    trigger(role, DEMO_USER_ID, undefined, undefined, workspaceId);
+  }, [role, trigger, workspaceId]);
 
   function handlePromptSubmit(userPrompt: string) {
     setActivePrompt(undefined);
-    trigger(role, DEMO_USER_ID, userPrompt, slots);
+    trigger(role, DEMO_USER_ID, userPrompt, slots, workspaceId);
   }
 
   function handleFocusSelect(prompt: string) {
     setActivePrompt(prompt);
-    trigger(role, DEMO_USER_ID, prompt, slots);
+    trigger(role, DEMO_USER_ID, prompt, slots, workspaceId);
   }
 
   const FOCUS_PROMPTS: Partial<Record<Role, string[]>> = {
@@ -88,7 +90,7 @@ export default function DashboardClient({ role }: DashboardClientProps) {
 
   useKeyboardShortcuts({
     onFocusPrompt: () => promptBarRef.current?.focus(),
-    onRefresh: () => trigger(role, DEMO_USER_ID),
+    onRefresh: () => trigger(role, DEMO_USER_ID, undefined, undefined, workspaceId),
     onEscape: () => (document.activeElement as HTMLElement)?.blur(),
     onFocusChip: handleChipShortcut,
     onToggleReasoning: () => setShowReasoning((v) => !v),

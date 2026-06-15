@@ -32,6 +32,7 @@ export const AgentStateAnnotation = Annotation.Root({
   // Input
   role: Annotation<Role>(),
   userId: Annotation<string>(),
+  workspaceId: Annotation<string | null>(),
 
   // Connector tokens (populated by roleProfiler)
   tokens: Annotation<Record<string, string | null>>({

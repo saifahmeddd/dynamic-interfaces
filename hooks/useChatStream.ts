@@ -68,6 +68,8 @@ export function useChatStream(): UseChatStreamResult {
 
           // Pass current slots so agent knows what's on screen
           const currentSlots: Record<SlotName, PrimitiveConfig[]> = slots;
+          const urlParams = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
+          const workspaceId = urlParams.get("workspaceId");
 
           const response = await fetch("/api/agent/chat", {
             method: "POST",
@@ -77,6 +79,7 @@ export function useChatStream(): UseChatStreamResult {
               role,
               currentSlots,
               userId: "demo-user",
+              workspaceId,
             }),
             signal: abortRef.current!.signal,
           });

@@ -91,6 +91,7 @@ type CustomizeAction = "add" | "remove";
 
 export const ChatStateAnnotation = Annotation.Root({
   role: Annotation<Role>(),
+  workspaceId: Annotation<string | null>(),
   messages: Annotation<ChatMsg[]>({
     reducer: (_, update) => update,
     default: () => [],
@@ -170,7 +171,8 @@ const responderLLM = new ChatOpenAI({
 
 async function fetchDataForPrimitive(
   primitive: PrimitiveName,
-  tokens: Record<string, string | null>
+  tokens: Record<string, string | null>,
+  workspaceId?: string | null
 ): Promise<unknown> {
   const figma = tokens["figma"] ?? null;
   const zeplin = tokens["zeplin"] ?? null;
@@ -233,6 +235,103 @@ async function fetchDataForPrimitive(
     case "TagDistributionChart":
       return clickup ? getClickUpTagDistribution(clickup) : null;
 
+    // ── PM In-App PM new cases ───────────────────────────────────────────────
+    case "InAppProjectOverview": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: projects } = await supabase.from("projects").select("*").eq("workspace_id", resolvedId);
+      return projects;
+    }
+
+    case "InAppEpicTracker": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: epics } = await supabase.from("epics").select("*").eq("workspace_id", resolvedId);
+      return epics;
+    }
+
+    case "InAppSprintPlanner": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: sprints } = await supabase.from("sprints").select("*").eq("workspace_id", resolvedId);
+      return sprints;
+    }
+
+    case "InAppTaskMetrics": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: tasks } = await supabase.from("tasks").select("*").eq("workspace_id", resolvedId);
+      return tasks;
+    }
+
+    case "InAppWikiTree": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: pages } = await supabase.from("pages").select("*").eq("workspace_id", resolvedId);
+      return pages;
+    }
+
+    case "InAppActivityFeed": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: activities } = await supabase
+        .from("task_activities")
+        .select("*, tasks!inner(workspace_id, title)")
+        .eq("tasks.workspace_id", resolvedId)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      return activities;
+    }
+
+    case "InAppCustomFieldsSummary": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: fields } = await supabase.from("custom_fields").select("*").eq("workspace_id", resolvedId);
+      return fields;
+    }
+
     // ── Designer ─────────────────────────────────────────────────────────────
     case "FigmaFileList":
       return figma ? getFigmaRecentFiles(figma) : null;
@@ -292,6 +391,80 @@ async function fetchDataForPrimitive(
       if (!projects.length) return null;
       return getZeplinProjectScreens(projects[0].id, zeplin);
     }
+
+    // ── Designer new cases ───────────────────────────────────────────────────
+    case "FigmaCollaboratorsPanel":
+      return [
+        { name: "Aimen Malik", avatar: "https://avatar.vercel.sh/aimen", role: "Owner", lastActive: "Active now" },
+        { name: "Andrej K.", avatar: "https://avatar.vercel.sh/andrej", role: "Editor", lastActive: "2m ago" },
+        { name: "Sarah Connor", avatar: "https://avatar.vercel.sh/sarah", role: "Viewer", lastActive: "1h ago" },
+      ];
+
+    case "FigmaVersionHistory":
+      return [
+        { version: "v2.4", description: "Updated hero section button layouts & typography styles", author: "Aimen Malik", timestamp: new Date(Date.now() - 3600000).toISOString() },
+        { version: "v2.3", description: "Design token migration: colors & typography variables matching code", author: "Sarah Connor", timestamp: new Date(Date.now() - 86400000).toISOString() },
+        { version: "v2.2", description: "Refactored side panel navigation and added dark mode color states", author: "Aimen Malik", timestamp: new Date(Date.now() - 172800000).toISOString() },
+      ];
+
+    case "FigmaPageNavigator":
+      return [
+        { id: "1", name: "📱 Mobile App Mockup", frames: ["Splash Screen", "Onboarding Carousel", "Dashboard Widget Grid", "Settings Panel"] },
+        { id: "2", name: "🖥️ Desktop Platform", frames: ["Hero Landing Screen", "Team Workspace Settings", "Billing Plan Checkout", "Bento Grid Dashboard"] },
+        { id: "3", name: "🎨 Core Design System", frames: ["Color Palette Variables", "Typography Scales", "UI Component Kit", "Iconography Library"] },
+      ];
+
+    case "ZeplinScreenGrid": {
+      if (zeplin) {
+        try {
+          const projects = await getZeplinProjects(zeplin);
+          if (projects.length > 0) {
+            const screens = await getZeplinProjectScreens(projects[0].id, zeplin);
+            if (screens && screens.length > 0) {
+              return screens.map(s => ({
+                id: s.id,
+                name: s.name,
+                imageUrl: s.imageUrl || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80",
+                status: s.status || "Ready for Dev",
+                noteCount: s.noteCount || 0,
+                tag: s.updatedAt ? new Date(s.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "v2.0"
+              }));
+            }
+          }
+        } catch {}
+      }
+      return [
+        { id: "s1", name: "Workspace Dashboard - Dark Mode", imageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80", status: "Ready for Dev", noteCount: 4, tag: "v2.0-release" },
+        { id: "s2", name: "User Settings Page", imageUrl: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=400&q=80", status: "In Dev", noteCount: 2, tag: "settings" },
+        { id: "s3", name: "Billing and Checkout Modal", imageUrl: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=400&q=80", status: "Implemented", noteCount: 0, tag: "payments" },
+        { id: "s4", name: "Empty State Widget Canvas", imageUrl: "https://images.unsplash.com/photo-1558655146-d09347e92766?w=400&q=80", status: "Ready for Review", noteCount: 7, tag: "empty-states" },
+      ];
+    }
+
+    case "ZeplinActivityFeed":
+      return [
+        { id: "a1", user: "Sarah Connor", action: "exported screen", target: "Workspace Dashboard - Dark Mode", timestamp: new Date(Date.now() - 1800000).toISOString() },
+        { id: "a2", user: "Aimen Malik", action: "added annotation note", target: "Empty State Widget Canvas", timestamp: new Date(Date.now() - 7200000).toISOString() },
+        { id: "a3", user: "Andrej K.", action: "changed status to Ready for Dev", target: "Billing and Checkout Modal", timestamp: new Date(Date.now() - 14400000).toISOString() },
+      ];
+
+    case "DesignHandoffChecklist":
+      return [
+        { id: "c1", label: "Verify HSL color tokens match Figma design system variables", completed: true },
+        { id: "c2", label: "Review Zeplin annotations for Workspace Dashboard Screen", completed: false },
+        { id: "c3", label: "Export and optimize PNG/SVG assets for Splash Screen flow", completed: false },
+        { id: "c4", label: "Inspect typography scale mapping in tailwind configs vs Figma styles", completed: true },
+        { id: "c5", label: "Validate mobile tap targets conform to accessibility (a11y) rules", completed: false },
+      ];
+
+    case "DesignSystemCoverageWidget":
+      return {
+        totalComponents: 42,
+        implementedComponents: 32,
+        coveragePercent: 76,
+        staleCount: 4,
+        recentUpdates: ["Button", "InputTextField", "ModalWindow", "BentoCardWrapper"],
+      };
 
     // ── Engineer ─────────────────────────────────────────────────────────────
     case "OpenPullRequestsPanel":
@@ -706,7 +879,7 @@ async function layoutCustomizerNode(
 
     // Fetch data
     try {
-      const data = await fetchDataForPrimitive(targetComponent, tokens);
+      const data = await fetchDataForPrimitive(targetComponent, tokens, state.workspaceId);
       const status = data !== null ? "hydrated" : "empty";
 
       streamWriter?.({

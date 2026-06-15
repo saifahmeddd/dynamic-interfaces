@@ -219,6 +219,7 @@ export const useLayoutStore = create<LayoutStore>((set) => ({
       case "TOOL_CALL_START": {
         const slot = event.args?.slot as SlotName | undefined;
         const primitive = event.tool as PrimitiveName | undefined;
+        const props = (event.args?.props as Record<string, unknown> | undefined) ?? {};
         if (!slot || !primitive) break;
 
         set((state) => {
@@ -235,7 +236,7 @@ export const useLayoutStore = create<LayoutStore>((set) => ({
                 ...existing,
                 {
                   primitive,
-                  props: {},
+                  props,
                   status: "loading" as PrimitiveStatus,
                   data: null,
                 },

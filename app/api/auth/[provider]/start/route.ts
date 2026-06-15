@@ -30,7 +30,7 @@ function getProviderConfig(provider: "figma" | "clickup" | "zeplin"): ProviderCo
       return {
         authUrl: "https://www.figma.com/oauth",
         clientId: process.env.FIGMA_CLIENT_ID ?? "",
-        scopes: ["file_content:read", "file_comments:read", "projects:read", "current_user:read"],
+        scopes: ["file_content:read", "file_comments:read", "file_versions:read", "projects:read", "current_user:read"],
       };
     case "clickup":
       return {

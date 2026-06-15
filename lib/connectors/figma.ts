@@ -1,8 +1,7 @@
 /**
- * Figma MCP Connector
+ * Figma Connector
  *
- * Uses the official Figma MCP server at https://mcp.figma.com/mcp via
- * StreamableHTTPClientTransport + OAuthClientProvider.
+ * Uses the Figma REST API directly.
  *
  * Auth: Full OAuth 2.0 flow — users connect their own Figma account.
  * Tokens are stored in Supabase (mcp_integrations table).
@@ -21,8 +20,6 @@
  * Once published, GET /v1/files/:key/variables/local returns them with resolved values.
  */
 
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type {
   FigmaFileItem,
   FigmaComment,
@@ -33,7 +30,6 @@ import type {
   FigmaDesignTokenSummary,
 } from "@/types";
 
-const FIGMA_MCP_URL = "https://mcp.figma.com/mcp";
 const FIGMA_API_BASE = "https://api.figma.com/v1";
 const STALE_DAYS = 30;
 
@@ -60,25 +56,15 @@ async function figmaGet<T>(
   return response.json() as Promise<T>;
 }
 
-// ─── MCP Client factory ────────────────────────────────────────────────────────
-
-function createFigmaClient(accessToken: string): Client {
-  const transport = new StreamableHTTPClientTransport(
-    new URL(FIGMA_MCP_URL),
-    {
-      requestInit: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "X-Figma-Token": accessToken,
-        },
-      },
-    }
-  );
-
-  return new Client(
-    { name: "prism-figma-connector", version: "1.0.0" },
-    { capabilities: {} }
-  );
+async function isUsableFigmaFileKey(fileKey: string, accessToken: string): Promise<boolean> {
+  try {
+    const response = await fetch(`${FIGMA_API_BASE}/files/${fileKey}`, {
+      headers: getFigmaHeaders(accessToken),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 // ─── Demo data ─────────────────────────────────────────────────────────────────
@@ -196,6 +182,51 @@ const DEMO_TOKEN_SUMMARY: FigmaDesignTokenSummary = {
   ],
 };
 
+interface FigmaFileResponse {
+  name: string;
+  lastModified?: string;
+  last_modified?: string;
+  thumbnailUrl?: string;
+  thumbnail_url?: string;
+  styles?: Record<string, {
+    key?: string;
+    name: string;
+    styleType?: string;
+    style_type?: string;
+    description?: string;
+  }>;
+  components?: Record<string, {
+    key?: string;
+    name: string;
+    description?: string;
+  }>;
+  document?: {
+    children?: Array<{
+      id: string;
+      name: string;
+      type: string;
+      children?: Array<{ id: string; name: string; type: string }>;
+    }>;
+  };
+}
+
+interface FigmaVersionResponse {
+  versions?: Array<{
+    id: string;
+    created_at: string;
+    label: string;
+    description?: string;
+    user?: {
+      handle?: string;
+      email?: string;
+    };
+  }>;
+}
+
+function isConfiguredDemoToken(accessToken: string): boolean {
+  return accessToken === (process.env.FIGMA_ACCESS_TOKEN ?? "");
+}
+
 // ─── Public connector functions ────────────────────────────────────────────────
 
 /**
@@ -216,12 +247,12 @@ export async function getFigmaRecentFiles(
         try {
           const res = await fetch(`${FIGMA_API_BASE}/files/${key}`, { headers });
           if (res.ok) {
-            const fileData = await res.json() as { name: string; thumbnail_url?: string; last_modified?: string };
+            const fileData = await res.json() as FigmaFileResponse;
             files.push({
               id: key,
               name: fileData.name || "Unnamed File",
-              thumbnailUrl: fileData.thumbnail_url,
-              lastModified: fileData.last_modified ?? new Date().toISOString(),
+              thumbnailUrl: fileData.thumbnail_url ?? fileData.thumbnailUrl,
+              lastModified: fileData.last_modified ?? fileData.lastModified ?? new Date().toISOString(),
               collaborators: 0,
               fileUrl: `https://www.figma.com/file/${key}`,
             });
@@ -245,6 +276,7 @@ export async function getFigmaRecentFiles(
         if (filesRes.ok) {
           const filesData = await filesRes.json() as { files?: Array<{ key: string; name: string; thumbnail_url?: string; last_modified: string }> };
           for (const f of filesData.files ?? []) {
+            if (!(await isUsableFigmaFileKey(f.key, accessToken))) continue;
             files.push({
               id: f.key,
               name: f.name,
@@ -276,7 +308,7 @@ export async function getFigmaRecentFiles(
     }));
   } catch (err) {
     console.warn("[figma] getFigmaRecentFiles failed (using demo fallback data):", err instanceof Error ? err.message : err);
-    return DEMO_FILES;
+    return isConfiguredDemoToken(accessToken) ? DEMO_FILES : [];
   }
 }
 
@@ -318,7 +350,7 @@ export async function getFigmaFileComments(
       }));
   } catch (err) {
     console.warn(`[figma] getFigmaFileComments failed for ${fileId}:`, err instanceof Error ? err.message : err);
-    return DEMO_COMMENTS.filter(c => c.fileId === fileId);
+    return isConfiguredDemoToken(accessToken) ? DEMO_COMMENTS.filter(c => c.fileId === fileId) : [];
   }
 }
 
@@ -349,13 +381,13 @@ export async function getFigmaAllUnresolvedComments(
     return comments;
   } catch (err) {
     console.warn("[figma] getFigmaAllUnresolvedComments failed:", err instanceof Error ? err.message : err);
-    return DEMO_COMMENTS;
+    return isConfiguredDemoToken(accessToken) ? DEMO_COMMENTS : [];
   }
 }
 
 /**
  * Fetches design token variables from a Figma file.
- * Requires file_variables:read OAuth scope (already granted in this project).
+ * This endpoint is Enterprise-only in Figma's REST API.
  * Returns variable collections with resolved values per mode.
  */
 export async function getFigmaFileVariables(
@@ -429,22 +461,12 @@ export async function getFigmaFileStyles(
   accessToken: string
 ): Promise<FigmaStyle[]> {
   try {
-    const data = await figmaGet<{
-      meta: {
-        styles: Array<{
-          key: string;
-          name: string;
-          style_type: string;
-          description: string;
-        }>;
-      };
-    }>(`/files/${fileKey}/styles`, accessToken);
-
-    return (data.meta.styles ?? []).map((s) => ({
-      key: s.key,
-      name: s.name,
-      styleType: s.style_type as FigmaStyle["styleType"],
-      description: s.description,
+    const data = await figmaGet<FigmaFileResponse>(`/files/${fileKey}`, accessToken);
+    return Object.values(data.styles ?? {}).map((style) => ({
+      key: style.key ?? "",
+      name: style.name,
+      styleType: (style.style_type ?? style.styleType ?? "FILL") as FigmaStyle["styleType"],
+      description: style.description ?? "",
     }));
   } catch (err) {
     console.warn(`[figma] getFigmaFileStyles failed for ${fileKey}:`, err instanceof Error ? err.message : err);
@@ -461,25 +483,56 @@ export async function getFigmaFileComponents(
   accessToken: string
 ): Promise<FigmaComponent[]> {
   try {
-    const data = await figmaGet<{
-      meta: {
-        components: Array<{
-          key: string;
-          name: string;
-          description: string;
-          updated_at?: string;
-        }>;
-      };
-    }>(`/files/${fileKey}/components`, accessToken);
-
-    return (data.meta.components ?? []).map((c) => ({
-      key: c.key,
-      name: c.name,
-      description: c.description,
-      updatedAt: c.updated_at ?? new Date().toISOString(),
+    const data = await figmaGet<FigmaFileResponse>(`/files/${fileKey}`, accessToken);
+    const updatedAt = data.last_modified ?? data.lastModified ?? new Date().toISOString();
+    return Object.values(data.components ?? {}).map((component) => ({
+      key: component.key ?? "",
+      name: component.name,
+      description: component.description ?? "",
+      updatedAt,
     }));
   } catch (err) {
     console.warn(`[figma] getFigmaFileComponents failed for ${fileKey}:`, err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+export async function getFigmaFilePageStructure(
+  fileKey: string,
+  accessToken: string
+): Promise<Array<{ id: string; name: string; frames: string[] }>> {
+  try {
+    const data = await figmaGet<FigmaFileResponse>(`/files/${fileKey}?depth=2`, accessToken);
+    const pages = data.document?.children ?? [];
+    return pages
+      .filter((page) => page.type === "CANVAS")
+      .map((page) => ({
+        id: page.id,
+        name: page.name,
+        frames: (page.children ?? [])
+          .filter((child) => ["FRAME", "SECTION", "COMPONENT_SET", "COMPONENT"].includes(child.type))
+          .map((child) => child.name),
+      }));
+  } catch (err) {
+    console.warn(`[figma] getFigmaFilePageStructure failed for ${fileKey}:`, err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+export async function getFigmaFileVersions(
+  fileKey: string,
+  accessToken: string
+): Promise<Array<{ version: string; description: string; author: string; timestamp: string }>> {
+  try {
+    const data = await figmaGet<FigmaVersionResponse>(`/files/${fileKey}/versions`, accessToken);
+    return (data.versions ?? []).slice(0, 10).map((version) => ({
+      version: version.label || version.id,
+      description: version.description || "No description provided.",
+      author: version.user?.handle || version.user?.email || "Unknown author",
+      timestamp: version.created_at,
+    }));
+  } catch (err) {
+    console.warn(`[figma] getFigmaFileVersions failed for ${fileKey}:`, err instanceof Error ? err.message : err);
     return [];
   }
 }
@@ -545,8 +598,20 @@ export async function getFigmaAllDesignTokens(
       components: allComponents,
     };
   } catch (err) {
-    console.warn("[figma] getFigmaAllDesignTokens failed (using demo):", err instanceof Error ? err.message : err);
-    return DEMO_TOKEN_SUMMARY;
+    console.warn("[figma] getFigmaAllDesignTokens failed:", err instanceof Error ? err.message : err);
+    return isConfiguredDemoToken(accessToken)
+      ? DEMO_TOKEN_SUMMARY
+      : {
+          colorCount: 0,
+          textStyleCount: 0,
+          componentCount: 0,
+          staleComponentCount: 0,
+          totalVariables: 0,
+          topFileNames: [],
+          collections: [],
+          styles: [],
+          components: [],
+        };
   }
 }
 

@@ -20,7 +20,8 @@ import {
   getFigmaRecentFiles,
   getFigmaAllUnresolvedComments,
   getFigmaAllDesignTokens,
-  getFigmaFileStyles,
+  getFigmaFilePageStructure,
+  getFigmaFileVersions,
 } from "@/lib/connectors/figma";
 import {
   getZeplinHandoffStatusAll,
@@ -28,6 +29,9 @@ import {
   getZeplinAllDesignTokens,
   getZeplinProjectScreens,
   getZeplinProjects,
+  getZeplinScreenNotes,
+  getZeplinScreenAnnotations,
+  getZeplinScreenVersions,
 } from "@/lib/connectors/zeplin";
 import {
   getClickUpWorkspaceTasks,
@@ -77,8 +81,9 @@ import {
 export async function fetchDataForPrimitive(
   primitive: PrimitiveName,
   tokens: Record<string, string | null>,
-  context?: { role?: string; props?: Record<string, unknown>; signals?: Record<string, unknown> }
+  context?: { role?: string; props?: Record<string, unknown>; signals?: Record<string, unknown>; workspaceId?: string | null }
 ): Promise<unknown> {
+  const workspaceId = context?.workspaceId ?? null;
   const figma = tokens["figma"] ?? null;
   const zeplin = tokens["zeplin"] ?? null;
   const clickup = tokens["clickup"] ?? null;
@@ -152,6 +157,139 @@ export async function fetchDataForPrimitive(
     case "TagDistributionChart":
       if (!clickup) return null;
       return getClickUpTagDistribution(clickup);
+
+    // ── PM In-App PM new cases ───────────────────────────────────────────────
+    case "InAppProjectOverview": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: projects } = await supabase.from("projects").select("*").eq("workspace_id", resolvedId);
+      return (projects ?? []).map((project: Record<string, unknown>) => ({
+        ...project,
+        href: `/workspaces/${resolvedId}/${project.id}`,
+      }));
+    }
+
+    case "InAppEpicTracker": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: epics } = await supabase.from("epics").select("*").eq("workspace_id", resolvedId);
+      return (epics ?? []).map((epic: Record<string, unknown>) => ({
+        ...epic,
+        href: epic.project_id
+          ? `/workspaces/${resolvedId}/${epic.project_id}/epics?epicId=${epic.id}`
+          : `/workspaces/${resolvedId}`,
+      }));
+    }
+
+    case "InAppSprintPlanner": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: sprints } = await supabase.from("sprints").select("*").eq("workspace_id", resolvedId);
+      return (sprints ?? []).map((sprint: Record<string, unknown>) => ({
+        ...sprint,
+        href: sprint.project_id
+          ? `/workspaces/${resolvedId}/${sprint.project_id}/sprints?sprintId=${sprint.id}`
+          : `/workspaces/${resolvedId}`,
+      }));
+    }
+
+    case "InAppTaskMetrics": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: tasks } = await supabase.from("tasks").select("*").eq("workspace_id", resolvedId);
+      return (tasks ?? []).map((task: Record<string, unknown>) => ({
+        ...task,
+        href: task.project_id
+          ? `/workspaces/${resolvedId}/${task.project_id}?task=${task.id}`
+          : `/workspaces/${resolvedId}`,
+      }));
+    }
+
+    case "InAppWikiTree": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: pages } = await supabase.from("pages").select("*").eq("workspace_id", resolvedId);
+      return (pages ?? []).map((page: Record<string, unknown>) => ({
+        ...page,
+        href: page.project_id
+          ? `/workspaces/${resolvedId}/${page.project_id}/pages/${page.id}`
+          : `/workspaces/${resolvedId}`,
+      }));
+    }
+
+    case "InAppActivityFeed": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: activities } = await supabase
+        .from("task_activities")
+        .select("*, tasks!inner(workspace_id, project_id, title)")
+        .eq("tasks.workspace_id", resolvedId)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      return (activities ?? []).map((activity: Record<string, unknown>) => {
+        const task = activity.tasks as Record<string, unknown> | undefined;
+        return {
+          ...activity,
+          href: task?.project_id
+            ? `/workspaces/${resolvedId}/${task.project_id}?task=${activity.task_id}`
+            : `/workspaces/${resolvedId}`,
+        };
+      });
+    }
+
+    case "InAppCustomFieldsSummary": {
+      if (!workspaceId) return null;
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+      let resolvedId = workspaceId;
+      if (!workspaceId.includes("-")) {
+        const { data } = await supabase.from("workspaces").select("id").eq("slug", workspaceId).maybeSingle();
+        if (data) resolvedId = (data as { id: string }).id;
+      }
+      const { data: fields } = await supabase.from("custom_fields").select("*").eq("workspace_id", resolvedId);
+      return (fields ?? []).map((field: Record<string, unknown>) => ({
+        ...field,
+        href: field.project_id
+          ? `/workspaces/${resolvedId}/${field.project_id}/custom-fields`
+          : `/workspaces/${resolvedId}/settings`,
+      }));
+    }
 
     // ── Designer Primitives ────────────────────────────────────────────────────
     case "FigmaFileList":
@@ -392,6 +530,75 @@ export async function fetchDataForPrimitive(
       return getZeplinProjectScreens(projects[0].id, zeplin);
     }
 
+    // ── Designer new cases ───────────────────────────────────────────────────
+    case "FigmaCollaboratorsPanel":
+      return null;
+
+    case "FigmaVersionHistory":
+      if (!figma) return null;
+      return getFigmaRecentFiles(figma).then(async (files) => {
+        const firstFile = files[0];
+        if (!firstFile) return null;
+        const versions = await getFigmaFileVersions(firstFile.id, figma);
+        return versions.length > 0 ? versions : null;
+      });
+
+    case "FigmaPageNavigator":
+      if (!figma) return null;
+      return getFigmaRecentFiles(figma).then(async (files) => {
+        const firstFile = files[0];
+        if (!firstFile) return null;
+        const pages = await getFigmaFilePageStructure(firstFile.id, figma);
+        return pages.length > 0 ? pages : null;
+      });
+
+    case "ZeplinScreenGrid": {
+      if (zeplin) {
+        try {
+          const projects = await getZeplinProjects(zeplin);
+          if (projects.length > 0) {
+            const screens = await getZeplinProjectScreens(projects[0].id, zeplin);
+            if (screens && screens.length > 0) {
+              return screens.map(s => ({
+                id: s.id,
+                name: s.name,
+                imageUrl: s.imageUrl,
+                status:
+                  s.status === "ready_for_development" ? "Ready for Dev" :
+                  s.status === "in_development" ? "In Dev" :
+                  s.status === "implemented" ? "Implemented" :
+                  "Unknown",
+                noteCount: s.noteCount || 0,
+                tag: s.updatedAt ? new Date(s.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "v2.0"
+              }));
+            }
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    case "ZeplinActivityFeed":
+      if (!zeplin) return null;
+      return buildZeplinActivityFeed(zeplin);
+
+    case "DesignHandoffChecklist":
+      if (!zeplin) return null;
+      return buildZeplinHandoffChecklist(zeplin);
+
+    case "DesignSystemCoverageWidget":
+      if (!zeplin) return null;
+      return getZeplinStyleguideStatsFirst(zeplin).then((stats) => {
+        if (!stats) return null;
+        return {
+          totalComponents: stats.totalComponents,
+          implementedComponents: Math.max(stats.totalComponents - stats.outdatedComponents, 0),
+          coveragePercent: stats.coveragePercent,
+          staleCount: stats.outdatedComponents,
+          recentUpdates: [],
+        };
+      });
+
     // ── Notion (CTO) ───────────────────────────────────────────────────────────
     case "NotionDocFeed":
       return getEngineeringDocs(notion);
@@ -435,7 +642,39 @@ function computeKPICardData(
   label: string | undefined,
   signals: Record<string, unknown>
 ): KPICardData {
-  const l = label ?? "";
+  const inferredPMLabel =
+    signals.sprintPercentComplete !== undefined
+      ? "Sprint Progress"
+      : signals.totalTasks !== undefined || signals.inAppTasksCount !== undefined
+        ? "Open Tasks"
+        : "Sprint Progress";
+  const inferredDesignerLabel =
+    signals.recentFilesCount !== undefined
+      ? "Open Files"
+      : signals.designTokenCount !== undefined || signals.zeplinColorCount !== undefined
+        ? "Design Tokens"
+        : "Open Files";
+  const inferredEngineerLabel =
+    signals.openPRs !== undefined
+      ? "Open PRs"
+      : signals.assignedIssues !== undefined
+        ? "Assigned Issues"
+        : "Failing Tests";
+  const inferredCTOLabel =
+    signals.renderLiveCount !== undefined || signals.fatalErrors !== undefined
+      ? "Production Health"
+      : signals.teamBlockers !== undefined
+        ? "Active Blockers"
+        : "Sprint Completion";
+
+  const fallbackLabel =
+    role === "pm" ? inferredPMLabel
+    : role === "designer" ? inferredDesignerLabel
+    : role === "engineer" ? inferredEngineerLabel
+    : role === "cto" ? inferredCTOLabel
+    : "—";
+
+  const l = label?.trim() || fallbackLabel;
 
   const MAP: Record<string, () => KPICardData> = {
     "Open PRs": () => ({
@@ -445,6 +684,11 @@ function computeKPICardData(
     }),
     "Assigned Tickets": () => ({
       label: "Assigned Tickets",
+      value: String((signals.assignedIssues as number) ?? "—"),
+      trend: "neutral",
+    }),
+    "Assigned Issues": () => ({
+      label: "Assigned Issues",
       value: String((signals.assignedIssues as number) ?? "—"),
       trend: "neutral",
     }),
@@ -479,6 +723,50 @@ function computeKPICardData(
       value: (signals.avgVelocity !== undefined) ? `${signals.avgVelocity} pts` : "—",
       trend: ((signals.velocityTrend as number) ?? 0) > 0 ? "up" : "neutral",
     }),
+    "Sprint Progress": () => ({
+      label: "Sprint Progress",
+      value: signals.sprintPercentComplete !== undefined
+        ? `${signals.sprintPercentComplete}%`
+        : "—",
+      trend: ((signals.sprintPercentComplete as number) ?? 0) >= 50 ? "up" : "neutral",
+      delta: signals.sprintDaysRemaining !== undefined
+        ? `${signals.sprintDaysRemaining}d left`
+        : undefined,
+    }),
+    "Open Tasks": () => ({
+      label: "Open Tasks",
+      value: signals.totalTasks !== undefined
+        ? String(signals.totalTasks)
+        : signals.inAppTasksCount !== undefined
+          ? String(signals.inAppTasksCount)
+          : "—",
+      trend: ((signals.overdueTaskCount as number) ?? 0) > 0 ? "down" : "neutral",
+      delta: ((signals.overdueTaskCount as number) ?? 0) > 0
+        ? `${signals.overdueTaskCount} overdue`
+        : undefined,
+    }),
+    "Open Files": () => ({
+      label: "Open Files",
+      value: signals.recentFilesCount !== undefined
+        ? String(signals.recentFilesCount)
+        : "—",
+      trend: ((signals.unresolvedComments as number) ?? 0) > 0 ? "neutral" : "up",
+      delta: ((signals.unresolvedComments as number) ?? 0) > 0
+        ? `${signals.unresolvedComments} comments`
+        : undefined,
+    }),
+    "Design Tokens": () => ({
+      label: "Design Tokens",
+      value: signals.designTokenCount !== undefined
+        ? String(signals.designTokenCount)
+        : signals.zeplinColorCount !== undefined
+          ? String((signals.zeplinColorCount as number) + ((signals.zeplinTextStyleCount as number) ?? 0))
+          : "—",
+      trend: "neutral",
+      delta: signals.colorTokenCount !== undefined
+        ? `${signals.colorTokenCount} colors`
+        : undefined,
+    }),
     "Avg Velocity": () => ({
       label: "Avg Velocity",
       value: (signals.avgVelocity !== undefined) ? `${signals.avgVelocity}` : "—",
@@ -504,9 +792,7 @@ function computeKPICardData(
   const compute = MAP[l];
   if (compute) return compute();
 
-  // Fallback: if label matches a signal key by rough name, try to surface it
-  void role;
-  return { label: l || "—", value: "—", trend: "neutral" };
+  return { label: l, value: "—", trend: "neutral" };
 }
 
 async function buildEngineeringHealthScore(tokens: Record<string, string | null>) {
@@ -607,6 +893,107 @@ async function buildExecutiveSummary(tokens: Record<string, string | null>) {
   return { openPRs, activeBlockers, productionErrors, sprintProgress, teamMembersOver };
 }
 
+async function buildZeplinActivityFeed(accessToken: string) {
+  const projects = await getZeplinProjects(accessToken);
+  const project = projects[0];
+  if (!project) return null;
+
+  const screens = await getZeplinProjectScreens(project.id, accessToken);
+  const topScreens = screens.slice(0, 3);
+  if (topScreens.length === 0) return null;
+
+  const screenData = await Promise.all(
+    topScreens.map(async (screen) => ({
+      screen,
+      notes: await getZeplinScreenNotes(project.id, screen.id, accessToken),
+      annotations: await getZeplinScreenAnnotations(project.id, screen.id, accessToken),
+      versions: await getZeplinScreenVersions(project.id, screen.id, accessToken),
+    }))
+  );
+
+  const items = screenData.flatMap(({ screen, notes, annotations, versions }) => {
+    const versionItems = versions.slice(0, 2).map((version) => ({
+      id: `version-${screen.id}-${version.id}`,
+      user:
+        version.commit?.author?.username ??
+        version.creator?.username ??
+        version.commit?.author?.email ??
+        version.creator?.email ??
+        "Unknown",
+      action: "published version for",
+      target: screen.name,
+      timestamp: screen.updatedAt ?? new Date().toISOString(),
+    }));
+
+    const annotationItems = annotations.slice(0, 3).map((annotation) => ({
+      id: `annotation-${screen.id}-${annotation.id}`,
+      user:
+        annotation.updated_by?.username ??
+        annotation.creator?.username ??
+        annotation.updated_by?.email ??
+        annotation.creator?.email ??
+        "Unknown",
+      action: "added annotation on",
+      target: screen.name,
+      timestamp: new Date((annotation.updated ?? annotation.created ?? 0) * 1000).toISOString(),
+    }));
+
+    const noteItems = notes.slice(0, 3).flatMap((note) => {
+      const latestComment = [...(note.comments ?? [])].sort((a, b) => (b.updated ?? 0) - (a.updated ?? 0))[0];
+      if (!latestComment) return [];
+      return [{
+        id: `note-${screen.id}-${note.id}-${latestComment.id}`,
+        user:
+          latestComment.author?.username ??
+          latestComment.author?.email ??
+          note.creator?.username ??
+          note.creator?.email ??
+          "Unknown",
+        action: note.status === "open" ? "commented on" : "resolved note on",
+        target: screen.name,
+        timestamp: new Date((latestComment.updated ?? note.created ?? 0) * 1000).toISOString(),
+      }];
+    });
+
+    return [...versionItems, ...annotationItems, ...noteItems];
+  });
+
+  const filtered = items
+    .filter((item) => !Number.isNaN(new Date(item.timestamp).getTime()))
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, 10);
+
+  return filtered.length > 0 ? filtered : null;
+}
+
+async function buildZeplinHandoffChecklist(accessToken: string) {
+  const projects = await getZeplinProjects(accessToken);
+  const project = projects[0];
+  if (!project) return null;
+
+  const screens = await getZeplinProjectScreens(project.id, accessToken);
+  const topScreens = screens.slice(0, 3);
+  if (topScreens.length === 0) return null;
+
+  const noteLists = await Promise.all(
+    topScreens.map((screen) => getZeplinScreenNotes(project.id, screen.id, accessToken))
+  );
+
+  const items = noteLists
+    .flatMap((notes) => notes)
+    .map((note) => {
+      const latestComment = [...(note.comments ?? [])].sort((a, b) => (b.updated ?? 0) - (a.updated ?? 0))[0];
+      return {
+        id: note.id,
+        label: latestComment?.content || `Handoff note ${note.id.slice(0, 6)}`,
+        completed: note.status !== "open",
+      };
+    })
+    .slice(0, 8);
+
+  return items.length > 0 ? items : null;
+}
+
 // ─── Node export ───────────────────────────────────────────────────────────────
 
 export async function dataHydratorNode(
@@ -644,7 +1031,11 @@ export async function dataHydratorNode(
     }
     hydratedSlots[slot] = configs.map((c) => ({ ...c, status: "loading" }));
     for (const config of configs) {
-      streamWriter?.({ type: "TOOL_CALL_START", tool: config.primitive, args: { slot } });
+      streamWriter?.({
+        type: "TOOL_CALL_START",
+        tool: config.primitive,
+        args: { slot, props: config.props },
+      });
     }
   }
 
@@ -653,13 +1044,12 @@ export async function dataHydratorNode(
       fetchDataForPrimitive(
         config.primitive,
         tokens,
-        config.primitive === "KPICard"
-          ? {
-              role: state.role,
-              props: config.props,
-              signals: state.intentProfile?.contextSignals,
-            }
-          : undefined
+        {
+          role: state.role,
+          props: config.props,
+          signals: state.intentProfile?.contextSignals,
+          workspaceId: state.workspaceId,
+        }
       )
     )
   );

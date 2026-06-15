@@ -6,7 +6,7 @@ import type { Role } from "@/types";
 import DashboardClient from "@/components/shell/DashboardClient";
 
 interface DashboardPageProps {
-  searchParams: Promise<{ role?: string }>;
+  searchParams: Promise<{ role?: string; workspaceId?: string }>;
 }
 
 const VALID_ROLES = new Set<string>(["pm", "designer", "engineer", "cto"]);

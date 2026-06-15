@@ -2,7 +2,7 @@
  * Zeplin Connector
  *
  * Zeplin does not have a publicly-hosted MCP server as of June 2026.
- * This connector uses the Zeplin REST API v2 directly.
+ * This connector uses the Zeplin REST API directly.
  *
  * API Docs: https://docs.zeplin.dev/reference
  * Auth: OAuth 2.0 — users connect their Zeplin account via /api/auth/zeplin/start.
@@ -92,6 +92,10 @@ const DEMO_TOKEN_SUMMARY: ZeplinDesignTokenSummary = {
   ],
 };
 
+function isConfiguredDemoToken(accessToken: string): boolean {
+  return accessToken === (process.env.ZEPLIN_ACCESS_TOKEN ?? "");
+}
+
 // ─── HTTP helper ───────────────────────────────────────────────────────────────
 
 async function zeplinGet<T>(path: string, accessToken: string): Promise<T> {
@@ -111,6 +115,10 @@ async function zeplinGet<T>(path: string, accessToken: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+function isNotFoundError(err: unknown): boolean {
+  return err instanceof Error && err.message.includes("Zeplin API error 404");
+}
+
 // ─── Internal Zeplin API types ─────────────────────────────────────────────────
 
 interface ZPProject {
@@ -125,15 +133,18 @@ interface ZPScreen {
   name: string;
   status: string;
   numberOfNotes?: number;
+  number_of_notes?: number;
+  number_of_annotations?: number;
   updated?: number;
   updatedAt?: string;
-  image?: { originalUrl?: string };
+  image?: { originalUrl?: string; original_url?: string };
 }
 
 interface ZPComponent {
   id: string;
   name: string;
   updatedAt?: string;
+  updated?: number;
 }
 
 interface ZPStyleguide {
@@ -163,6 +174,55 @@ interface ZPDesignToken {
   value: { type: string; data: unknown };
 }
 
+interface ZPUser {
+  username?: string;
+  email?: string;
+}
+
+interface ZPScreenNoteComment {
+  id: string;
+  author?: ZPUser;
+  content?: string;
+  updated?: number;
+  screen_version_id?: string;
+}
+
+interface ZPScreenNote {
+  id: string;
+  created?: number;
+  status?: string;
+  creator?: ZPUser;
+  comments?: ZPScreenNoteComment[];
+}
+
+interface ZPScreenAnnotation {
+  id: string;
+  content?: string;
+  type?: { name?: string };
+  creator?: ZPUser;
+  updated_by?: ZPUser;
+  updated?: number;
+  created?: number;
+}
+
+interface ZPScreenVersionSummary {
+  id: string;
+  creator?: ZPUser;
+  created?: number;
+  commit?: {
+    message?: string;
+    author?: ZPUser;
+  };
+}
+
+function asArray<T>(data: T[] | { [key: string]: unknown } | null | undefined, key: string): T[] {
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === "object" && Array.isArray((data as Record<string, unknown>)[key])) {
+    return (data as Record<string, T[]>)[key] ?? [];
+  }
+  return [];
+}
+
 // ─── Public connector functions ────────────────────────────────────────────────
 
 /**
@@ -172,11 +232,11 @@ export async function getZeplinProjects(
   accessToken: string
 ): Promise<Array<{ id: string; name: string; platform: string }>> {
   try {
-    const data = await zeplinGet<{ projects?: ZPProject[] }>(
+    const data = await zeplinGet<ZPProject[] | { projects?: ZPProject[] }>(
       "/projects",
       accessToken
     );
-    return (data.projects ?? []).map((p) => ({
+    return asArray<ZPProject>(data, "projects").map((p) => ({
       id: p.id,
       name: p.name,
       platform: p.platform,
@@ -204,16 +264,20 @@ export async function getZeplinHandoffStatus(
   };
 
   try {
-    const data = await zeplinGet<{
-      screens: ZPScreen[];
+    const data = await zeplinGet<ZPScreen[] | {
+      screens?: ZPScreen[];
       project?: { name: string };
     }>(`/projects/${projectId}/screens`, accessToken);
 
-    const screens = data.screens ?? [];
+    const screens = asArray<ZPScreen>(data, "screens");
+    const projectName =
+      !Array.isArray(data) && data.project?.name
+        ? data.project.name
+        : "Unknown Project";
 
     return {
       projectId,
-      projectName: data.project?.name ?? "Unknown Project",
+      projectName,
       readyForDev: screens.filter((s) => s.status === "ready_for_development").length,
       inDev: screens.filter((s) => s.status === "in_development").length,
       implemented: screens.filter((s) => s.status === "implemented").length,
@@ -233,7 +297,7 @@ export async function getZeplinHandoffStatusAll(
 ): Promise<ZeplinHandoff | null> {
   try {
     const projects = await getZeplinProjects(accessToken);
-    if (!projects.length) return DEMO_HANDOFF;
+    if (!projects.length) return isConfiguredDemoToken(accessToken) ? DEMO_HANDOFF : null;
 
     const topProjects = projects.slice(0, 3);
     const results = await Promise.allSettled(
@@ -255,8 +319,8 @@ export async function getZeplinHandoffStatusAll(
       totalScreens: successful.reduce((s, p) => s + p.totalScreens, 0),
     };
   } catch (err) {
-    console.warn("[zeplin] getZeplinHandoffStatusAll failed (using demo fallback data):", err instanceof Error ? err.message : err);
-    return DEMO_HANDOFF;
+    console.warn("[zeplin] getZeplinHandoffStatusAll failed:", err instanceof Error ? err.message : err);
+    return isConfiguredDemoToken(accessToken) ? DEMO_HANDOFF : null;
   }
 }
 
@@ -270,25 +334,73 @@ export async function getZeplinProjectScreens(
   accessToken: string
 ): Promise<ZeplinScreen[]> {
   try {
-    const data = await zeplinGet<{ screens?: ZPScreen[] }>(
+    const data = await zeplinGet<ZPScreen[] | { screens?: ZPScreen[] }>(
       `/projects/${projectId}/screens`,
       accessToken
     );
 
-    return (data.screens ?? []).map((s) => {
+    return asArray<ZPScreen>(data, "screens").map((s) => {
       const validStatus = ["ready_for_development", "in_development", "implemented"];
       return {
         id: s.id,
         name: s.name,
         status: (validStatus.includes(s.status) ? s.status : "unknown") as ZeplinScreen["status"],
-        noteCount: s.numberOfNotes ?? 0,
+        noteCount: s.number_of_notes ?? s.numberOfNotes ?? 0,
         updatedAt: s.updatedAt ?? (s.updated ? new Date(s.updated * 1000).toISOString() : new Date().toISOString()),
-        imageUrl: s.image?.originalUrl,
+        imageUrl: s.image?.originalUrl ?? s.image?.original_url,
       };
     });
   } catch (err) {
     console.warn(`[zeplin] getZeplinProjectScreens failed for ${projectId}:`, err instanceof Error ? err.message : err);
-    return DEMO_SCREENS;
+    return isConfiguredDemoToken(accessToken) ? DEMO_SCREENS : [];
+  }
+}
+
+export async function getZeplinScreenNotes(
+  projectId: string,
+  screenId: string,
+  accessToken: string
+): Promise<ZPScreenNote[]> {
+  try {
+    return await zeplinGet<ZPScreenNote[]>(
+      `/projects/${projectId}/screens/${screenId}/notes`,
+      accessToken
+    );
+  } catch (err) {
+    console.warn(`[zeplin] getZeplinScreenNotes failed for ${screenId}:`, err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+export async function getZeplinScreenAnnotations(
+  projectId: string,
+  screenId: string,
+  accessToken: string
+): Promise<ZPScreenAnnotation[]> {
+  try {
+    return await zeplinGet<ZPScreenAnnotation[]>(
+      `/projects/${projectId}/screens/${screenId}/annotations`,
+      accessToken
+    );
+  } catch (err) {
+    console.warn(`[zeplin] getZeplinScreenAnnotations failed for ${screenId}:`, err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+export async function getZeplinScreenVersions(
+  projectId: string,
+  screenId: string,
+  accessToken: string
+): Promise<ZPScreenVersionSummary[]> {
+  try {
+    return await zeplinGet<ZPScreenVersionSummary[]>(
+      `/projects/${projectId}/screens/${screenId}/versions`,
+      accessToken
+    );
+  } catch (err) {
+    console.warn(`[zeplin] getZeplinScreenVersions failed for ${screenId}:`, err instanceof Error ? err.message : err);
+    return [];
   }
 }
 
@@ -301,11 +413,11 @@ export async function getZeplinProjectTokens(
   accessToken: string
 ): Promise<ZeplinDesignToken[]> {
   try {
-    const data = await zeplinGet<{ designTokens?: ZPDesignToken[] }>(
+    const data = await zeplinGet<ZPDesignToken[] | { designTokens?: ZPDesignToken[] }>(
       `/projects/${projectId}/designtokens`,
       accessToken
     );
-    const tokens = data.designTokens ?? [];
+    const tokens = asArray<ZPDesignToken>(data, "designTokens");
     if (tokens.length > 0) {
       return tokens.map((t) => ({
         name: t.name,
@@ -318,7 +430,9 @@ export async function getZeplinProjectTokens(
     // Fall back to individual endpoints
     return [];
   } catch (err) {
-    console.warn(`[zeplin] getZeplinProjectTokens failed for ${projectId}:`, err instanceof Error ? err.message : err);
+    if (!isNotFoundError(err)) {
+      console.warn(`[zeplin] getZeplinProjectTokens failed for ${projectId}:`, err instanceof Error ? err.message : err);
+    }
     return [];
   }
 }
@@ -331,11 +445,11 @@ async function getZeplinProjectColors(
   accessToken: string
 ): Promise<ZeplinColor[]> {
   try {
-    const data = await zeplinGet<{ colors?: ZPColor[] }>(
+    const data = await zeplinGet<ZPColor[] | { colors?: ZPColor[] }>(
       `/projects/${projectId}/colors`,
       accessToken
     );
-    return (data.colors ?? []).map((c) => ({
+    return asArray<ZPColor>(data, "colors").map((c) => ({
       name: c.name ?? "Unnamed Color",
       r: Math.round(c.r * 255),
       g: Math.round(c.g * 255),
@@ -356,18 +470,20 @@ async function getZeplinProjectTextStyles(
   accessToken: string
 ): Promise<ZeplinTextStyle[]> {
   try {
-    const data = await zeplinGet<{ textStyles?: ZPTextStyle[] }>(
+    const data = await zeplinGet<ZPTextStyle[] | { textStyles?: ZPTextStyle[] }>(
       `/projects/${projectId}/textstyles`,
       accessToken
     );
-    return (data.textStyles ?? []).map((s) => ({
+    return asArray<ZPTextStyle>(data, "textStyles").map((s) => ({
       name: s.name,
       fontFamily: s.fontFamily,
       fontSize: s.fontSize,
       fontWeight: s.fontWeight,
     }));
   } catch (err) {
-    console.warn(`[zeplin] getZeplinProjectTextStyles failed for ${projectId}:`, err instanceof Error ? err.message : err);
+    if (!isNotFoundError(err)) {
+      console.warn(`[zeplin] getZeplinProjectTextStyles failed for ${projectId}:`, err instanceof Error ? err.message : err);
+    }
     return [];
   }
 }
@@ -381,7 +497,18 @@ export async function getZeplinAllDesignTokens(
 ): Promise<ZeplinDesignTokenSummary> {
   try {
     const projects = await getZeplinProjects(accessToken);
-    if (!projects.length) return DEMO_TOKEN_SUMMARY;
+    if (!projects.length) {
+      return isConfiguredDemoToken(accessToken)
+        ? DEMO_TOKEN_SUMMARY
+        : {
+            colorCount: 0,
+            textStyleCount: 0,
+            tokenCount: 0,
+            projectNames: [],
+            colors: [],
+            textStyles: [],
+          };
+    }
 
     const topProjects = projects.slice(0, 3);
     const projectNames = topProjects.map((p) => p.name);
@@ -410,7 +537,16 @@ export async function getZeplinAllDesignTokens(
     });
 
     if (allColors.length === 0 && allTextStyles.length === 0) {
-      return DEMO_TOKEN_SUMMARY;
+      return isConfiguredDemoToken(accessToken)
+        ? DEMO_TOKEN_SUMMARY
+        : {
+            colorCount: 0,
+            textStyleCount: 0,
+            tokenCount: totalTokenCount,
+            projectNames,
+            colors: [],
+            textStyles: [],
+          };
     }
 
     return {
@@ -422,8 +558,17 @@ export async function getZeplinAllDesignTokens(
       textStyles: allTextStyles.slice(0, 12),
     };
   } catch (err) {
-    console.warn("[zeplin] getZeplinAllDesignTokens failed (using demo):", err instanceof Error ? err.message : err);
-    return DEMO_TOKEN_SUMMARY;
+    console.warn("[zeplin] getZeplinAllDesignTokens failed:", err instanceof Error ? err.message : err);
+    return isConfiguredDemoToken(accessToken)
+      ? DEMO_TOKEN_SUMMARY
+      : {
+          colorCount: 0,
+          textStyleCount: 0,
+          tokenCount: 0,
+          projectNames: [],
+          colors: [],
+          textStyles: [],
+        };
   }
 }
 
@@ -442,25 +587,31 @@ export async function getZeplinStyleguideStats(
   };
 
   try {
-    const data = await zeplinGet<{
-      components: ZPComponent[];
+    const data = await zeplinGet<ZPComponent[] | {
+      components?: ZPComponent[];
       updatedAt?: string;
     }>(`/styleguides/${styleguideId}/components`, accessToken);
 
-    const components = data.components ?? [];
+    const components = asArray<ZPComponent>(data, "components");
     const now = Date.now();
     const STALE_DAYS = 30;
 
     const outdated = components.filter((c) => {
-      if (!c.updatedAt) return true;
-      const ageDays = (now - new Date(c.updatedAt).getTime()) / (1000 * 60 * 60 * 24);
+      const updatedAt = c.updatedAt ?? (c.updated ? new Date(c.updated * 1000).toISOString() : null);
+      if (!updatedAt) return true;
+      const ageDays = (now - new Date(updatedAt).getTime()) / (1000 * 60 * 60 * 24);
       return ageDays > STALE_DAYS;
     });
 
     return {
       totalComponents: components.length,
       outdatedComponents: outdated.length,
-      lastSyncedAt: data.updatedAt ?? new Date().toISOString(),
+      lastSyncedAt:
+        (!Array.isArray(data) ? data.updatedAt : undefined) ??
+        components
+          .map((c) => c.updatedAt ?? (c.updated ? new Date(c.updated * 1000).toISOString() : null))
+          .find((value): value is string => Boolean(value)) ??
+        new Date().toISOString(),
       coveragePercent: components.length > 0
         ? Math.round(((components.length - outdated.length) / components.length) * 100)
         : 0,
@@ -478,17 +629,17 @@ export async function getZeplinStyleguideStatsFirst(
   accessToken: string
 ): Promise<ZeplinComponentStats | null> {
   try {
-    const data = await zeplinGet<{ styleguides: ZPStyleguide[] }>(
+    const data = await zeplinGet<ZPStyleguide[] | { styleguides?: ZPStyleguide[] }>(
       "/styleguides",
       accessToken
     );
-    const styleguides = data.styleguides ?? [];
-    if (!styleguides.length) return DEMO_STYLEGUIDE_STATS;
+    const styleguides = asArray<ZPStyleguide>(data, "styleguides");
+    if (!styleguides.length) return isConfiguredDemoToken(accessToken) ? DEMO_STYLEGUIDE_STATS : null;
 
     return getZeplinStyleguideStats(styleguides[0].id, accessToken);
   } catch (err) {
-    console.warn("[zeplin] getZeplinStyleguideStatsFirst failed (using demo fallback data):", err instanceof Error ? err.message : err);
-    return DEMO_STYLEGUIDE_STATS;
+    console.warn("[zeplin] getZeplinStyleguideStatsFirst failed:", err instanceof Error ? err.message : err);
+    return isConfiguredDemoToken(accessToken) ? DEMO_STYLEGUIDE_STATS : null;
   }
 }
 

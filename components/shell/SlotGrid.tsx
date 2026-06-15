@@ -5,6 +5,7 @@ import { useLayoutStore } from "@/store/layoutStore";
 import { PrimitiveRenderer } from "./PrimitiveRenderer";
 import { AgentOverlay } from "./AgentOverlay";
 import type { SlotName, PrimitiveConfig } from "@/types";
+import { PRIMITIVES_REGISTRY } from "@/lib/agent/nodes/primitives-registry";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -16,6 +17,21 @@ const ROLE_ACCENT: Record<string, string> = {
 };
 
 const SLOT_LABEL = "text-[9px] font-medium uppercase tracking-[0.15em] mb-1.5 opacity-40";
+
+function topBarWidthClass(config: PrimitiveConfig): string {
+  switch (config.primitive) {
+    case "KPICard":
+      return "lg:flex-[0.8]";
+    case "TimeTrackingWidget":
+    case "AssetLibraryStatus":
+    case "DesignSystemCoverageWidget":
+      return "lg:flex-[1.05]";
+    case "InAppCustomFieldsSummary":
+      return "lg:flex-[1.35]";
+    default:
+      return "lg:flex-1";
+  }
+}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -285,12 +301,12 @@ export function SlotGrid() {
           {slots["top-bar"].length > 0 && (
             <p className={`${SLOT_LABEL} ${accentText}`}>Overview</p>
           )}
-          <div className="flex items-stretch">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
             <HDrop slot="top-bar" index={0} active={!!dragging} onDrop={handleDrop} />
             {slots["top-bar"].map((config, i) => (
               <div
                 key={`top-${i}`}
-                className={`flex-1 min-w-0 ${config.status === "clearing" ? "slot-clearing" : `slot-anim-top-${Math.min(i, 2)}`}`}
+                className={`min-w-0 ${topBarWidthClass(config)} ${config.status === "clearing" ? "slot-clearing" : `slot-anim-top-${Math.min(i, 2)}`}`}
               >
                 <DCard
                   slot="top-bar" index={i} config={config}
@@ -328,6 +344,37 @@ export function SlotGrid() {
           <VDrop slot="main-panel" index={0} active={!!dragging} onDrop={handleDrop} />
           {slots["main-panel"].length === 0 && dragging ? (
             <EmptyDropTarget slot="main-panel" onDrop={handleDrop} />
+          ) : slots["main-panel"].length >= 2 ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+              {slots["main-panel"].map((config, i) => {
+                const getColSpan = (cfg: PrimitiveConfig) => {
+                  if (cfg.span === "full") return "lg:col-span-2";
+                  if (cfg.span === "half") return "lg:col-span-1";
+                  const metadata = PRIMITIVES_REGISTRY.find((p) => p.name === cfg.primitive);
+                  if (metadata?.size === "large") return "lg:col-span-2";
+                  return "lg:col-span-1";
+                };
+
+                return (
+                  <div
+                    key={`main-${i}`}
+                    className={`${config.status === "clearing" ? "slot-clearing" : ""} flex flex-col ${getColSpan(config)}`}
+                  >
+                    <DCard
+                      slot="main-panel"
+                      index={i}
+                      config={config}
+                      height={cardHeights[`main-panel-${config.primitive}-${i}`]}
+                      isDragging={isDraggingCard("main-panel", i)}
+                      onDragStart={setDragging}
+                      onDragEnd={() => setDragging(null)}
+                      onHeightChange={updateHeight}
+                    />
+                    <VDrop slot="main-panel" index={i + 1} active={!!dragging} onDrop={handleDrop} />
+                  </div>
+                );
+              })}
+            </div>
           ) : (
             slots["main-panel"].map((config, i) => (
               <div key={`main-${i}`} className={config.status === "clearing" ? "slot-clearing" : ""}>

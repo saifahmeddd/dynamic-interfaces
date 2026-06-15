@@ -14,7 +14,7 @@
  */
 
 import type { AgentState } from "@/lib/agent/graph";
-import { createAdminClient } from "@/lib/supabase/server";
+import { resolveIntegrationToken } from "@/lib/connectors/integrations";
 import {
   getFigmaRecentFiles,
   getFigmaAllUnresolvedComments,
@@ -56,51 +56,15 @@ import {
   getCTORenderSnapshot,
 } from "@/lib/connectors/render";
 import { getNotionToken, getOKRs } from "@/lib/connectors/notion";
-import type { IntentProfile, MCPProvider, Role } from "@/types";
-
-// ─── Token resolution ──────────────────────────────────────────────────────────
-
-async function resolveToken(
-  userId: string,
-  provider: MCPProvider,
-  demoFallback: string | null
-): Promise<string | null> {
-  try {
-    type SupabaseClient = Awaited<ReturnType<typeof createAdminClient>>;
-    let supabase: SupabaseClient;
-    try {
-      supabase = await createAdminClient();
-    } catch {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
-      if (supabaseUrl && supabaseSecretKey) {
-        const { createClient } = await import("@supabase/supabase-js");
-        supabase = createClient(supabaseUrl, supabaseSecretKey) as SupabaseClient;
-      } else {
-        return demoFallback;
-      }
-    }
-
-    const { data, error } = await supabase
-      .from("mcp_integrations")
-      .select("access_token")
-      .eq("user_id", userId)
-      .eq("provider", provider)
-      .maybeSingle();
-
-    if (error || !data) return demoFallback;
-    return (data as { access_token: string }).access_token;
-  } catch {
-    return demoFallback;
-  }
-}
+import type { IntentProfile, Role } from "@/types";
 
 // ─── PM context profiler ───────────────────────────────────────────────────────
 
 async function buildPMIntentProfile(
-  userId: string
+  userId: string,
+  workspaceId: string | null
 ): Promise<{ intentProfile: IntentProfile; tokens: Record<string, string | null> }> {
-  const clickupToken = await resolveToken(
+  const clickupToken = await resolveIntegrationToken(
     userId,
     "clickup",
     getClickUpDemoToken()
@@ -108,7 +72,66 @@ async function buildPMIntentProfile(
 
   const contextSignals: Record<string, unknown> = {
     clickupConnected: Boolean(clickupToken),
+    inAppConnected: false,
   };
+
+  if (workspaceId) {
+    try {
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      const supabase = await createAdminClient();
+
+      const [projectsRes, sprintsRes, epicsRes, tasksRes, pagesRes, notificationsRes] = await Promise.all([
+        supabase.from("projects").select("id, name").eq("workspace_id", workspaceId),
+        supabase.from("sprints").select("id").eq("workspace_id", workspaceId),
+        supabase.from("epics").select("id, progress, status").eq("workspace_id", workspaceId),
+        supabase.from("tasks").select("id, status, priority, due_date").eq("workspace_id", workspaceId),
+        supabase.from("pages").select("id").eq("workspace_id", workspaceId),
+        supabase.from("notifications").select("id").eq("workspace_id", workspaceId).eq("read", false)
+      ]);
+
+      contextSignals.inAppConnected = true;
+
+      if (projectsRes.data) {
+        contextSignals.inAppProjectsCount = projectsRes.data.length;
+        contextSignals.inAppProjectNames = projectsRes.data.map((p: any) => p.name);
+      }
+
+      if (sprintsRes.data) {
+        contextSignals.inAppSprintsCount = sprintsRes.data.length;
+      }
+
+      if (epicsRes.data) {
+        contextSignals.inAppEpicsCount = epicsRes.data.length;
+        const activeEpics = epicsRes.data.filter((epic: any) => epic.status !== "completed" && epic.status !== "cancelled");
+        contextSignals.inAppActiveEpicsCount = activeEpics.length;
+        contextSignals.inAppAvgEpicProgress = activeEpics.length > 0
+          ? Math.round(activeEpics.reduce((sum: number, epic: any) => sum + (epic.progress ?? 0), 0) / activeEpics.length)
+          : 0;
+      }
+
+      if (tasksRes.data) {
+        const tasks = tasksRes.data;
+        contextSignals.inAppTasksCount = tasks.length;
+        contextSignals.inAppUrgentTasks = tasks.filter((t: any) => t.priority === "urgent").length;
+        contextSignals.inAppHighPriorityTasks = tasks.filter((t: any) => t.priority === "high" || t.priority === "urgent").length;
+        contextSignals.inAppInProgressTasks = tasks.filter((t: any) => t.status === "in_progress").length;
+        contextSignals.inAppBlockedTasks = tasks.filter((t: any) => t.status === "blocked" || t.status === "waiting").length;
+
+        const now = new Date().toISOString();
+        contextSignals.inAppOverdueTasks = tasks.filter((t: any) => t.due_date && t.status !== "done" && t.status !== "cancelled" && t.due_date < now).length;
+      }
+
+      if (pagesRes.data) {
+        contextSignals.inAppPagesCount = pagesRes.data.length;
+      }
+
+      if (notificationsRes.data) {
+        contextSignals.inAppNotificationsCount = notificationsRes.data.length;
+      }
+    } catch (err) {
+      console.warn("[roleProfiler] Failed to query inApp signals:", err);
+    }
+  }
 
   if (clickupToken) {
     const [tasksResult, sprintResult, spacesResult, blockersResult] =
@@ -221,19 +244,23 @@ async function buildPMIntentProfile(
 
 // ─── Designer context profiler ─────────────────────────────────────────────────
 
-async function buildDesignerIntentProfile(userId: string): Promise<{
+async function buildDesignerIntentProfile(
+  userId: string,
+  workspaceId: string | null
+): Promise<{
   intentProfile: IntentProfile;
   tokens: Record<string, string | null>;
 }> {
   const [figmaToken, zeplinToken] = await Promise.all([
-    resolveToken(userId, "figma", getFigmaDemoToken()),
-    resolveToken(userId, "zeplin", getZeplinDemoToken()),
+    resolveIntegrationToken(userId, "figma", getFigmaDemoToken()),
+    resolveIntegrationToken(userId, "zeplin", getZeplinDemoToken()),
   ]);
 
   const contextSignals: Record<string, unknown> = {
     figmaConnected: Boolean(figmaToken),
     zeplinConnected: Boolean(zeplinToken),
   };
+  void workspaceId;
 
   const connectorCalls: Promise<void>[] = [];
 
@@ -658,12 +685,12 @@ export async function roleProfilerNode(
 
   try {
     if (role === "pm") {
-      const { intentProfile, tokens } = await buildPMIntentProfile(userId);
+      const { intentProfile, tokens } = await buildPMIntentProfile(userId, state.workspaceId);
       return { intentProfile: mergePreserved(intentProfile), tokens };
     }
 
     if (role === "designer") {
-      const { intentProfile, tokens } = await buildDesignerIntentProfile(userId);
+      const { intentProfile, tokens } = await buildDesignerIntentProfile(userId, state.workspaceId);
       return { intentProfile: mergePreserved(intentProfile), tokens };
     }
 

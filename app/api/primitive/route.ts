@@ -10,6 +10,10 @@
 
 import { NextRequest } from "next/server";
 import { fetchDataForPrimitive } from "@/lib/agent/nodes/dataHydrator";
+import { resolveIntegrationToken } from "@/lib/connectors/integrations";
+import { getFigmaDemoToken } from "@/lib/connectors/figma";
+import { getZeplinDemoToken } from "@/lib/connectors/zeplin";
+import { getClickUpDemoToken } from "@/lib/connectors/clickup";
 import type { PrimitiveName } from "@/types";
 
 export const runtime = "nodejs";
@@ -29,10 +33,17 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const userId = body.userId ?? "demo-user";
+    const [figma, clickup, zeplin] = await Promise.all([
+      resolveIntegrationToken(userId, "figma", getFigmaDemoToken()),
+      resolveIntegrationToken(userId, "clickup", getClickUpDemoToken()),
+      resolveIntegrationToken(userId, "zeplin", getZeplinDemoToken()),
+    ]);
+
     const data = await fetchDataForPrimitive(primitive, {
-      figma: process.env.FIGMA_ACCESS_TOKEN ?? null,
-      clickup: process.env.CLICKUP_ACCESS_TOKEN ?? null,
-      zeplin: process.env.ZEPLIN_ACCESS_TOKEN ?? null,
+      figma,
+      clickup,
+      zeplin,
       github: process.env.GITHUB_TOKEN ?? null,
       linear: process.env.LINEAR_API_KEY ?? null,
       sentry: process.env.SENTRY_AUTH_TOKEN ?? null,

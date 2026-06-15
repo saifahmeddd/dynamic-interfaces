@@ -32,7 +32,15 @@ type PMPrimitiveName =
   | "SprintListView"
   | "BlockerFeed"
   | "TimeTrackingWidget"
-  | "TagDistributionChart";
+  | "TagDistributionChart"
+  // In-App PM new:
+  | "InAppProjectOverview"
+  | "InAppEpicTracker"
+  | "InAppSprintPlanner"
+  | "InAppTaskMetrics"
+  | "InAppWikiTree"
+  | "InAppActivityFeed"
+  | "InAppCustomFieldsSummary";
 
 /** Designer-specific primitives */
 type DesignerPrimitiveName =
@@ -45,7 +53,15 @@ type DesignerPrimitiveName =
   | "DesignTokenGrid"
   | "ComponentLibraryStatus"
   | "TypographyScale"
-  | "ZeplinScreenList";
+  | "ZeplinScreenList"
+  // Designer new:
+  | "FigmaCollaboratorsPanel"
+  | "FigmaVersionHistory"
+  | "FigmaPageNavigator"
+  | "ZeplinScreenGrid"
+  | "ZeplinActivityFeed"
+  | "DesignHandoffChecklist"
+  | "DesignSystemCoverageWidget";
 
 /** Engineer primitives */
 type EngineerPrimitiveName =
@@ -94,6 +110,7 @@ export interface PrimitiveConfig {
   status: PrimitiveStatus;
   data?: unknown;
   fetchedAt?: number;
+  span?: "full" | "half";
 }
 
 export interface LayoutSpec {

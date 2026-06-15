@@ -26,7 +26,7 @@
 import { NextRequest } from "next/server";
 import { compiledChatAgent } from "@/lib/agent/chatGraph";
 import type { Role, SlotName, PrimitiveConfig } from "@/types";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { getGitHubToken } from "@/lib/connectors/github";
 import { getLinearToken } from "@/lib/connectors/linear";
 import { getSentryToken } from "@/lib/connectors/sentry";
@@ -42,6 +42,7 @@ export async function POST(request: NextRequest) {
     role?: string;
     currentSlots?: Record<SlotName, PrimitiveConfig[]>;
     userId?: string;
+    workspaceId?: string;
   } = {};
 
   try {
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
 
   const role = body.role as Role | undefined;
   const userId = body.userId ?? "demo-user";
+  let workspaceId = body.workspaceId ?? null;
   const messages = body.messages ?? [];
   const currentSlots = body.currentSlots ?? {
     "top-bar": [],
@@ -85,7 +87,7 @@ export async function POST(request: NextRequest) {
   };
 
   try {
-    const supabase = await createClient();
+    const supabase = await createAdminClient();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data } = await (supabase as any)
       .from("mcp_integrations")
@@ -95,6 +97,24 @@ export async function POST(request: NextRequest) {
     if (data) {
       for (const row of data as { provider: string; access_token: string }[]) {
         tokens[row.provider] = row.access_token;
+      }
+    }
+
+    if (!workspaceId) {
+      const { data: ws } = await (supabase as any)
+        .from("workspaces")
+        .select("id")
+        .eq("slug", "halyo")
+        .maybeSingle();
+      if (ws) {
+        workspaceId = ws.id;
+      } else {
+        const { data: firstWs } = await (supabase as any)
+          .from("workspaces")
+          .select("id")
+          .limit(1)
+          .maybeSingle();
+        if (firstWs) workspaceId = firstWs.id;
       }
     }
   } catch (err) {
@@ -134,6 +154,7 @@ export async function POST(request: NextRequest) {
         messages,
         currentSlots,
         tokens,
+        workspaceId,
         streamWriter: emit,
       });
     } catch (err) {

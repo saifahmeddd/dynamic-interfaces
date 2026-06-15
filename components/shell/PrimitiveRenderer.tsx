@@ -25,6 +25,13 @@ import { SprintListView } from "@/components/primitives/pm/SprintListView";
 import { BlockerFeed } from "@/components/primitives/pm/BlockerFeed";
 import { TimeTrackingWidget } from "@/components/primitives/pm/TimeTrackingWidget";
 import { TagDistributionChart } from "@/components/primitives/pm/TagDistributionChart";
+import { InAppProjectOverview } from "@/components/primitives/pm/InAppProjectOverview";
+import { InAppEpicTracker } from "@/components/primitives/pm/InAppEpicTracker";
+import { InAppSprintPlanner } from "@/components/primitives/pm/InAppSprintPlanner";
+import { InAppTaskMetrics } from "@/components/primitives/pm/InAppTaskMetrics";
+import { InAppWikiTree } from "@/components/primitives/pm/InAppWikiTree";
+import { InAppActivityFeed } from "@/components/primitives/pm/InAppActivityFeed";
+import { InAppCustomFieldsSummary } from "@/components/primitives/pm/InAppCustomFieldsSummary";
 
 // ── Designer Primitives ────────────────────────────────────────────────────────
 import { FigmaFileList } from "@/components/primitives/designer/FigmaFileList";
@@ -37,6 +44,13 @@ import { DesignTokenGrid } from "@/components/primitives/designer/DesignTokenGri
 import { ComponentLibraryStatus } from "@/components/primitives/designer/ComponentLibraryStatus";
 import { TypographyScale } from "@/components/primitives/designer/TypographyScale";
 import { ZeplinScreenList } from "@/components/primitives/designer/ZeplinScreenList";
+import { FigmaCollaboratorsPanel } from "@/components/primitives/designer/FigmaCollaboratorsPanel";
+import { FigmaVersionHistory } from "@/components/primitives/designer/FigmaVersionHistory";
+import { FigmaPageNavigator } from "@/components/primitives/designer/FigmaPageNavigator";
+import { ZeplinScreenGrid } from "@/components/primitives/designer/ZeplinScreenGrid";
+import { ZeplinActivityFeed } from "@/components/primitives/designer/ZeplinActivityFeed";
+import { DesignHandoffChecklist } from "@/components/primitives/designer/DesignHandoffChecklist";
+import { DesignSystemCoverageWidget } from "@/components/primitives/designer/DesignSystemCoverageWidget";
 
 // ── Shared Primitives ──────────────────────────────────────────────────────────
 import { KPICard } from "@/components/primitives/shared/KPICard";
@@ -87,6 +101,13 @@ const COMPONENT_MAP: Record<string, React.ComponentType<any>> = {
   BlockerFeed,
   TimeTrackingWidget,
   TagDistributionChart,
+  InAppProjectOverview,
+  InAppEpicTracker,
+  InAppSprintPlanner,
+  InAppTaskMetrics,
+  InAppWikiTree,
+  InAppActivityFeed,
+  InAppCustomFieldsSummary,
   // Designer — existing
   FigmaFileList,
   DesignHandoffStatus,
@@ -98,6 +119,13 @@ const COMPONENT_MAP: Record<string, React.ComponentType<any>> = {
   ComponentLibraryStatus,
   TypographyScale,
   ZeplinScreenList,
+  FigmaCollaboratorsPanel,
+  FigmaVersionHistory,
+  FigmaPageNavigator,
+  ZeplinScreenGrid,
+  ZeplinActivityFeed,
+  DesignHandoffChecklist,
+  DesignSystemCoverageWidget,
   // Shared
   KPICard,
   // Engineer
@@ -284,6 +312,11 @@ const LARGE_PRIMITIVES = new Set([
   "MilestoneTrackerPanel",
   "ProductionHealthPanel",
   "EngineeringHealthScore",
+  // In-App PM & Designer new large
+  "InAppProjectOverview",
+  "InAppEpicTracker",
+  "InAppSprintPlanner",
+  "ZeplinScreenGrid",
 ]);
 
 function LoadingSkeleton({ primitiveName }: { primitiveName: string }) {

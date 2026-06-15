@@ -20,7 +20,8 @@ interface UseAgentStreamResult {
     role: Role,
     userId?: string,
     userPrompt?: string,
-    currentLayout?: Record<SlotName, PrimitiveConfig[]>
+    currentLayout?: Record<SlotName, PrimitiveConfig[]>,
+    workspaceId?: string | null
   ) => void;
   isRunning: boolean;
   error: string | null;
@@ -42,7 +43,8 @@ export function useAgentStream(): UseAgentStreamResult {
       role: Role,
       userId = "demo-user",
       userPrompt?: string,
-      currentLayout?: Record<SlotName, PrimitiveConfig[]>
+      currentLayout?: Record<SlotName, PrimitiveConfig[]>,
+      workspaceId?: string | null
     ) => {
       // Cancel any in-flight request
       abortRef.current?.abort();
@@ -64,7 +66,7 @@ export function useAgentStream(): UseAgentStreamResult {
           const response = await fetch("/api/agent", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ role, userId, userPrompt, currentLayout }),
+            body: JSON.stringify({ role, userId, userPrompt, currentLayout, workspaceId }),
             signal: abortRef.current!.signal,
           });
 
