@@ -8,6 +8,7 @@ import { getWorkspace } from '@/lib/pm/workspaces';
 import { getProjects } from '@/lib/pm/projects';
 import { getSprints, createSprint, updateSprint, deleteSprint } from '@/lib/pm/sprints';
 import { getTasks, updateTask } from '@/lib/pm/tasks';
+import { TimerReset, Plus } from 'lucide-react';
 import { PMSidebar } from '@/components/pm/layout/PMSidebar';
 import { PMTopbar } from '@/components/pm/layout/PMTopbar';
 
@@ -156,7 +157,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
           onClick={() => setShowModal(true)}
           className="h-8 px-3 bg-textprimary hover:bg-textprimary/90 text-background text-xs font-semibold rounded-lg flex items-center justify-center transition-all active:scale-[0.98]"
         >
-          ⊕ Create Sprint
+          <Plus className="mr-2 h-3.5 w-3.5" /> Create Sprint
         </button>
       </div>
 
@@ -165,7 +166,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
         <div className="lg:col-span-2 space-y-4">
           {sprints.length === 0 ? (
             <div className="border border-dashed border-border rounded-xl p-12 text-center bg-surface/30">
-              <span className="text-2xl text-textmuted block mb-2">⏱</span>
+              <TimerReset className="mx-auto mb-2 h-6 w-6 text-textmuted" />
               <p className="text-sm font-semibold text-textprimary">No sprints scheduled</p>
               <p className="text-xs text-textmuted mt-1 max-w-xs mx-auto">
                 Create a sprint cycle and plan dates to assign backlog issues.

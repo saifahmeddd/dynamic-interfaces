@@ -14,9 +14,12 @@
  * - Auto-scroll to bottom on new messages
  */
 
+"use client";
+
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useLayoutStore } from "@/store/layoutStore";
 import { useChatStream } from "@/hooks/useChatStream";
+import { ArrowUp, Bot, MessageSquare, Sparkles, X } from "lucide-react";
 
 interface ChatPanelProps {
   isOpen: boolean;
@@ -32,12 +35,10 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, isStreaming]);
 
-  // Focus input when panel opens
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 300);
@@ -80,228 +81,128 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
       : "Ask me anything...";
 
   return (
-    <>
-      {/* Chat Panel */}
-      <div
-        className="fixed top-0 right-0 z-50 h-screen flex flex-col"
-        style={{
-          width: "380px",
-          transform: isOpen ? "translateX(0)" : "translateX(100%)",
-          transition: "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-          background: "rgba(19, 19, 26, 0.97)",
-          borderLeft: "1px solid var(--border)",
-          boxShadow: isOpen ? "-20px 0 60px rgba(0,0,0,0.5)" : "none",
-        }}
-        role="dialog"
-        aria-label="Dashboard chat assistant"
-        aria-modal="true"
-      >
-        {/* Header */}
-        <div
-          className="flex items-center justify-between px-5 py-4"
-          style={{ borderBottom: "1px solid var(--border)" }}
+    <div
+      className={`surface-panel fixed right-0 top-0 z-50 flex h-screen w-95 flex-col border-y-0 border-r-0 border-l border-border/80 bg-surface/95 transition-transform duration-300 ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+      role="dialog"
+      aria-label="Dashboard chat assistant"
+      aria-modal="true"
+    >
+      <div className="flex items-center justify-between border-b border-border/80 px-5 py-4">
+        <div className="flex items-center gap-3">
+          <div className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold ${role === "pm" ? "border-pm/30 bg-pm/15 text-pm" : role === "designer" ? "border-designer/30 bg-designer/15 text-designer" : "border-border/80 bg-surface/70 text-textprimary"}`}>
+            <Sparkles className="h-3.5 w-3.5" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-textprimary">Dashboard Assistant</p>
+            <p className="text-xs capitalize text-textmuted">
+              {role} mode · {isStreaming ? <span style={{ color: "var(--success)" }}>thinking...</span> : "ready"}
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="chat-panel-close-btn"
+          onClick={onClose}
+          className="flex h-7 w-7 items-center justify-center rounded-lg border border-border/80 text-textmuted transition-colors hover:border-border hover:text-textprimary"
+          aria-label="Close chat panel"
         >
-          <div className="flex items-center gap-3">
-            <div
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold"
-              style={{
-                background:
-                  role === "pm"
-                    ? "rgba(59,130,246,0.2)"
-                    : role === "designer"
-                    ? "rgba(139,92,246,0.2)"
-                    : "rgba(248,248,255,0.1)",
-                border:
-                  role === "pm"
-                    ? "1px solid rgba(59,130,246,0.4)"
-                    : role === "designer"
-                    ? "1px solid rgba(139,92,246,0.4)"
-                    : "1px solid var(--border)",
-              }}
-            >
-              ✦
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        {chatMessages.length === 0 && (
+          <div className="flex h-full flex-col items-center justify-center gap-4 py-8 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border/80 bg-background/40 text-2xl">
+              <MessageSquare className="h-7 w-7 text-textmuted" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-textprimary">
-                Dashboard Assistant
-              </p>
-              <p className="text-xs text-textmuted capitalize">
-                {role} mode ·{" "}
-                {isStreaming ? (
-                  <span style={{ color: "var(--success)" }}>thinking...</span>
-                ) : (
-                  "ready"
-                )}
+              <p className="mb-1 text-sm font-medium text-textprimary">Customize your dashboard</p>
+              <p className="max-w-60 text-xs leading-relaxed text-textmuted">
+                Ask to add or remove components, or ask questions about your current view.
               </p>
             </div>
+            <div className="mt-2 w-full space-y-2">
+              {getSuggestions(role).map((s, i) => (
+                <button
+                  key={i}
+                  id={`chat-suggestion-${i}`}
+                  onClick={() => {
+                    setInput(s);
+                    inputRef.current?.focus();
+                  }}
+                  className="w-full rounded-lg border border-border/80 bg-background/30 px-3 py-2 text-left text-xs text-textmuted transition-colors hover:border-border hover:bg-background/45 hover:text-textprimary"
+                >
+                  &ldquo;{s}&rdquo;
+                </button>
+              ))}
+            </div>
           </div>
+        )}
+
+        {chatMessages.map((msg, i) => (
+          <MessageBubble
+            key={i}
+            role={msg.role}
+            content={msg.content}
+            roleAccentClass={roleAccentClass}
+            isLatest={i === chatMessages.length - 1}
+          />
+        ))}
+
+        {isStreaming && (
+          <div className="flex items-start gap-2">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/80 bg-background/40 text-xs">
+              <Bot className="h-3 w-3" />
+            </div>
+            <div className="rounded-xl rounded-tl-sm border border-border/80 bg-background/35 px-3 py-2.5">
+              <TypingIndicator />
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      <div className="border-t border-border/80 px-4 pb-4 pt-3">
+        <div className="flex items-end gap-2 rounded-2xl border border-border/80 bg-background/40 p-2">
+          <textarea
+            ref={inputRef}
+            id="chat-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholderExamples}
+            disabled={isStreaming}
+            rows={1}
+            className="flex-1 resize-none bg-transparent text-sm leading-relaxed text-textprimary outline-none placeholder:text-textmuted"
+            style={{ maxHeight: "120px", minHeight: "24px" }}
+            aria-label="Chat message input"
+          />
+
           <button
-            id="chat-panel-close-btn"
-            onClick={onClose}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-textmuted hover:text-textprimary transition-colors"
-            style={{ border: "1px solid var(--border)" }}
-            aria-label="Close chat panel"
+            id="chat-send-btn"
+            onClick={handleSend}
+            disabled={isStreaming || !input.trim()}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm transition-all ${
+              !isStreaming && input.trim()
+                ? role === "pm"
+                  ? "bg-pm text-white"
+                  : role === "designer"
+                  ? "bg-designer text-white"
+                  : "bg-textprimary text-background"
+                : "cursor-not-allowed bg-white/8 text-textmuted opacity-50"
+            }`}
+            aria-label="Send message"
           >
-            ✕
+            <ArrowUp className="h-3.5 w-3.5" />
           </button>
         </div>
-
-        {/* Messages area */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-          {chatMessages.length === 0 && (
-            <div className="h-full flex flex-col items-center justify-center gap-4 text-center py-8">
-              <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl"
-                style={{
-                  background: "rgba(248,248,255,0.05)",
-                  border: "1px solid var(--border)",
-                }}
-              >
-                ◈
-              </div>
-              <div>
-                <p className="text-sm font-medium text-textprimary mb-1">
-                  Customize your dashboard
-                </p>
-                <p className="text-xs text-textmuted leading-relaxed max-w-[240px]">
-                  Ask to add or remove components, or ask questions about your
-                  current view.
-                </p>
-              </div>
-              <div className="w-full space-y-2 mt-2">
-                {getSuggestions(role).map((s, i) => (
-                  <button
-                    key={i}
-                    id={`chat-suggestion-${i}`}
-                    onClick={() => {
-                      setInput(s);
-                      inputRef.current?.focus();
-                    }}
-                    className="w-full text-left px-3 py-2 rounded-lg text-xs text-textmuted hover:text-textprimary transition-all"
-                    style={{
-                      border: "1px solid var(--border)",
-                      background: "rgba(248,248,255,0.02)",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLButtonElement).style.background =
-                        "rgba(248,248,255,0.05)";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLButtonElement).style.background =
-                        "rgba(248,248,255,0.02)";
-                    }}
-                  >
-                    &ldquo;{s}&rdquo;
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {chatMessages.map((msg, i) => (
-            <MessageBubble
-              key={i}
-              role={msg.role}
-              content={msg.content}
-              roleAccentClass={roleAccentClass}
-              isLatest={i === chatMessages.length - 1}
-            />
-          ))}
-
-          {/* Typing indicator */}
-          {isStreaming && (
-            <div className="flex items-start gap-2">
-              <div
-                className="w-6 h-6 rounded-full flex items-center justify-center text-xs flex-shrink-0"
-                style={{
-                  background: "rgba(248,248,255,0.08)",
-                  border: "1px solid var(--border)",
-                }}
-              >
-                ✦
-              </div>
-              <div
-                className="px-3 py-2.5 rounded-xl rounded-tl-sm"
-                style={{
-                  background: "rgba(248,248,255,0.06)",
-                  border: "1px solid var(--border)",
-                }}
-              >
-                <TypingIndicator />
-              </div>
-            </div>
-          )}
-
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input area */}
-        <div
-          className="px-4 pb-4 pt-3"
-          style={{ borderTop: "1px solid var(--border)" }}
-        >
-          <div
-            className="flex gap-2 items-end rounded-xl p-2"
-            style={{
-              background: "rgba(248,248,255,0.04)",
-              border: "1px solid var(--border)",
-              transition: "border-color 0.2s",
-            }}
-            onFocus={() => {}}
-          >
-            <textarea
-              ref={inputRef}
-              id="chat-input"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={placeholderExamples}
-              disabled={isStreaming}
-              rows={1}
-              className="flex-1 bg-transparent text-sm text-textprimary placeholder:text-textmuted resize-none outline-none leading-relaxed"
-              style={{
-                maxHeight: "120px",
-                minHeight: "24px",
-              }}
-              aria-label="Chat message input"
-            />
-            <button
-              id="chat-send-btn"
-              onClick={handleSend}
-              disabled={isStreaming || !input.trim()}
-              className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-all"
-              style={{
-                background:
-                  !isStreaming && input.trim()
-                    ? role === "pm"
-                      ? "var(--pm)"
-                      : role === "designer"
-                      ? "var(--designer)"
-                      : "var(--textprimary)"
-                    : "rgba(248,248,255,0.08)",
-                color:
-                  !isStreaming && input.trim()
-                    ? "#fff"
-                    : "var(--textmuted)",
-                cursor:
-                  !isStreaming && input.trim() ? "pointer" : "not-allowed",
-                opacity: !isStreaming && input.trim() ? 1 : 0.5,
-              }}
-              aria-label="Send message"
-            >
-              ↑
-            </button>
-          </div>
-          <p className="text-xs text-textmuted mt-2 text-center">
-            Enter to send · Shift+Enter for newline
-          </p>
-        </div>
+        <p className="mt-2 text-center text-xs text-textmuted">Enter to send · Shift+Enter for newline</p>
       </div>
-    </>
+    </div>
   );
 }
-
-// ─── Message Bubble ───────────────────────────────────────────────────────────
 
 function MessageBubble({
   role,
@@ -319,78 +220,41 @@ function MessageBubble({
   return (
     <div
       className={`flex items-start gap-2 ${isUser ? "flex-row-reverse" : ""}`}
-      style={{
-        animation: isLatest ? "fadeSlideIn 0.25s ease-out" : "none",
-      }}
+      style={{ animation: isLatest ? "fadeSlideIn 0.25s ease-out" : "none" }}
     >
       {!isUser && (
-        <div
-          className="w-6 h-6 rounded-full flex items-center justify-center text-xs flex-shrink-0 mt-0.5"
-          style={{
-            background: "rgba(248,248,255,0.08)",
-            border: "1px solid var(--border)",
-          }}
-        >
-          ✦
+        <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/80 bg-background/40 text-xs">
+          <Bot className="h-3 w-3" />
         </div>
       )}
+
       <div
-        className={`max-w-[80%] px-3 py-2.5 rounded-xl text-sm leading-relaxed ${
-          isUser
-            ? `rounded-tr-sm border ${roleAccentClass}`
-            : "rounded-tl-sm"
+        className={`max-w-[80%] rounded-xl px-3 py-2.5 text-sm leading-relaxed ${
+          isUser ? `rounded-tr-sm border ${roleAccentClass}` : "rounded-tl-sm border border-border/80 bg-background/35 text-textprimary"
         }`}
-        style={
-          !isUser
-            ? {
-                background: "rgba(248,248,255,0.06)",
-                border: "1px solid var(--border)",
-                color: "var(--textprimary)",
-              }
-            : {}
-        }
         dangerouslySetInnerHTML={{
           __html: content
             .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-            .replace(/\n/g, "<br/>"),
+            .replace(/\n/g, "<br/>")
         }}
       />
     </div>
   );
 }
 
-// ─── Typing Indicator ─────────────────────────────────────────────────────────
-
 function TypingIndicator() {
   return (
-    <>
-      <style>{`
-        @keyframes typingBounce {
-          0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
-          30% { transform: translateY(-4px); opacity: 1; }
-        }
-        @keyframes fadeSlideIn {
-          from { opacity: 0; transform: translateY(6px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-      <div className="flex gap-1 items-center h-4">
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            className="w-1.5 h-1.5 rounded-full"
-            style={{
-              background: "var(--textmuted)",
-              animation: `typingBounce 1.2s ease-in-out ${i * 0.2}s infinite`,
-            }}
-          />
-        ))}
-      </div>
-    </>
+    <div className="flex h-4 items-center gap-1">
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="typing-dot h-1.5 w-1.5 rounded-full bg-textmuted"
+          style={{ animationDelay: `${i * 0.2}s` }}
+        />
+      ))}
+    </div>
   );
 }
-
-// ─── Suggestions ──────────────────────────────────────────────────────────────
 
 function getSuggestions(role: string | null): string[] {
   switch (role) {
@@ -419,10 +283,6 @@ function getSuggestions(role: string | null): string[] {
         "Add milestone tracker",
       ];
     default:
-      return [
-        "Add a component",
-        "Remove a component",
-        "What can you do?",
-      ];
+      return ["Add a component", "Remove a component", "What can you do?"];
   }
 }

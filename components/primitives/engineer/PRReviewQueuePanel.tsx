@@ -9,15 +9,15 @@ interface PRReviewQueuePanelProps {
 }
 
 const CI_DOT_CLS: Record<PRItem["ciStatus"], string> = {
-  passing: "bg-success",
-  failing: "bg-danger animate-pulse",
-  pending: "bg-warning",
+  passing: "bg-border",
+  failing: "bg-border animate-pulse",
+  pending: "bg-border",
 };
 
 const CI_TEXT_CLS: Record<PRItem["ciStatus"], string> = {
-  passing: "text-success",
-  failing: "text-danger",
-  pending: "text-warning",
+  passing: "text-textmuted",
+  failing: "text-textmuted",
+  pending: "text-textmuted",
 };
 
 function waitInfo(isoDate: string): { label: string; cls: string } {
@@ -66,11 +66,11 @@ export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
 
   if (status === "error") {
     return (
-      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
-        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
-          <span className="text-danger text-sm font-bold font-mono">!</span>
+      <div className="rounded-xl border border-border bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-border/30 border border-border/40 flex items-center justify-center">
+          <span className="text-textmuted text-sm font-bold font-mono">!</span>
         </div>
-        <p className="text-xs text-danger font-medium">Failed to load review queue</p>
+        <p className="text-xs text-textmuted font-medium">Failed to load review queue</p>
         <p className="text-[10px] text-textmuted">Check GitHub connector</p>
       </div>
     );
@@ -90,12 +90,10 @@ export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Review Queue</h3>
-          {overdue > 0 && (
-            <p className="text-[10px] text-danger mt-0.5">{overdue} waiting 48h+</p>
-          )}
+          {overdue > 0 && <p className="text-[10px] text-textmuted mt-0.5">{overdue} waiting 48h+</p>}
         </div>
         {prs.length > 0 ? (
-          <span className="text-xs font-mono bg-warning/15 text-warning px-2 py-0.5 rounded-full border border-warning/30 tabular-nums">
+          <span className="text-xs font-mono bg-border/30 text-textmuted px-2 py-0.5 rounded-full border border-border/40 tabular-nums">
             {prs.length} awaiting
           </span>
         ) : (
@@ -105,8 +103,8 @@ export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
 
       {prs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
-          <div className="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center">
-            <span className="text-success text-sm font-bold">✓</span>
+          <div className="w-8 h-8 rounded-full bg-border/30 flex items-center justify-center">
+            <span className="text-textmuted text-sm font-bold">✓</span>
           </div>
           <p className="text-xs text-textmuted">Review queue clear</p>
         </div>
@@ -120,14 +118,14 @@ export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
                 href={pr.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-2.5 rounded-lg border border-warning/20 bg-warning/5 p-2.5 hover:border-warning/40 hover:bg-warning/8 transition-all group"
+                className="flex items-start gap-2.5 rounded-lg border border-border/50 bg-background/60 p-2.5 hover:border-border/80 hover:bg-border/20 transition-all group"
               >
-                <div className="shrink-0 w-6 h-6 rounded bg-warning/10 border border-warning/20 flex items-center justify-center mt-0.5">
-                  <span className="text-[8px] font-mono font-bold text-warning">{repoInitials(pr.repo)}</span>
+                <div className="shrink-0 w-6 h-6 rounded bg-border/30 border border-border/40 flex items-center justify-center mt-0.5">
+                  <span className="text-[8px] font-mono font-bold text-textmuted">{repoInitials(pr.repo)}</span>
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-1">
-                  <p className="text-xs text-textprimary truncate group-hover:text-engineer transition-colors">
+                  <p className="text-xs text-textprimary truncate group-hover:text-textprimary transition-colors">
                     {pr.title}
                   </p>
                   <div className="flex items-center gap-2">

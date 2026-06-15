@@ -356,6 +356,7 @@ export async function fetchDataForPrimitive(
           branch: svc.branch ?? "main",
           deployedAt: svc.latestDeploy?.createdAt ?? svc.latestDeploy?.updatedAt ?? new Date().toISOString(),
           triggeredBy: svc.latestDeploy?.trigger ?? "auto",
+          url: `https://dashboard.render.com/web/${svc.id}`,
         }));
       } catch {
         return [];

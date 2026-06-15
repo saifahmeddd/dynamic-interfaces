@@ -9,6 +9,7 @@ import { getProjects, createProject } from '@/lib/pm/projects';
 import { PMSidebar } from '@/components/pm/layout/PMSidebar';
 import { PMTopbar } from '@/components/pm/layout/PMTopbar';
 import Link from 'next/link';
+import { FolderOpen, LayoutGrid } from 'lucide-react';
 
 interface WorkspacePageProps {
   params: Promise<{ workspaceId: string }>;
@@ -103,19 +104,21 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
 
   if (loading || !workspace) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <span className="text-sm text-textmuted animate-pulse">Loading workspace details...</span>
+      <div className="min-h-screen bg-background text-textprimary">
+        <div className="flex min-h-screen items-center justify-center">
+          <span className="text-sm text-textmuted/80 animate-pulse">Loading workspace details...</span>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex text-textprimary">
+    <div className="min-h-screen bg-background text-textprimary">
       {/* Left Sidebar */}
       <PMSidebar workspace={workspace} projects={projects} />
 
       {/* Main Container */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
         <PMTopbar
           breadcrumbs={[{ label: workspace.name }]}
@@ -125,63 +128,63 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
 
         {/* Content Pane */}
         <main className="flex-1 overflow-y-auto px-8 py-10">
-          <div className="flex items-center justify-between mb-8">
+          <div className="mb-8 flex items-end justify-between gap-6">
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-textprimary">{workspace.name}</h1>
-              <p className="text-xs text-textmuted mt-1">
+              <h1 className="text-xl font-semibold tracking-[-0.015em] text-textprimary">{workspace.name}</h1>
+              <p className="mt-1 text-xs text-textmuted">
                 {workspace.description || 'Welcome to your workspace project panel'}
               </p>
             </div>
-            <button
+              <button
               onClick={() => setShowModal(true)}
-              className="h-8 px-3 bg-textprimary hover:bg-textprimary/90 text-background text-xs font-semibold rounded-lg flex items-center justify-center transition-all active:scale-[0.98]"
+              className="inline-flex h-9 items-center justify-center rounded-lg bg-textprimary px-4 text-xs font-semibold text-background shadow-sm transition-all hover:bg-textprimary/90 active:scale-[0.98]"
             >
-              ⊕ Create Project
+              <LayoutGrid className="mr-2 h-3.5 w-3.5" /> Create Project
             </button>
           </div>
 
           {/* Projects Grid */}
           {projects.length === 0 ? (
-            <div className="border border-dashed border-border rounded-xl p-16 text-center bg-surface/30">
-              <span className="text-3xl text-textmuted block mb-3">⊞</span>
+            <div className="rounded-2xl border border-dashed border-border/80 bg-surface/30 p-16 text-center shadow-sm">
+              <FolderOpen className="mx-auto mb-3 h-8 w-8 text-textmuted" />
               <p className="text-sm font-semibold text-textprimary">No projects created yet</p>
-              <p className="text-xs text-textmuted mt-1 max-w-xs mx-auto">
+              <p className="mx-auto mt-1 max-w-xs text-xs text-textmuted">
                 Create a project to start collaborating on tasks, kanban boards, sprints, and wiki pages.
               </p>
               <button
                 onClick={() => setShowModal(true)}
-                className="mt-4 h-8 px-3 border border-border hover:bg-border/30 text-textprimary text-xs font-semibold rounded-lg inline-flex items-center justify-center transition-colors"
+                className="mt-4 inline-flex h-9 items-center justify-center rounded-lg border border-border/80 bg-surface/60 px-4 text-xs font-semibold text-textprimary transition-colors hover:bg-border/30 active:scale-[0.98]"
               >
                 Create Project
               </button>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((project) => (
                 <Link
                   key={project.id}
                   href={`/workspaces/${workspaceId}/${project.id}`}
-                  className="bg-surface border border-border rounded-xl p-5 hover:border-pm/60 transition-all active:scale-[0.99] flex flex-col justify-between group h-36"
+                  className="group flex h-36 flex-col justify-between rounded-2xl border border-border/80 bg-surface/80 p-5 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-pm/50 hover:shadow-md active:scale-[0.99]"
                 >
                   <div>
-                    <div className="flex items-center gap-2 mb-2">
+                    <div className="mb-2 flex items-center gap-2">
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
                         style={{ backgroundColor: project.color }}
                       />
-                      <h3 className="text-sm font-semibold text-textprimary group-hover:text-pm transition-colors line-clamp-1">
+                      <h3 className="line-clamp-1 text-sm font-semibold text-textprimary transition-colors group-hover:text-pm">
                         {project.name}
                       </h3>
                     </div>
                     {project.description && (
-                      <p className="text-xs text-textmuted line-clamp-2">{project.description}</p>
+                      <p className="line-clamp-2 text-xs text-textmuted">{project.description}</p>
                     )}
                   </div>
-                  <div className="flex items-center justify-between mt-4">
-                    <span className="text-[10px] font-mono text-textmuted bg-border/40 px-2 py-0.5 rounded uppercase">
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="rounded-md bg-border/40 px-2 py-1 text-[10px] font-mono uppercase tracking-[0.08em] text-textmuted">
                       {project.identifier}
                     </span>
-                    <span className="text-textmuted group-hover:text-textprimary transition-colors text-xs">
+                    <span className="text-xs text-textmuted transition-colors group-hover:text-textprimary">
                       Open Project →
                     </span>
                   </div>
@@ -199,14 +202,14 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
           onClick={() => setShowModal(false)}
         >
           <div
-            className="w-full max-w-md bg-surface border border-border rounded-xl p-6"
+            className="w-full max-w-md rounded-2xl border border-border/80 bg-surface p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-sm font-semibold text-textprimary mb-1">New Project</h3>
-            <p className="text-xs text-textmuted mb-4 font-normal">Add a new workspace product track</p>
+            <h3 className="mb-1 text-sm font-semibold text-textprimary">New Project</h3>
+            <p className="mb-4 text-xs font-normal text-textmuted">Add a new workspace product track</p>
 
             {error && (
-              <div className="mb-4 text-xs bg-danger/10 border border-danger/20 text-danger rounded-lg p-3">
+              <div className="mb-4 rounded-lg border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
                 {error}
               </div>
             )}
@@ -222,13 +225,13 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="Marketing Site"
                   required
-                  className="w-full h-8 px-3 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none transition-colors"
+                  className="h-9 w-full rounded-lg border border-border/80 bg-background px-3 text-xs text-textprimary placeholder-textmuted shadow-sm transition-colors focus:border-pm focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-textmuted">
                     Identifier (Short Code)
                   </label>
                   <input
@@ -238,25 +241,25 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
                     placeholder="MKT"
                     required
                     maxLength={5}
-                    className="w-full h-8 px-3 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none transition-colors uppercase font-mono"
+                    className="h-9 w-full rounded-lg border border-border/80 bg-background px-3 font-mono text-xs uppercase text-textprimary placeholder-textmuted shadow-sm transition-colors focus:border-pm focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-textmuted">
                     Theme Color
                   </label>
                   <input
                     type="color"
                     value={color}
                     onChange={(e) => setColor(e.target.value)}
-                    className="w-full h-8 rounded-lg border border-border bg-background cursor-pointer focus:outline-none p-0.5"
+                    className="h-9 w-full cursor-pointer rounded-lg border border-border/80 bg-background p-0.5 shadow-sm focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-textmuted">
                   Description
                 </label>
                 <textarea
@@ -264,22 +267,22 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What is this project about?"
                   rows={3}
-                  className="w-full p-3 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none transition-colors resize-none"
+                  className="w-full resize-none rounded-lg border border-border/80 bg-background p-3 text-xs text-textprimary placeholder-textmuted shadow-sm transition-colors focus:border-pm focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 mt-6">
+              <div className="mt-6 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="h-8 px-3 border border-border hover:bg-border/30 text-textprimary text-xs font-semibold rounded-lg transition-colors"
+                  className="h-9 rounded-lg border border-border bg-surface/60 px-4 text-xs font-semibold text-textprimary transition-colors hover:bg-border/30 active:scale-[0.98]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="h-8 px-3 bg-textprimary hover:bg-textprimary/90 text-background text-xs font-semibold rounded-lg flex items-center justify-center transition-all disabled:opacity-50 active:scale-[0.98]"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-textprimary px-4 text-xs font-semibold text-background transition-all hover:bg-textprimary/90 disabled:opacity-50 active:scale-[0.98]"
                 >
                   {creating ? 'Creating...' : 'Create Project'}
                 </button>

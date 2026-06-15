@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { Workspace } from '@/types/pm';
 import { getWorkspacesForUser, createWorkspace } from '@/lib/pm/workspaces';
 import Link from 'next/link';
+import { FolderOpen, LayoutGrid } from 'lucide-react';
 
 export default function WorkspacesPage() {
   const router = useRouter();
@@ -88,8 +89,10 @@ export default function WorkspacesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <span className="text-sm text-textmuted animate-pulse">Loading workspaces...</span>
+      <div className="min-h-screen bg-background text-textprimary">
+        <div className="flex min-h-screen items-center justify-center">
+          <span className="text-sm text-textmuted/80 animate-pulse">Loading workspaces...</span>
+        </div>
       </div>
     );
   }
@@ -97,30 +100,30 @@ export default function WorkspacesPage() {
   return (
     <div className="min-h-screen bg-background text-textprimary">
       {/* Header */}
-      <header className="flex items-center justify-between px-6 py-4 border-b border-border">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border/80 bg-background/92 px-6 py-4 backdrop-blur">
         <div className="flex items-center gap-2">
-          <span className="text-xl">◎</span>
-          <span className="text-sm font-medium tracking-tight">Prism Workspaces</span>
+          <LayoutGrid className="h-5 w-5 text-textprimary" />
+          <span className="text-sm font-semibold tracking-[-0.01em]">Prism Workspaces</span>
         </div>
         <button
           onClick={handleLogout}
-          className="text-xs text-textmuted hover:text-textprimary transition-colors"
+          className="rounded-lg border border-border/80 bg-surface/70 px-3 py-2 text-xs text-textmuted transition-colors hover:border-border hover:text-textprimary active:scale-[0.98]"
         >
           Sign out
         </button>
       </header>
 
-      <main className="max-w-4xl mx-auto px-6 py-12 grid md:grid-cols-5 gap-12">
+      <main className="mx-auto grid max-w-5xl gap-10 px-6 py-12 md:grid-cols-5">
         {/* Workspace List (col-span-3) */}
-        <div className="md:col-span-3">
-          <h2 className="text-lg font-semibold text-textprimary mb-1">Your Workspaces</h2>
-          <p className="text-xs text-textmuted mb-6">Select a workspace to manage tasks, sprints, and epics</p>
+        <section className="md:col-span-3">
+          <h2 className="text-lg font-semibold tracking-[-0.01em] text-textprimary">Your Workspaces</h2>
+          <p className="mb-6 text-xs text-textmuted">Select a workspace to manage tasks, sprints, and epics</p>
 
           {workspaces.length === 0 ? (
-            <div className="border border-dashed border-border rounded-xl p-8 text-center bg-surface/30">
-              <span className="text-2xl text-textmuted block mb-2">◈</span>
+            <div className="rounded-2xl border border-dashed border-border/80 bg-surface/30 p-10 text-center shadow-sm">
+              <FolderOpen className="mx-auto mb-2 h-6 w-6 text-textmuted" />
               <p className="text-sm font-medium text-textprimary">No workspaces found</p>
-              <p className="text-xs text-textmuted mt-1">Create your first workspace using the form to get started.</p>
+              <p className="mt-1 text-xs text-textmuted">Create your first workspace using the form to get started.</p>
             </div>
           ) : (
             <div className="grid gap-3">
@@ -128,33 +131,33 @@ export default function WorkspacesPage() {
                 <Link
                   key={ws.id}
                   href={`/workspaces/${ws.id}`}
-                  className="flex items-center justify-between p-4 bg-surface border border-border rounded-xl hover:border-pm/60 transition-all active:scale-[0.99] group"
+                  className="group flex items-center justify-between rounded-2xl border border-border/80 bg-surface/80 p-4 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-pm/50 hover:shadow-md active:scale-[0.99]"
                 >
                   <div>
-                    <h3 className="text-sm font-semibold text-textprimary group-hover:text-pm transition-colors">
+                    <h3 className="text-sm font-semibold text-textprimary transition-colors group-hover:text-pm">
                       {ws.name}
                     </h3>
                     {ws.description && (
-                      <p className="text-xs text-textmuted mt-1 line-clamp-1">{ws.description}</p>
+                      <p className="mt-1 line-clamp-1 text-xs text-textmuted">{ws.description}</p>
                     )}
                   </div>
-                  <span className="text-textmuted group-hover:text-textprimary transition-colors text-sm">
+                  <span className="text-sm text-textmuted transition-colors group-hover:text-textprimary">
                     →
                   </span>
                 </Link>
               ))}
             </div>
           )}
-        </div>
+        </section>
 
         {/* Create Workspace Form (col-span-2) */}
-        <div className="md:col-span-2">
-          <div className="bg-surface border border-border rounded-xl p-6">
-            <h3 className="text-sm font-semibold text-textprimary mb-1">New Workspace</h3>
-            <p className="text-xs text-textmuted mb-4 font-normal">Set up a workspace for your team</p>
+        <aside className="md:col-span-2">
+          <div className="rounded-2xl border border-border/80 bg-surface/80 p-6 shadow-sm">
+            <h3 className="mb-1 text-sm font-semibold text-textprimary">New Workspace</h3>
+            <p className="mb-4 text-xs font-normal text-textmuted">Set up a workspace for your team</p>
 
             {error && (
-              <div className="mb-4 text-xs bg-danger/10 border border-danger/20 text-danger rounded-lg p-3">
+              <div className="mb-4 rounded-lg border border-danger/20 bg-danger/10 p-3 text-xs text-danger">
                 {error}
               </div>
             )}
@@ -170,7 +173,7 @@ export default function WorkspacesPage() {
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="Acme Corp"
                   required
-                  className="w-full h-8 px-3 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none transition-colors"
+                  className="h-9 w-full rounded-lg border border-border/80 bg-background px-3 text-xs text-textprimary placeholder-textmuted shadow-sm transition-colors focus:border-pm focus:outline-none"
                 />
               </div>
 
@@ -185,7 +188,7 @@ export default function WorkspacesPage() {
                     onChange={(e) => setSlug(e.target.value)}
                     placeholder="acme-corp"
                     required
-                    className="w-full h-8 px-3 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none transition-colors"
+                    className="h-9 w-full rounded-lg border border-border/80 bg-background px-3 text-xs text-textprimary placeholder-textmuted shadow-sm transition-colors focus:border-pm focus:outline-none"
                   />
                 </div>
               </div>
@@ -199,20 +202,20 @@ export default function WorkspacesPage() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What does your company do?"
                   rows={3}
-                  className="w-full p-3 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none transition-colors resize-none"
+                  className="w-full resize-none rounded-lg border border-border/80 bg-background p-3 text-xs text-textprimary placeholder-textmuted shadow-sm transition-colors focus:border-pm focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={creating}
-                className="w-full h-8 bg-textprimary hover:bg-textprimary/90 text-background text-xs font-semibold rounded-lg flex items-center justify-center transition-all disabled:opacity-50 active:scale-[0.98]"
+                className="flex h-9 w-full items-center justify-center rounded-lg bg-textprimary text-xs font-semibold text-background transition-all hover:bg-textprimary/90 disabled:opacity-50 active:scale-[0.98]"
               >
                 {creating ? 'Creating...' : 'Create Workspace'}
               </button>
             </form>
           </div>
-        </div>
+        </aside>
       </main>
     </div>
   );

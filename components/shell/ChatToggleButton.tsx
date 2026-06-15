@@ -9,6 +9,7 @@
  */
 
 import { useLayoutStore } from "@/store/layoutStore";
+import { MessageSquare, X } from "lucide-react";
 
 interface ChatToggleButtonProps {
   isOpen: boolean;
@@ -32,12 +33,12 @@ export function ChatToggleButton({ isOpen, onToggle }: ChatToggleButtonProps) {
     <>
       <style>{`
         @keyframes chatPulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.3); }
-          50% { box-shadow: 0 0 0 6px rgba(59,130,246,0); }
+          0%, 100% { box-shadow: 0 0 0 0 rgba(212,163,115,0.28); }
+          50% { box-shadow: 0 0 0 6px rgba(212,163,115,0); }
         }
         @keyframes designerPulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(139,92,246,0.3); }
-          50% { box-shadow: 0 0 0 6px rgba(139,92,246,0); }
+          0%, 100% { box-shadow: 0 0 0 0 rgba(124,138,106,0.28); }
+          50% { box-shadow: 0 0 0 6px rgba(124,138,106,0); }
         }
       `}</style>
       <button
@@ -76,7 +77,7 @@ export function ChatToggleButton({ isOpen, onToggle }: ChatToggleButtonProps) {
         aria-label={isOpen ? "Close chat assistant" : "Open chat assistant"}
         aria-expanded={isOpen}
       >
-        <span style={{ fontSize: "14px" }}>{isOpen ? "✕" : "✦"}</span>
+        {isOpen ? <X className="h-3.5 w-3.5" /> : <MessageSquare className="h-3.5 w-3.5" />}
         <span>
           {isOpen
             ? "Close"

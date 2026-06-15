@@ -18,12 +18,12 @@ export function ReasoningPanel({ onClose }: ReasoningPanelProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-end p-4 pointer-events-none">
       <div
-        className="pointer-events-auto w-80 max-h-[70vh] flex flex-col bg-surface border border-border rounded-xl shadow-2xl overflow-hidden"
+        className="surface-panel pointer-events-auto flex max-h-[70vh] w-80 flex-col overflow-hidden"
         role="dialog"
         aria-label="Agent reasoning"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+        <div className="flex shrink-0 items-center justify-between border-b border-border/80 px-4 py-3">
           <span className="text-[10px] font-mono text-textmuted uppercase tracking-widest">
             Agent Reasoning
           </span>
@@ -108,7 +108,7 @@ export function ReasoningPanel({ onClose }: ReasoningPanelProps) {
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-border shrink-0">
+        <div className="shrink-0 border-t border-border/80 px-4 py-2">
           <p className="text-[9px] font-mono text-textmuted/50">⌘P to toggle</p>
         </div>
       </div>

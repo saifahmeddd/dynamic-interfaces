@@ -20,21 +20,21 @@ interface InAppCustomFieldsSummaryProps {
 export function InAppCustomFieldsSummary({ data, status }: InAppCustomFieldsSummaryProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-pm/20 bg-surface p-4 flex flex-col items-center justify-center text-center space-y-1">
+      <div className="surface-card flex flex-col items-center justify-center space-y-1 border-pm/20 p-4 text-center">
         <span className="text-xl">⚙</span>
-        <h4 className="text-xs font-semibold text-textprimary">No Custom Fields</h4>
+        <h4 className="text-xs font-semibold tracking-[-0.01em] text-textprimary">No Custom Fields</h4>
         <p className="text-[10px] text-textmuted">Configure fields in workspace settings.</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden transition-all duration-200 hover:border-pm/30">
+    <div className="surface-card overflow-hidden transition-all duration-200 hover:border-pm/30">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-surface/50">
+      <div className="flex items-center justify-between border-b border-border/80 bg-surface/50 px-4 py-2.5">
         <div className="flex items-center gap-1.5">
           <span className="text-sm">⚙</span>
-          <h4 className="text-xs font-semibold text-textprimary">Custom Fields</h4>
+          <h4 className="text-xs font-semibold tracking-[-0.01em] text-textprimary">Custom Fields</h4>
         </div>
         <span className="text-[10px] font-mono text-pm bg-pm/10 rounded px-1.5 py-0.5">
           {data.length} Fields

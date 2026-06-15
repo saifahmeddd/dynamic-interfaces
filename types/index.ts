@@ -520,6 +520,7 @@ export interface DeploymentItem {
   branch: string;
   deployedAt: string;
   triggeredBy: string;
+  url: string;
 }
 
 export interface ServiceHealth {

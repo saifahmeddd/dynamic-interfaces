@@ -10,7 +10,7 @@ interface EngineeringHealthScoreProps {
 
 function scoreColor(score: number): string {
   if (score >= 80) return "text-success";
-  if (score >= 60) return "text-cto";
+  if (score >= 60) return "text-textmuted";
   if (score >= 40) return "text-warning";
   return "text-danger";
 }
@@ -25,14 +25,14 @@ function scoreLabel(score: number): string {
 
 function factorBarColor(score: number): string {
   if (score >= 80) return "bg-success";
-  if (score >= 60) return "bg-cto";
+  if (score >= 60) return "bg-border";
   if (score >= 40) return "bg-warning";
   return "bg-danger";
 }
 
 const TEXT_TO_BG: Record<string, string> = {
   "text-success": "bg-success",
-  "text-cto":     "bg-cto",
+  "text-cto":     "bg-border",
   "text-warning":  "bg-warning",
   "text-danger":   "bg-danger",
 };
@@ -80,8 +80,8 @@ export function EngineeringHealthScore({ data, status }: EngineeringHealthScoreP
 
   if (status === "error") {
     return (
-      <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
-        <p className="text-xs text-danger font-medium">Failed to load health score</p>
+      <div className="rounded-xl border border-border bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
+        <p className="text-xs text-textmuted font-medium">Failed to load health score</p>
         <p className="text-[10px] text-textmuted">Check connector health</p>
       </div>
     );

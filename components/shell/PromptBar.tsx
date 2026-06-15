@@ -22,28 +22,28 @@ const ROLE_PLACEHOLDER: Record<Role, string> = {
 
 const ROLE_ACCENT: Record<Role, { border: string; text: string; bg: string; gradient: string }> = {
   engineer: {
-    border: "focus-within:border-engineer/60",
-    text: "text-engineer",
-    bg: "bg-engineer",
-    gradient: "focus-within:shadow-[0_0_0_1px_rgba(59,130,246,0.3)]",
+    border: "focus-within:border-border",
+    text: "text-textmuted",
+    bg: "bg-border",
+    gradient: "focus-within:shadow-[0_0_0_1px_rgba(30,30,46,0.35)]",
   },
   cto: {
-    border: "focus-within:border-cto/60",
-    text: "text-cto",
-    bg: "bg-cto",
-    gradient: "focus-within:shadow-[0_0_0_1px_rgba(139,92,246,0.3)]",
+    border: "focus-within:border-border",
+    text: "text-textmuted",
+    bg: "bg-border",
+    gradient: "focus-within:shadow-[0_0_0_1px_rgba(30,30,46,0.35)]",
   },
   pm: {
-    border: "focus-within:border-pm/60",
-    text: "text-pm",
-    bg: "bg-pm",
-    gradient: "focus-within:shadow-[0_0_0_1px_rgba(59,130,246,0.3)]",
+    border: "focus-within:border-border",
+    text: "text-textmuted",
+    bg: "bg-border",
+    gradient: "focus-within:shadow-[0_0_0_1px_rgba(30,30,46,0.35)]",
   },
   designer: {
-    border: "focus-within:border-designer/60",
-    text: "text-designer",
-    bg: "bg-designer",
-    gradient: "focus-within:shadow-[0_0_0_1px_rgba(139,92,246,0.3)]",
+    border: "focus-within:border-border",
+    text: "text-textmuted",
+    bg: "bg-border",
+    gradient: "focus-within:shadow-[0_0_0_1px_rgba(30,30,46,0.35)]",
   },
 };
 
@@ -89,7 +89,7 @@ const PromptBar = forwardRef<PromptBarHandle, PromptBarProps>(function PromptBar
     <div className="shrink-0 px-4 pb-4 pt-2">
       <form
         onSubmit={handleSubmit}
-        className={`flex items-center gap-2.5 bg-surface border border-border ${accent.border} ${accent.gradient} rounded-xl px-4 py-3 transition-all duration-200`}
+        className={`surface-card flex items-center gap-2.5 px-4 py-3 transition-all duration-200 ${accent.border} ${accent.gradient}`}
       >
         {isThinking ? (
           <span className={`shrink-0 text-xs font-mono ${accent.text} flex items-center gap-1`}>

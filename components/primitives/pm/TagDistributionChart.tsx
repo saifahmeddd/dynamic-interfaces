@@ -21,7 +21,7 @@ const TAG_COLORS = [
 export function TagDistributionChart({ data, status }: TagDistributionChartProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-4">
+      <div className="surface-card p-4">
         <p className="text-textmuted text-sm">No tag data available.</p>
       </div>
     );
@@ -31,10 +31,10 @@ export function TagDistributionChart({ data, status }: TagDistributionChartProps
   const maxCount = top[0]?.count ?? 1;
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+    <div className="surface-card space-y-3 p-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+      <div className="flex items-center justify-between border-b border-border/80 pb-3">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-textprimary">
           Tag Distribution
         </h3>
         <span className="text-[10px] text-textmuted">
@@ -50,7 +50,7 @@ export function TagDistributionChart({ data, status }: TagDistributionChartProps
           return (
             <div key={item.tag} className="flex items-center gap-2">
               {/* Tag label */}
-              <span className="text-[11px] text-textmuted w-20 truncate flex-shrink-0 text-right pr-2">
+              <span className="text-[11px] text-textmuted w-20 truncate shrink-0 text-right pr-2">
                 {item.tag}
               </span>
 
@@ -63,7 +63,7 @@ export function TagDistributionChart({ data, status }: TagDistributionChartProps
               </div>
 
               {/* Count */}
-              <span className="text-[11px] font-mono text-textmuted w-5 text-right flex-shrink-0">
+              <span className="text-[11px] font-mono text-textmuted w-5 text-right shrink-0">
                 {item.count}
               </span>
             </div>

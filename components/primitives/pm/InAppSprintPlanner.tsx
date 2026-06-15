@@ -21,10 +21,10 @@ interface InAppSprintPlannerProps {
 export function InAppSprintPlanner({ data, status }: InAppSprintPlannerProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-pm/20 bg-surface p-6 flex flex-col items-center justify-center text-center space-y-2">
+      <div className="surface-card flex flex-col items-center justify-center space-y-2 border-pm/20 p-6 text-center">
         <span className="text-3xl">📅</span>
-        <h3 className="text-sm font-semibold text-textprimary">No Sprints Configured</h3>
-        <p className="text-xs text-textmuted max-w-[240px]">
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">No Sprints Configured</h3>
+        <p className="text-xs text-textmuted max-w-60">
           Create a sprint to start assigning tasks and tracking velocity.
         </p>
       </div>
@@ -32,12 +32,12 @@ export function InAppSprintPlanner({ data, status }: InAppSprintPlannerProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden transition-all duration-200 hover:border-pm/30">
+    <div className="surface-card overflow-hidden transition-all duration-200 hover:border-pm/30">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface/50">
+      <div className="flex items-center justify-between border-b border-border/80 bg-surface/50 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="text-lg">📅</span>
-          <h3 className="text-sm font-semibold text-textprimary">Workspace Sprint Cycles</h3>
+          <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Workspace Sprint Cycles</h3>
         </div>
         <span className="text-xs font-mono text-pm bg-pm/10 rounded px-2.5 py-0.5 font-medium">
           {data.length} Cycles
@@ -45,7 +45,7 @@ export function InAppSprintPlanner({ data, status }: InAppSprintPlannerProps) {
       </div>
 
       {/* Sprints List */}
-      <div className="divide-y divide-border/40 max-h-[350px] overflow-y-auto">
+      <div className="divide-y divide-border/40 max-h-87.5 overflow-y-auto">
         {data.map((sprint) => {
           const statusColors: Record<string, string> = {
             active: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
@@ -58,7 +58,7 @@ export function InAppSprintPlanner({ data, status }: InAppSprintPlannerProps) {
             <Link
               key={sprint.id}
               href={sprint.href ?? "#"}
-              className="block p-4 hover:bg-border/5 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-border/5 md:flex-row md:items-center"
             >
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-2.5">

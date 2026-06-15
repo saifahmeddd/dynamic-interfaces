@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import type { Role } from "@/types";
+import type { LucideIcon } from "lucide-react";
+import { BadgeCheck, CircleDot, LayoutGrid, Sparkles } from "lucide-react";
 
 const ROLES: {
   id: Role;
@@ -9,43 +11,43 @@ const ROLES: {
   description: string;
   color: string;
   accent: string;
-  icon: string;
+  icon: LucideIcon;
 }[] = [
   {
     id: "pm",
     label: "Product Manager",
     description:
       "Sprint progress, team velocity, blockers, and roadmap at a glance.",
-    color: "border-pm/40 hover:border-pm",
-    accent: "text-pm",
-    icon: "◈",
+    color: "border-border/80 hover:border-textprimary",
+    accent: "text-textmuted",
+    icon: LayoutGrid,
   },
   {
     id: "designer",
     label: "Designer",
     description:
       "Figma files, handoff status, annotation feed, and asset library health.",
-    color: "border-designer/40 hover:border-designer",
-    accent: "text-designer",
-    icon: "✦",
+    color: "border-border/80 hover:border-textprimary",
+    accent: "text-textmuted",
+    icon: Sparkles,
   },
   {
     id: "engineer",
     label: "Engineer",
     description:
       "Your PRs, assigned issues, CI status, and blockers — all in one view.",
-    color: "border-engineer/40 hover:border-engineer",
-    accent: "text-engineer",
-    icon: "⌘",
+    color: "border-border/80 hover:border-textprimary",
+    accent: "text-textmuted",
+    icon: CircleDot,
   },
   {
     id: "cto",
     label: "CTO",
     description:
       "Team velocity, delivery risk, production health, and milestone tracking.",
-    color: "border-cto/40 hover:border-cto",
-    accent: "text-cto",
-    icon: "◉",
+    color: "border-border/80 hover:border-textprimary",
+    accent: "text-textmuted",
+    icon: BadgeCheck,
   },
 ];
 
@@ -61,7 +63,7 @@ export default function Home() {
       {/* Brand */}
       <div className="mb-12 text-center">
         <div className="inline-flex items-center gap-2 mb-4">
-          <span className="text-3xl">◎</span>
+          <LayoutGrid className="h-8 w-8 text-textprimary" />
           <span className="text-xl font-semibold text-textprimary tracking-tight">
             Prism
           </span>
@@ -85,9 +87,7 @@ export default function Home() {
             className={`group w-full rounded-xl border bg-surface p-5 text-left transition-all duration-200 ${role.color}`}
           >
             <div className="flex items-start gap-4">
-              <span className={`text-2xl ${role.accent} mt-0.5`}>
-                {role.icon}
-              </span>
+              <role.icon className={`mt-0.5 h-5 w-5 ${role.accent}`} />
               <div>
                 <p className="text-sm font-semibold text-textprimary transition-colors">
                   {role.label}

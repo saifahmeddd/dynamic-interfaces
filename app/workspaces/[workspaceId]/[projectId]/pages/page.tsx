@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, use } from 'react';
+import { FilePlus2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { Workspace, Project, Page } from '@/types/pm';
@@ -144,7 +145,7 @@ export default function PagesIndex({ params }: PagesIndexProps) {
               title="Add child page"
               className="text-[10px] text-textmuted hover:text-textprimary px-1 font-semibold"
             >
-              ⊕ Add
+              <FilePlus2 className="h-3 w-3" /> Add
             </button>
             <button
               onClick={(e) => handleDelete(node.id, e)}
@@ -189,7 +190,7 @@ export default function PagesIndex({ params }: PagesIndexProps) {
           }}
           className="h-8 px-3 bg-textprimary hover:bg-textprimary/90 text-background text-xs font-semibold rounded-lg flex items-center justify-center transition-all active:scale-[0.98]"
         >
-          ⊕ Create Page
+          <FilePlus2 className="mr-2 h-3.5 w-3.5" /> Create Page
         </button>
       </div>
 
@@ -207,7 +208,7 @@ export default function PagesIndex({ params }: PagesIndexProps) {
 
             {pages.length === 0 && (
               <div className="p-12 text-center border border-dashed border-border/60 rounded-xl bg-surface/30">
-                <span className="text-2xl text-textmuted block mb-2">📚</span>
+                <FilePlus2 className="mx-auto mb-2 h-6 w-6 text-textmuted" />
                 <p className="text-sm font-semibold text-textprimary">Wiki is empty</p>
                 <p className="text-xs text-textmuted mt-1 max-w-xs mx-auto">
                   Create structured wiki guides to keep team knowledge synced.

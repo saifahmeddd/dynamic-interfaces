@@ -21,7 +21,7 @@ export function TeamVelocityWidget({ data, status }: TeamVelocityWidgetProps) {
 
   if (velocityData.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-4">
+      <div className="surface-card p-4">
         <p className="text-textmuted text-sm">No velocity data available.</p>
       </div>
     );
@@ -31,12 +31,12 @@ export function TeamVelocityWidget({ data, status }: TeamVelocityWidgetProps) {
     velocityData.reduce((s, p) => s + p.completed, 0) / velocityData.length;
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-textprimary">
+    <div className="surface-card p-4">
+      <div className="mb-4 flex items-center justify-between border-b border-border/80 pb-3">
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">
           Team Velocity
         </h3>
-        <span className="text-xs text-textmuted">
+        <span className="text-[10px] uppercase tracking-[0.14em] text-textmuted/60">
           avg <span className="text-textprimary font-mono">{avg.toFixed(0)}</span> pts/sprint
         </span>
       </div>

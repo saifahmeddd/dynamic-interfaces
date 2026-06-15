@@ -42,28 +42,15 @@ export function UserAvatar({ name, avatarUrl, size = 'sm', userId }: UserAvatarP
 
   return (
     <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: px,
-        height: px,
-        borderRadius: '50%',
-        backgroundColor: bg,
-        flexShrink: 0,
-        overflow: 'hidden',
-        fontSize,
-        fontWeight: 500,
-        color: 'var(--textprimary)',
-        userSelect: 'none',
-      }}
+      className="inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full border border-border/80 font-medium text-textprimary shadow-sm"
+      style={{ width: px, height: px, backgroundColor: bg, fontSize }}
       title={name}
     >
       {avatarUrl ? (
         <img
           src={avatarUrl}
           alt={name ?? 'User'}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          className="h-full w-full object-cover"
         />
       ) : (
         getInitials(name)

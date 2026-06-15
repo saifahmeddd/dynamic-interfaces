@@ -8,6 +8,7 @@ import { getWorkspace } from '@/lib/pm/workspaces';
 import { getProjects } from '@/lib/pm/projects';
 import { getEpics, createEpic, updateEpic, deleteEpic } from '@/lib/pm/epics';
 import { getTasks, updateTask } from '@/lib/pm/tasks';
+import { Plus, Sparkles } from 'lucide-react';
 import { PMSidebar } from '@/components/pm/layout/PMSidebar';
 import { PMTopbar } from '@/components/pm/layout/PMTopbar';
 
@@ -159,7 +160,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
           onClick={() => setShowModal(true)}
           className="h-8 px-3 bg-textprimary hover:bg-textprimary/90 text-background text-xs font-semibold rounded-lg flex items-center justify-center transition-all active:scale-[0.98]"
         >
-          ⊕ Create Epic
+          <Plus className="mr-2 h-3.5 w-3.5" /> Create Epic
         </button>
       </div>
 
@@ -168,7 +169,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
         <div className="lg:col-span-2 space-y-4">
           {epics.length === 0 ? (
             <div className="border border-dashed border-border rounded-xl p-12 text-center bg-surface/30">
-              <span className="text-2xl text-textmuted block mb-2">◈</span>
+              <Sparkles className="mx-auto mb-2 h-6 w-6 text-textmuted" />
               <p className="text-sm font-semibold text-textprimary">No epics defined</p>
               <p className="text-xs text-textmuted mt-1 max-w-xs mx-auto">
                 Create an epic feature milestone to link and track groups of tasks.

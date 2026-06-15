@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
+import { LayoutGrid } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -48,7 +49,7 @@ export default function LoginPage() {
       {/* Brand Icon */}
       <div className="mb-8 text-center flex flex-col items-center">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-3xl text-textprimary">◎</span>
+          <LayoutGrid className="h-8 w-8 text-textprimary" />
           <span className="text-xl font-semibold text-textprimary tracking-tight">Prism</span>
         </div>
         <p className="text-xs text-textmuted">Role-Based Project Management</p>

@@ -194,7 +194,6 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
   const refreshPrimitive = useLayoutStore((s) => s.refreshPrimitive);
   const mountPrimitive = useLayoutStore((s) => s.mountPrimitive);
   const slot = useSlotForPrimitive(primitive);
-  const accentBorder = ROLE_ACCENT_CLASS[role ?? "pm"] ?? "border-border";
   const isPinned = role ? (pinnedPrimitives[role] ?? []).includes(primitive) : false;
   const [refreshing, setRefreshing] = useState(false);
 
@@ -233,7 +232,7 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
 
   if (status === "error") {
     return (
-      <div className="rounded-xl border border-danger/30 bg-danger/5 p-4 text-sm text-danger/70">
+      <div className="surface-card border-danger/30 bg-danger/5 p-4 text-sm text-danger/75">
         ⚠ {primitive} unavailable
       </div>
     );
@@ -261,16 +260,7 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
 
   if (status === "empty") {
     return (
-      <div
-        className="relative group transition-opacity duration-500 rounded-xl"
-        style={{ animation: "primitiveIn 0.4s ease-out" }}
-      >
-        <style>{`
-          @keyframes primitiveIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to   { opacity: 1; transform: translateY(0); }
-          }
-        `}</style>
+      <div className="relative group rounded-2xl transition-opacity duration-500 primitive-enter">
         <PrimitiveControls primitive={primitive} isPinned={isPinned} />
         <Component {...props} data={null} status="empty" />
       </div>
@@ -278,10 +268,7 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
   }
 
   return (
-    <div
-      className="relative group transition-opacity duration-500 rounded-xl"
-      style={{ animation: "primitiveIn 0.4s ease-out" }}
-    >
+    <div className="relative group rounded-2xl transition-opacity duration-500 primitive-enter">
       <PrimitiveControls primitive={primitive} isPinned={isPinned} />
       {refreshBar}
       <Component {...props} data={data} status={status} />
@@ -323,7 +310,7 @@ function LoadingSkeleton({ primitiveName }: { primitiveName: string }) {
   const isLarge = LARGE_PRIMITIVES.has(primitiveName);
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 space-y-3 animate-pulse">
+    <div className="surface-card p-4 space-y-3 animate-pulse">
       <div className="flex items-center gap-2">
         <Skeleton className="h-3 w-24 rounded" />
         <Skeleton className="h-3 w-12 rounded ml-auto" />
