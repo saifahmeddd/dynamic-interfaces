@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { MCPProvider } from "@/types";
+import type { LucideIcon } from "lucide-react";
+import { FolderOpen, LayoutGrid, Sparkles } from "lucide-react";
 
 const CONNECTORS = [
   {
@@ -8,7 +10,7 @@ const CONNECTORS = [
     name: "Figma",
     description: "Sync recent files, comments, and design activity.",
     role: "Designer",
-    icon: "✦",
+    icon: Sparkles,
     iconColor: "text-designer",
     borderColor: "border-designer/30",
     accentColor: "bg-designer",
@@ -18,7 +20,7 @@ const CONNECTORS = [
     name: "Zeplin",
     description: "Track design handoff status and component library health.",
     role: "Designer",
-    icon: "◐",
+    icon: LayoutGrid,
     iconColor: "text-designer",
     borderColor: "border-designer/30",
     accentColor: "bg-designer",
@@ -28,7 +30,7 @@ const CONNECTORS = [
     name: "ClickUp",
     description: "Pull sprint progress, tasks, and team velocity.",
     role: "PM",
-    icon: "◈",
+    icon: FolderOpen,
     iconColor: "text-pm",
     borderColor: "border-pm/30",
     accentColor: "bg-pm",
@@ -70,7 +72,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
       <header className="flex items-center justify-between px-6 py-4 border-b border-border">
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center gap-2">
-            <span className="text-xl">◎</span>
+            <LayoutGrid className="h-5 w-5 text-textprimary" />
             <span className="text-sm font-medium text-textprimary">Prism</span>
           </Link>
         </div>
@@ -133,10 +135,8 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
                 className={`rounded-xl border ${connector.borderColor} bg-surface p-5 flex items-center gap-4`}
               >
                 {/* Icon */}
-                <div
-                  className={`w-10 h-10 rounded-lg bg-border/30 flex items-center justify-center text-xl ${connector.iconColor} shrink-0`}
-                >
-                  {connector.icon}
+                <div className={`w-10 h-10 rounded-lg bg-border/30 flex items-center justify-center shrink-0 ${connector.iconColor}`}>
+                  <connector.icon className="h-4 w-4" />
                 </div>
 
                 {/* Info */}

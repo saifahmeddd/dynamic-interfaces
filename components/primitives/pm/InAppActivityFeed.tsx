@@ -23,10 +23,10 @@ interface InAppActivityFeedProps {
 export function InAppActivityFeed({ data, status }: InAppActivityFeedProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-pm/20 bg-surface p-6 flex flex-col items-center justify-center text-center space-y-2">
+      <div className="surface-card flex flex-col items-center justify-center space-y-2 border-pm/20 p-6 text-center">
         <span className="text-3xl">🔔</span>
-        <h3 className="text-sm font-semibold text-textprimary">No Recent Activities</h3>
-        <p className="text-xs text-textmuted max-w-[240px]">
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">No Recent Activities</h3>
+        <p className="text-xs text-textmuted max-w-60">
           Make modifications to tasks to see the chronological audit feed update.
         </p>
       </div>
@@ -34,18 +34,18 @@ export function InAppActivityFeed({ data, status }: InAppActivityFeedProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden transition-all duration-200 hover:border-pm/30">
+    <div className="surface-card overflow-hidden transition-all duration-200 hover:border-pm/30">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface/50">
+      <div className="flex items-center justify-between border-b border-border/80 bg-surface/50 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="text-lg">🔔</span>
-          <h3 className="text-sm font-semibold text-textprimary">Recent Workspace Updates</h3>
+          <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Recent Workspace Updates</h3>
         </div>
         <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
       </div>
 
       {/* Feed list */}
-      <div className="divide-y divide-border/30 max-h-[350px] overflow-y-auto">
+      <div className="divide-y divide-border/30 max-h-87.5 overflow-y-auto">
         {data.map((item) => {
           const actionDetails = () => {
             const oldVal = item.old_value ? String(item.old_value) : "";
@@ -90,7 +90,7 @@ export function InAppActivityFeed({ data, status }: InAppActivityFeedProps) {
               className="flex items-start gap-3 px-4 py-3 hover:bg-border/5 transition-all text-xs text-textmuted"
             >
               {/* Timeline dot */}
-              <div className="flex-shrink-0 w-2 h-2 rounded-full bg-border/80 border border-background mt-1.5" />
+              <div className="shrink-0 w-2 h-2 rounded-full bg-border/80 border border-background mt-1.5" />
 
               {/* Text detail */}
               <div className="flex-1 space-y-1">

@@ -13,14 +13,15 @@ import { AssemblyToast } from "./AssemblyToast";
 import { FocusModeBar } from "./FocusModeBar";
 import { ReasoningPanel } from "./ReasoningPanel";
 import { ChatPanel } from "./ChatPanel";
+import { LayoutGrid, Sparkles } from "lucide-react";
 
 const DEMO_USER_ID = "demo-user";
 
 const ROLE_META: Record<Role, { label: string; accent: string }> = {
-  engineer: { label: "Engineer",        accent: "text-engineer" },
-  cto:      { label: "CTO",             accent: "text-cto" },
-  pm:       { label: "Product Manager", accent: "text-pm" },
-  designer: { label: "Designer",        accent: "text-designer" },
+  engineer: { label: "Engineer",        accent: "text-textmuted" },
+  cto:      { label: "CTO",             accent: "text-textmuted" },
+  pm:       { label: "Product Manager", accent: "text-textmuted" },
+  designer: { label: "Designer",        accent: "text-textmuted" },
 };
 
 interface DashboardClientProps {
@@ -112,42 +113,45 @@ export default function DashboardClient({ role }: DashboardClientProps) {
       )}
 
       {/* Topnav */}
-      <header className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-border">
+      <header className="shrink-0 flex items-center justify-between border-b border-border/80 bg-background/80 px-6 py-4 backdrop-blur-sm">
         <div className="flex items-center gap-3">
-          <span className="text-xl">◎</span>
-          <span className="text-sm font-medium text-textprimary">Prism</span>
-          <span className="text-border mx-1">·</span>
+          <LayoutGrid className="h-5 w-5 text-textprimary" />
+          <div className="flex flex-col leading-none">
+            <span className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Prism</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-textmuted/60">Dynamic workspace</span>
+          </div>
+          <span className="mx-1 text-border/80">·</span>
           <span className={`text-sm font-medium ${meta.accent}`}>{meta.label}</span>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Link
             href="/workspaces"
-            className="text-xs text-textmuted hover:text-textprimary transition-colors"
+            className="rounded-lg border border-border/80 bg-surface/60 px-3 py-1.5 text-xs text-textmuted transition-colors hover:border-border hover:text-textprimary"
           >
-            📂 Workspaces
+            Workspaces
           </Link>
           <Link
             href={`/connect?role=${role}`}
-            className="text-xs text-textmuted hover:text-textprimary transition-colors"
+            className="rounded-lg border border-border/80 bg-surface/60 px-3 py-1.5 text-xs text-textmuted transition-colors hover:border-border hover:text-textprimary"
           >
-            ⊕ Connect apps
+            Connect apps
           </Link>
           <button
             onClick={() => router.push("/")}
-            className="text-xs text-textmuted hover:text-textprimary transition-colors"
+            className="rounded-lg border border-border/80 bg-surface/60 px-3 py-1.5 text-xs text-textmuted transition-colors hover:border-border hover:text-textprimary"
           >
             Switch role
           </button>
           <button
             onClick={() => setChatOpen((v) => !v)}
-            className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-all ${
               chatOpen
-                ? "bg-textprimary/10 border-textprimary/30 text-textprimary"
-                : "border-border text-textmuted hover:text-textprimary hover:border-textprimary/30"
+                ? "border-border bg-surface text-textprimary"
+                : "border-border/80 text-textmuted hover:border-border hover:text-textprimary"
             }`}
             aria-label="Toggle chat assistant"
           >
-            <span>✦</span>
+            <Sparkles className="h-3.5 w-3.5" />
             <span>Chat</span>
           </button>
         </div>
@@ -168,7 +172,7 @@ export default function DashboardClient({ role }: DashboardClientProps) {
       <ChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} />
 
       {error && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 bg-danger/90 text-white text-xs font-mono px-4 py-2 rounded-lg">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 surface-card px-4 py-2 text-xs font-mono text-danger">
           {error}
         </div>
       )}

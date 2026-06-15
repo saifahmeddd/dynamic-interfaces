@@ -47,7 +47,7 @@ function isOverdue(task: ClickUpTask): boolean {
 export function SprintListView({ data, status }: SprintListViewProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-6">
+      <div className="surface-card p-6">
         <p className="text-textmuted text-sm">No tasks in active sprint.</p>
       </div>
     );
@@ -61,10 +61,10 @@ export function SprintListView({ data, status }: SprintListViewProps) {
     .slice(0, 20);
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden">
+    <div className="surface-card overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-        <h3 className="text-sm font-semibold text-textprimary">Sprint Tasks</h3>
+      <div className="flex items-center justify-between border-b border-border/80 px-4 py-3">
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Sprint Tasks</h3>
         <span className="text-xs text-textmuted bg-border/30 rounded px-2 py-0.5">
           {data.length} total
         </span>

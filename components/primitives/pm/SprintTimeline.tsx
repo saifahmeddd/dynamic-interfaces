@@ -10,7 +10,7 @@ interface SprintTimelineProps {
 export function SprintTimeline({ data, status }: SprintTimelineProps) {
   if (!data) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-6">
+      <div className="surface-card p-6">
         <p className="text-textmuted text-sm">No active sprint found.</p>
       </div>
     );
@@ -34,7 +34,7 @@ export function SprintTimeline({ data, status }: SprintTimelineProps) {
       : "bg-warning";
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-6 space-y-5">
+    <div className="surface-card space-y-5 p-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

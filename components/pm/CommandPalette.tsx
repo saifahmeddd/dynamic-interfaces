@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import { FolderPlus, LayoutGrid, Plus, Sparkles } from 'lucide-react';
 
 interface CommandPaletteAction {
   type: string;
@@ -8,17 +10,17 @@ interface CommandPaletteAction {
 }
 
 interface QuickAction {
-  icon: string;
+  icon: LucideIcon;
   label: string;
   shortcut?: string;
   action: CommandPaletteAction;
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
-  { icon: '⊕', label: 'Create Task',     shortcut: 'C',  action: { type: 'create-task' } },
-  { icon: '⊞', label: 'Create Project',  shortcut: 'P',  action: { type: 'create-project' } },
-  { icon: '⊟', label: 'Create Epic',     shortcut: 'E',  action: { type: 'create-epic' } },
-  { icon: '◈', label: 'Go to Workspaces',              action: { type: 'goto-workspaces' } },
+  { icon: Plus, label: 'Create Task',     shortcut: 'C',  action: { type: 'create-task' } },
+  { icon: FolderPlus, label: 'Create Project',  shortcut: 'P',  action: { type: 'create-project' } },
+  { icon: LayoutGrid, label: 'Create Epic',     shortcut: 'E',  action: { type: 'create-epic' } },
+  { icon: Sparkles, label: 'Go to Workspaces',              action: { type: 'goto-workspaces' } },
 ];
 
 interface CommandPaletteProps {
@@ -79,35 +81,11 @@ export function CommandPalette({ open, onClose, onSelect }: CommandPaletteProps)
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%',
-          maxWidth: 560,
-          margin: '0 16px',
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 12,
-          overflow: 'hidden',
-          animation: 'palette-in 160ms var(--ease-out) forwards',
-        }}
+        className="surface-panel w-full max-w-[560px] overflow-hidden mx-4 animate-[palette-in_160ms_var(--ease-out)_forwards]"
       >
-        <style>{`
-          @keyframes palette-in {
-            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-          }
-        `}</style>
-
         {/* Search input */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '12px 16px',
-            borderBottom: '1px solid var(--border)',
-          }}
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0, color: 'var(--textmuted)' }}>
+        <div className="flex items-center gap-2.5 border-b border-border/80 px-4 py-3">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 text-textmuted">
             <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10 10L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
@@ -117,32 +95,17 @@ export function CommandPalette({ open, onClose, onSelect }: CommandPaletteProps)
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSelected(0); }}
             placeholder="Search actions…"
-            style={{
-              flex: 1,
-              background: 'none',
-              border: 'none',
-              outline: 'none',
-              fontSize: 15,
-              color: 'var(--textprimary)',
-            }}
+            className="flex-1 bg-transparent text-[15px] text-textprimary outline-none placeholder:text-textmuted/50"
           />
-          <kbd
-            style={{
-              fontSize: 11,
-              color: 'var(--textmuted)',
-              border: '1px solid var(--border)',
-              borderRadius: 4,
-              padding: '2px 5px',
-            }}
-          >
+          <kbd className="rounded border border-border/80 px-1.5 py-0.5 text-[11px] text-textmuted">
             ESC
           </kbd>
         </div>
 
         {/* Results */}
-        <div style={{ padding: '6px' }}>
+        <div className="p-1.5">
           {filtered.length === 0 ? (
-            <p style={{ fontSize: 13, color: 'var(--textmuted)', padding: '10px 12px', margin: 0 }}>
+            <p className="m-0 px-3 py-2.5 text-[13px] text-textmuted">
               No results
             </p>
           ) : (
@@ -151,34 +114,15 @@ export function CommandPalette({ open, onClose, onSelect }: CommandPaletteProps)
                 key={item.label}
                 type="button"
                 onClick={() => { onSelect(item.action); onClose(); }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  width: '100%',
-                  padding: '9px 12px',
-                  fontSize: 14,
-                  border: 'none',
-                  borderRadius: 7,
-                  background: i === selected ? 'var(--border)' : 'none',
-                  color: 'var(--textprimary)',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                }}
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-textprimary transition-colors ${
+                  i === selected ? 'bg-border' : 'hover:bg-border/60'
+                }`}
                 onMouseEnter={() => setSelected(i)}
               >
-                <span style={{ fontSize: 16, width: 20, textAlign: 'center' }}>{item.icon}</span>
-                <span style={{ flex: 1 }}>{item.label}</span>
+                <item.icon className="h-4 w-4 shrink-0 text-textmuted" />
+                <span className="flex-1">{item.label}</span>
                 {item.shortcut && (
-                  <kbd
-                    style={{
-                      fontSize: 11,
-                      color: 'var(--textmuted)',
-                      border: '1px solid var(--border)',
-                      borderRadius: 4,
-                      padding: '1px 5px',
-                    }}
-                  >
+                  <kbd className="rounded border border-border/80 px-1.5 py-0.5 text-[11px] text-textmuted">
                     {item.shortcut}
                   </kbd>
                 )}

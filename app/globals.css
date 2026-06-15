@@ -9,10 +9,10 @@
     --border:      #1E1E2E;
 
     /* Role accents */
-    --engineer: #3B82F6;
-    --cto:      #8B5CF6;
-    --pm:       #3B82F6;       /* PM = blue (same as engineer) */
-    --designer: #8B5CF6;       /* Designer = violet */
+    --engineer: #64748B;
+    --cto:      #94A3B8;
+    --pm:       #D4A373;
+    --designer: #7C8A6A;
 
     /* Status */
     --success: #10B981;
@@ -29,17 +29,17 @@
 
     /* ── PM status colors ── */
     --status-backlog:     #6B7280;
-    --status-todo:        #3B82F6;
-    --status-in-progress: #F59E0B;
-    --status-in-review:   #8B5CF6;
+    --status-todo:        #94A3B8;
+    --status-in-progress: #D4A373;
+    --status-in-review:   #A3A98E;
     --status-done:        #10B981;
     --status-cancelled:   #EF4444;
 
     /* ── PM priority colors ── */
     --priority-urgent: #EF4444;
-    --priority-high:   #F97316;
-    --priority-medium: #F59E0B;
-    --priority-low:    #3B82F6;
+    --priority-high:   #B98C5E;
+    --priority-medium: #D4A373;
+    --priority-low:    #94A3B8;
     --priority-none:   #6B7280;
 
     /* ── Layout ── */
@@ -84,6 +84,14 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   /* Geist Mono for data values */
   .font-mono {
     font-family: "Geist Mono", "JetBrains Mono", "Fira Code", monospace;
@@ -103,6 +111,85 @@
   }
 }
 
+@layer components {
+  .surface-panel {
+    @apply rounded-2xl border border-border/80 bg-surface/92 shadow-[0_20px_70px_rgba(0,0,0,0.30)] backdrop-blur-sm;
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-border/80 bg-surface/88 shadow-[0_10px_30px_rgba(0,0,0,0.18)];
+  }
+
+  .surface-card-soft {
+    @apply rounded-2xl border border-border/70 bg-surface/70 shadow-sm;
+  }
+
+  .surface-chip {
+    @apply rounded-full border border-border/80 bg-background/85 shadow-sm;
+  }
+
+  .surface-button {
+    @apply inline-flex items-center justify-center rounded-lg border border-border/80 bg-surface/80 text-textmuted shadow-sm transition-colors duration-150 hover:border-border hover:text-textprimary;
+  }
+
+  .surface-input {
+    @apply rounded-lg border border-border/80 bg-background text-textprimary placeholder:text-textmuted outline-none transition-colors duration-200 focus:border-pm;
+  }
+
+  .shell-label {
+    @apply mb-1.5 text-[9px] font-medium uppercase tracking-[0.18em] text-textmuted/55;
+  }
+
+  .slot-anim-top-0 {
+    animation: slotFadeUp 0.3s ease-out 0ms both;
+  }
+
+  .slot-anim-top-1 {
+    animation: slotFadeUp 0.3s ease-out 100ms both;
+  }
+
+  .slot-anim-top-2 {
+    animation: slotFadeUp 0.3s ease-out 200ms both;
+  }
+
+  .slot-anim-main {
+    animation: slotFadeUp 0.35s ease-out 200ms both;
+  }
+
+  .slot-anim-side {
+    animation: slotFadeIn 0.35s ease-out 350ms both;
+  }
+
+  .slot-anim-feed {
+    animation: slotFadeIn 0.35s ease-out 500ms both;
+  }
+
+  .slot-clearing {
+    animation: slotClear 0.15s ease-in both;
+    pointer-events: none;
+  }
+
+  .shell-muted-panel {
+    @apply rounded-2xl border border-border/70 bg-background/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)];
+  }
+
+  .primitive-enter {
+    animation: primitiveIn 0.4s ease-out;
+  }
+
+  .overlay-enter {
+    animation: overlayFadeIn 0.25s ease-out;
+  }
+
+  .message-enter {
+    animation: fadeSlideIn 0.25s ease-out;
+  }
+
+  .typing-dot {
+    animation: typingBounce 1.2s ease-in-out infinite;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -117,6 +204,50 @@
 @keyframes urgencyBarIn {
   from { opacity: 0; transform: scaleX(0); transform-origin: left; }
   to   { opacity: 1; transform: scaleX(1); transform-origin: left; }
+}
+
+@keyframes slotFadeUp {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes slotFadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slotClear {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+
+@keyframes primitiveIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .animate-fadeIn {

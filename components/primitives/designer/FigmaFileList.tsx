@@ -1,6 +1,7 @@
 "use client";
 
 import type { FigmaFileItem, PrimitiveStatus } from "@/types";
+import { Sparkles } from "lucide-react";
 
 interface FigmaFileListProps {
   data?: FigmaFileItem[] | null;
@@ -53,7 +54,7 @@ export function FigmaFileList({ data, status }: FigmaFileListProps) {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="text-xl">✦</span>
+                  <Sparkles className="h-4 w-4 text-textmuted" />
                 )}
               </div>
 

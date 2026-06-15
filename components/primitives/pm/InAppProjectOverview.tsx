@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { PrimitiveStatus } from "@/types";
+import { FolderOpen } from "lucide-react";
 
 interface ProjectItem {
   id: string;
@@ -22,10 +23,10 @@ interface InAppProjectOverviewProps {
 export function InAppProjectOverview({ data, status }: InAppProjectOverviewProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-pm/20 bg-surface p-6 flex flex-col items-center justify-center text-center space-y-2">
-        <span className="text-3xl">📁</span>
-        <h3 className="text-sm font-semibold text-textprimary">No Projects Found</h3>
-        <p className="text-xs text-textmuted max-w-[240px]">
+      <div className="surface-card flex flex-col items-center justify-center space-y-2 border-pm/20 p-6 text-center">
+        <FolderOpen className="h-8 w-8 text-textmuted" />
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">No Projects Found</h3>
+        <p className="text-xs text-textmuted max-w-60">
           Create a project to start planning sprints and tracking epics.
         </p>
       </div>
@@ -33,12 +34,12 @@ export function InAppProjectOverview({ data, status }: InAppProjectOverviewProps
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden transition-all duration-200 hover:border-pm/30">
+    <div className="surface-card overflow-hidden transition-all duration-200 hover:border-pm/30">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface/50">
+      <div className="flex items-center justify-between border-b border-border/80 bg-surface/50 px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="text-lg">📁</span>
-          <h3 className="text-sm font-semibold text-textprimary">Workspace Projects</h3>
+          <FolderOpen className="h-4 w-4 text-textmuted" />
+          <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Workspace Projects</h3>
         </div>
         <span className="text-xs font-mono text-pm bg-pm/10 rounded px-2.5 py-0.5 font-medium">
           {data.length} Total
@@ -46,12 +47,12 @@ export function InAppProjectOverview({ data, status }: InAppProjectOverviewProps
       </div>
 
       {/* Grid of Projects */}
-      <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto">
+      <div className="grid max-h-100 grid-cols-1 gap-4 overflow-y-auto p-4 md:grid-cols-2">
         {data.map((project) => {
           const statusColors: Record<string, string> = {
-            active: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-            completed: "text-blue-400 bg-blue-500/10 border-blue-500/20",
-            planning: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+            active: "text-success bg-success/10 border-success/20",
+            completed: "text-textprimary bg-border/30 border-border/40",
+            planning: "text-warning bg-warning/10 border-warning/20",
           };
           const badgeClass = statusColors[project.status.toLowerCase()] || "text-textmuted bg-border/30 border-border/40";
 
@@ -59,7 +60,7 @@ export function InAppProjectOverview({ data, status }: InAppProjectOverviewProps
             <Link
               key={project.id}
               href={project.href ?? "#"}
-              className="flex flex-col justify-between p-4 rounded-lg border border-border/50 bg-background/40 hover:border-border transition-all group"
+              className="flex flex-col justify-between p-4 rounded-lg border border-border/50 bg-background/40 hover:border-border transition-all"
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
@@ -68,7 +69,7 @@ export function InAppProjectOverview({ data, status }: InAppProjectOverviewProps
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: project.color || "#3B82F6" }}
                     />
-                    <h4 className="text-xs font-semibold text-textprimary truncate group-hover:text-pm transition-colors">
+                    <h4 className="text-xs font-semibold text-textprimary truncate transition-colors hover:text-textprimary">
                       {project.name}
                     </h4>
                   </div>

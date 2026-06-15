@@ -7,8 +7,6 @@ import { AgentOverlay } from "./AgentOverlay";
 import type { SlotName, PrimitiveConfig } from "@/types";
 import { PRIMITIVES_REGISTRY } from "@/lib/agent/nodes/primitives-registry";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const ROLE_ACCENT: Record<string, string> = {
   pm: "text-pm",
   designer: "text-designer",
@@ -16,7 +14,7 @@ const ROLE_ACCENT: Record<string, string> = {
   cto: "text-cto",
 };
 
-const SLOT_LABEL = "text-[9px] font-medium uppercase tracking-[0.15em] mb-1.5 opacity-40";
+const SLOT_LABEL = "shell-label";
 
 function topBarWidthClass(config: PrimitiveConfig): string {
   switch (config.primitive) {
@@ -33,23 +31,17 @@ function topBarWidthClass(config: PrimitiveConfig): string {
   }
 }
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 interface DragSrc { slot: SlotName; index: number }
-
-// ─── Grip icon (2×3 dots) ─────────────────────────────────────────────────────
 
 function Grip() {
   return (
-    <div className="grid grid-cols-2 gap-[3px] pointer-events-none">
+    <div className="grid grid-cols-2 gap-0.75 pointer-events-none">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="w-[3px] h-[3px] rounded-full bg-textmuted/70" />
+        <div key={i} className="w-0.75 h-0.75 rounded-full bg-textmuted/70" />
       ))}
     </div>
   );
 }
-
-// ─── Vertical drop zone (between stacked cards) ───────────────────────────────
 
 function VDrop({
   slot, index, active, onDrop,
@@ -63,8 +55,8 @@ function VDrop({
       className={`rounded-lg mx-1 transition-all duration-150 border border-dashed
         ${active
           ? over
-            ? "h-10 border-white/35 bg-white/[0.04]"
-            : "h-2 border-white/10 hover:h-4 hover:border-white/20"
+            ? "h-10 border-border/40 bg-white/3"
+            : "h-2 border-border/20 hover:h-4 hover:border-border/35"
           : "h-4 border-transparent"
         }`}
       onDragOver={active ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(true); } : undefined}
@@ -73,8 +65,6 @@ function VDrop({
     />
   );
 }
-
-// ─── Horizontal drop zone (between top-bar cards) ─────────────────────────────
 
 function HDrop({
   slot, index, active, onDrop,
@@ -88,8 +78,8 @@ function HDrop({
       className={`self-stretch shrink-0 rounded-lg transition-all duration-150 border border-dashed
         ${active
           ? over
-            ? "w-12 border-white/35 bg-white/[0.04]"
-            : "w-2 border-white/10 hover:w-4 hover:border-white/20"
+            ? "w-12 border-border/40 bg-white/3"
+            : "w-2 border-border/20 hover:w-4 hover:border-border/35"
           : "w-4 border-transparent"
         }`}
       onDragOver={active ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(true); } : undefined}
@@ -98,8 +88,6 @@ function HDrop({
     />
   );
 }
-
-// ─── Draggable + resizable card wrapper ───────────────────────────────────────
 
 function DCard({
   slot, index, config, height, isDragging,
@@ -138,8 +126,8 @@ function DCard({
   return (
     <div
       ref={cardRef}
-      className={`relative group/dcard transition-opacity duration-100 ${isDragging ? "opacity-25 scale-[0.99]" : "opacity-100"}`}
-      style={height ? { height, overflow: "hidden" } : undefined}
+      className={`surface-card relative group/dcard overflow-hidden transition-[opacity,transform] duration-100 ${isDragging ? "opacity-25 scale-[0.99]" : "opacity-100"}`}
+      style={height ? { height } : undefined}
     >
       {/* Drag handle — floats above card on hover */}
       <div
@@ -151,12 +139,7 @@ function DCard({
           onDragStart({ slot, index });
         }}
         onDragEnd={onDragEnd}
-        className="absolute top-2 left-1/2 -translate-x-1/2 z-30
-          opacity-0 group-hover/dcard:opacity-100 transition-opacity duration-150
-          cursor-grab active:cursor-grabbing select-none
-          bg-background/90 border border-border/70 rounded-full
-          px-2.5 py-1 flex items-center gap-1.5
-          hover:border-border hover:bg-surface shadow-sm"
+        className="absolute left-1/2 top-2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-border/80 bg-background/90 px-2.5 py-1 opacity-0 shadow-sm transition-opacity duration-150 select-none hover:border-border hover:bg-surface group-hover/dcard:opacity-100 cursor-grab active:cursor-grabbing"
       >
         <Grip />
       </div>
@@ -167,9 +150,7 @@ function DCard({
       {/* Resize handle — bottom edge, appears on hover */}
       <div
         onPointerDown={startResize}
-        className="absolute bottom-0 left-0 right-0 h-4 z-30
-          cursor-row-resize flex items-end justify-center pb-1
-          opacity-0 group-hover/dcard:opacity-100 transition-opacity duration-150"
+        className="absolute bottom-0 left-0 right-0 z-30 flex h-4 items-end justify-center pb-1 opacity-0 cursor-row-resize transition-opacity duration-150 group-hover/dcard:opacity-100"
       >
         <div className="w-10 h-0.5 rounded-full bg-border/50 group-hover/dcard:bg-border/80 transition-colors" />
       </div>
@@ -177,14 +158,12 @@ function DCard({
   );
 }
 
-// ─── Empty drop target (shown when a slot is empty during drag) ───────────────
-
 function EmptyDropTarget({ slot, onDrop }: { slot: SlotName; onDrop: (to: DragSrc) => void }) {
   const [over, setOver] = useState(false);
   return (
     <div
-      className={`rounded-xl border-2 border-dashed h-28 flex items-center justify-center transition-all duration-150
-        ${over ? "border-white/30 bg-white/[0.04]" : "border-border/30"}`}
+      className={`shell-muted-panel flex h-28 items-center justify-center border-dashed transition-all duration-150
+        ${over ? "border-border/40 bg-white/3" : "border-border/30"}`}
       onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); onDrop({ slot, index: 0 }); }}
@@ -193,8 +172,6 @@ function EmptyDropTarget({ slot, onDrop }: { slot: SlotName; onDrop: (to: DragSr
     </div>
   );
 }
-
-// ─── Main component ───────────────────────────────────────────────────────────
 
 export function SlotGrid() {
   const slots = useLayoutStore((s) => s.slots);
@@ -267,33 +244,8 @@ export function SlotGrid() {
   );
 
   return (
-    <div
-      className="relative min-h-screen bg-background"
-      onDragOver={(e) => e.preventDefault()}
-    >
+    <div className="relative min-h-screen bg-background" onDragOver={(e) => e.preventDefault()}>
       {isThinking && <AgentOverlay />}
-
-      <style>{`
-        @keyframes slotFadeUp {
-          from { opacity: 0; transform: translateY(8px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes slotFadeIn {
-          from { opacity: 0; transform: scale(0.97); }
-          to   { opacity: 1; transform: scale(1); }
-        }
-        @keyframes slotClear {
-          from { opacity: 1; transform: translateY(0) scale(1); }
-          to   { opacity: 0; transform: translateY(6px) scale(0.97); }
-        }
-        .slot-anim-top-0 { animation: slotFadeUp 0.3s ease-out 0ms both; }
-        .slot-anim-top-1 { animation: slotFadeUp 0.3s ease-out 100ms both; }
-        .slot-anim-top-2 { animation: slotFadeUp 0.3s ease-out 200ms both; }
-        .slot-anim-main  { animation: slotFadeUp 0.35s ease-out 200ms both; }
-        .slot-anim-side  { animation: slotFadeIn 0.35s ease-out 350ms both; }
-        .slot-anim-feed  { animation: slotFadeIn 0.35s ease-out 500ms both; }
-        .slot-clearing   { animation: slotClear 0.15s ease-in both; pointer-events: none; }
-      `}</style>
 
       {/* ── Top Bar ─────────────────────────────────────────────────────────── */}
       {(hasUsefulTopBar || (!!dragging && slots["top-bar"].length === 0)) && (
@@ -331,7 +283,7 @@ export function SlotGrid() {
       {/* ── Main + Side ─────────────────────────────────────────────────────── */}
       <div
         ref={containerRef}
-        className="flex items-start gap-0 px-6 pt-4 pb-0 min-h-[300px]"
+        className="flex min-h-75 items-start gap-0 px-6 pt-4 pb-0"
       >
         {/* Main panel */}
         <div
@@ -399,9 +351,9 @@ export function SlotGrid() {
         {hasSide && (
           <div
             onPointerDown={startColumnDrag}
-            className="w-5 self-stretch shrink-0 flex items-center justify-center cursor-col-resize group/col"
+            className="group/col flex w-5 shrink-0 items-center justify-center self-stretch cursor-col-resize"
           >
-            <div className="w-px h-full min-h-[120px] rounded-full bg-border/20 group-hover/col:bg-border/60 group-active/col:bg-white/30 transition-colors duration-150" />
+            <div className="h-full min-h-30 w-px rounded-full bg-border/20 transition-colors duration-150 group-hover/col:bg-border/60 group-active/col:bg-white/30" />
           </div>
         )}
 

@@ -257,6 +257,7 @@ export async function getRecentDeployments(token: string): Promise<DeploymentIte
           branch: dep.ref,
           deployedAt: dep.created_at,
           triggeredBy: (dep.creator as { login: string } | null)?.login ?? "unknown",
+          url: `https://github.com/${org}/${repo.name}/deployments/${dep.id}`,
         });
       }
       return items;

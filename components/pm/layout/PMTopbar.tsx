@@ -6,6 +6,7 @@ import { CommandPalette } from '@/components/pm/CommandPalette';
 import { UserAvatar } from '@/components/pm/UserAvatar';
 import { NotificationFeed } from '@/components/pm/NotificationFeed';
 import { useRouter } from 'next/navigation';
+import { Search } from 'lucide-react';
 
 interface Breadcrumb {
   label: string;
@@ -42,74 +43,43 @@ export function PMTopbar({ breadcrumbs = [], userEmail, userName, userId, worksp
   return (
     <>
       <header
-        style={{
-          height: 'var(--topbar-height)',
-          borderBottom: '1px solid var(--border)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 16px',
-          background: 'var(--background)',
-          position: 'sticky',
-          top: 0,
-          zIndex: 50,
-          flexShrink: 0,
-        }}
+        className="sticky top-0 z-50 flex h-(--topbar-height) shrink-0 items-center justify-between border-b border-border/80 bg-background/92 px-5 backdrop-blur"
       >
         {/* Breadcrumbs */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <nav className="flex items-center gap-2 text-[13px]">
           <Link
             href="/workspaces"
-            style={{ fontSize: 13, color: 'var(--textmuted)', textDecoration: 'none' }}
+            className="rounded-md px-1.5 py-1 text-textmuted transition-colors hover:text-textprimary"
           >
             Prism
           </Link>
           {breadcrumbs.map((crumb, i) => (
-            <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ color: 'var(--textmuted)', opacity: 0.4 }}>/</span>
+            <span key={i} className="flex items-center gap-2">
+              <span className="text-textmuted/40">/</span>
               {crumb.href ? (
                 <Link
                   href={crumb.href}
-                  style={{
-                    fontSize: 13,
-                    color: i === breadcrumbs.length - 1 ? 'var(--textprimary)' : 'var(--textmuted)',
-                    textDecoration: 'none',
-                  }}
+                  className={i === breadcrumbs.length - 1 ? 'rounded-md bg-surface/70 px-1.5 py-1 text-textprimary shadow-sm' : 'rounded-md px-1.5 py-1 text-textmuted transition-colors hover:text-textprimary'}
                 >
                   {crumb.label}
                 </Link>
               ) : (
-                <span style={{ fontSize: 13, color: 'var(--textprimary)' }}>{crumb.label}</span>
+                <span className="rounded-md bg-surface/70 px-1.5 py-1 text-textprimary shadow-sm">{crumb.label}</span>
               )}
             </span>
           ))}
         </nav>
 
         {/* Right actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '4px 10px',
-              fontSize: 12,
-              border: '1px solid var(--border)',
-              borderRadius: 6,
-              background: 'none',
-              color: 'var(--textmuted)',
-              cursor: 'pointer',
-              transition: 'color 150ms',
-            }}
+            className="inline-flex h-8 items-center gap-2 rounded-lg border border-border/80 bg-surface/70 px-3 text-xs text-textmuted shadow-sm transition-colors duration-150 hover:border-border hover:text-textprimary active:scale-[0.98]"
           >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <circle cx="5" cy="5" r="3.5" stroke="currentColor" strokeWidth="1.2" />
-              <path d="M8 8L11 11" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-            </svg>
+            <Search className="h-3 w-3" />
             Search
-            <kbd style={{ fontSize: 10, opacity: 0.5 }}>⌘K</kbd>
+            <kbd className="text-[10px] text-textmuted/60">⌘K</kbd>
           </button>
 
           {userId && <NotificationFeed userId={userId} />}

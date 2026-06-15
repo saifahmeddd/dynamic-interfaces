@@ -85,9 +85,9 @@ const ENGINEER_COMMITS: CommitItem[] = [
 ];
 
 const ENGINEER_DEPLOYMENTS: DeploymentItem[] = [
-  { id: "dep-1", environment: "production", status: "success", service: "dynamic-interfaces", branch: "main", deployedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(), triggeredBy: "saif.ahmed" },
-  { id: "dep-2", environment: "staging", status: "in_progress", service: "platform-api", branch: "feat/agent-sse", deployedAt: new Date(Date.now() - 15 * 60_000).toISOString(), triggeredBy: "saif.ahmed" },
-  { id: "dep-3", environment: "preview", status: "failed", service: "dynamic-interfaces", branch: "fix/store-race", deployedAt: new Date(Date.now() - 40 * 60_000).toISOString(), triggeredBy: "saif.ahmed" },
+  { id: "dep-1", environment: "production", status: "success", service: "dynamic-interfaces", branch: "main", deployedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(), triggeredBy: "saif.ahmed", url: "https://dashboard.render.com/web/srv-dynamic-interfaces" },
+  { id: "dep-2", environment: "staging", status: "in_progress", service: "platform-api", branch: "feat/agent-sse", deployedAt: new Date(Date.now() - 15 * 60_000).toISOString(), triggeredBy: "saif.ahmed", url: "https://dashboard.render.com/web/srv-platform-api" },
+  { id: "dep-3", environment: "preview", status: "failed", service: "dynamic-interfaces", branch: "fix/store-race", deployedAt: new Date(Date.now() - 40 * 60_000).toISOString(), triggeredBy: "saif.ahmed", url: "https://dashboard.render.com/web/srv-dynamic-interfaces-preview" },
 ];
 
 const CTO_PRODUCTION_HEALTH: ServiceHealth[] = [

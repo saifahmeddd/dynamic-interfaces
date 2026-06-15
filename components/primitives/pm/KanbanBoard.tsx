@@ -37,7 +37,7 @@ const PRIORITY_COLORS: Record<number, string> = {
 export function KanbanBoard({ data, status }: KanbanBoardProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-6">
+      <div className="surface-card p-6">
         <p className="text-textmuted text-sm">No tasks found.</p>
       </div>
     );
@@ -54,10 +54,13 @@ export function KanbanBoard({ data, status }: KanbanBoardProps) {
   );
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <h3 className="text-sm font-semibold text-textprimary mb-4">
+    <div className="surface-card p-4">
+      <div className="mb-4 flex items-center justify-between border-b border-border/80 pb-3">
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">
         Kanban Board
-      </h3>
+        </h3>
+        <span className="text-[10px] uppercase tracking-[0.14em] text-textmuted/60">Workflow</span>
+      </div>
       <div className="grid grid-cols-5 gap-3 min-h-[260px]">
         {COLUMNS.map((col) => (
           <div key={col.key} className="flex flex-col gap-2">

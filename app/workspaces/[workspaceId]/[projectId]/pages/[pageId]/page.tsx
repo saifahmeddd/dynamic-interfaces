@@ -8,6 +8,7 @@ import { getWorkspace } from '@/lib/pm/workspaces';
 import { getProject } from '@/lib/pm/projects';
 import { getPages, getPage, updatePage, deletePage, createPage } from '@/lib/pm/pages';
 import { InlineEdit } from '@/components/pm/InlineEdit';
+import { FilePlus2, Save } from 'lucide-react';
 import { MarkdownEditor, parseMarkdown } from '@/components/pm/MarkdownEditor';
 
 interface PageDetailProps {
@@ -292,13 +293,13 @@ export default function PageDetailPage({ params }: PageDetailProps) {
           <div className="flex items-center gap-2 shrink-0">
             {/* Save Status indicator */}
             {isDirty && (
-              <span className="text-[10px] font-mono text-amber-500 mr-2 animate-pulse">
-                ● Unsaved Changes
+              <span className="text-[10px] font-mono text-amber-500 mr-2 inline-flex items-center gap-1 animate-pulse">
+                <FilePlus2 className="h-3 w-3" /> Unsaved Changes
               </span>
             )}
             {!isDirty && (
-              <span className="text-[10px] font-mono text-emerald-500 mr-2">
-                ✓ Saved
+              <span className="text-[10px] font-mono text-success mr-2 inline-flex items-center gap-1">
+                <Save className="h-3 w-3" /> Saved
               </span>
             )}
 
@@ -307,7 +308,7 @@ export default function PageDetailPage({ params }: PageDetailProps) {
               onClick={() => setShowChildModal(true)}
               className="h-7 px-2.5 border border-border hover:bg-border/30 text-textprimary text-[10px] font-semibold rounded-lg transition-colors"
             >
-              ⊕ Add Child Page
+              <FilePlus2 className="mr-1.5 h-3 w-3" /> Add Child Page
             </button>
             <button
               onClick={handlePublishToggle}

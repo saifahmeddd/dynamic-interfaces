@@ -23,10 +23,10 @@ interface InAppEpicTrackerProps {
 export function InAppEpicTracker({ data, status }: InAppEpicTrackerProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-pm/20 bg-surface p-6 flex flex-col items-center justify-center text-center space-y-2">
+      <div className="surface-card flex flex-col items-center justify-center space-y-2 border-pm/20 p-6 text-center">
         <span className="text-3xl">🎯</span>
-        <h3 className="text-sm font-semibold text-textprimary">No Epics Tracking</h3>
-        <p className="text-xs text-textmuted max-w-[240px]">
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">No Epics Tracking</h3>
+        <p className="text-xs text-textmuted max-w-60">
           Create epics to group features and track high-level roadmap execution.
         </p>
       </div>
@@ -34,12 +34,12 @@ export function InAppEpicTracker({ data, status }: InAppEpicTrackerProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden transition-all duration-200 hover:border-pm/30">
+    <div className="surface-card overflow-hidden transition-all duration-200 hover:border-pm/30">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface/50">
+      <div className="flex items-center justify-between border-b border-border/80 bg-surface/50 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="text-lg">🎯</span>
-          <h3 className="text-sm font-semibold text-textprimary">Epic Progress Tracker</h3>
+          <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Epic Progress Tracker</h3>
         </div>
         <span className="text-xs font-mono text-pm bg-pm/10 rounded px-2.5 py-0.5 font-medium">
           {data.length} Epics
@@ -47,7 +47,7 @@ export function InAppEpicTracker({ data, status }: InAppEpicTrackerProps) {
       </div>
 
       {/* Epics List */}
-      <div className="p-4 space-y-4 max-h-[350px] overflow-y-auto">
+      <div className="p-4 space-y-4 max-h-87.5 overflow-y-auto">
         {data.map((epic) => {
           const statusColors: Record<string, string> = {
             done: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",

@@ -27,8 +27,11 @@ export function RoadmapView({ data, status }: RoadmapViewProps) {
   const milestones = (data ?? []).filter((t) => t.dueDate).slice(0, 8);
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
-      <h3 className="text-sm font-semibold text-textprimary">Roadmap</h3>
+    <div className="surface-card space-y-4 p-6">
+      <div className="flex items-center justify-between border-b border-border/80 pb-3">
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Roadmap</h3>
+        <span className="text-[10px] uppercase tracking-[0.14em] text-textmuted/60">Milestones</span>
+      </div>
       {milestones.length === 0 ? (
         <p className="text-textmuted text-sm">No upcoming milestones.</p>
       ) : (

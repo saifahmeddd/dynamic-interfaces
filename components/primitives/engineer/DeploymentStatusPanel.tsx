@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DeploymentItem, PrimitiveStatus } from "@/types";
 
@@ -9,16 +10,16 @@ interface DeploymentStatusPanelProps {
 }
 
 const STATUS_STYLE: Record<DeploymentItem["status"], string> = {
-  success: "bg-success/15 text-success border-success/30",
-  failed: "bg-danger/15 text-danger border-danger/30",
-  in_progress: "bg-warning/15 text-warning border-warning/30",
+  success: "bg-border/30 text-textmuted border-border/40",
+  failed: "bg-border/30 text-textmuted border-border/40",
+  in_progress: "bg-border/30 text-textmuted border-border/40",
   cancelled: "bg-border/30 text-textmuted border-border/40",
 };
 
 const STATUS_DOT: Record<DeploymentItem["status"], string> = {
-  success: "bg-success",
-  failed: "bg-danger animate-pulse",
-  in_progress: "bg-warning animate-pulse",
+  success: "bg-border",
+  failed: "bg-border animate-pulse",
+  in_progress: "bg-border animate-pulse",
   cancelled: "bg-border",
 };
 
@@ -30,8 +31,8 @@ const STATUS_LABEL: Record<DeploymentItem["status"], string> = {
 };
 
 const ENV_PILL: Record<DeploymentItem["environment"], string> = {
-  production: "bg-danger/10 text-danger border-danger/20",
-  staging: "bg-warning/10 text-warning border-warning/20",
+  production: "bg-border/30 text-textmuted border-border/40",
+  staging: "bg-border/30 text-textmuted border-border/40",
   preview: "bg-border/30 text-textmuted border-border/40",
 };
 
@@ -82,10 +83,8 @@ export function DeploymentStatusPanel({ data, status }: DeploymentStatusPanelPro
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Deployments</h3>
           {(failed > 0 || inProgress > 0) && (
-            <p className="text-[10px] mt-0.5">
-              {failed > 0 && <span className="text-danger">{failed} failed</span>}
-              {failed > 0 && inProgress > 0 && <span className="text-border/60 mx-1">·</span>}
-              {inProgress > 0 && <span className="text-warning">{inProgress} deploying</span>}
+            <p className="text-[10px] mt-0.5 text-textmuted">
+              <span>{failed + inProgress} active</span>
             </p>
           )}
         </div>
@@ -102,9 +101,12 @@ export function DeploymentStatusPanel({ data, status }: DeploymentStatusPanelPro
       ) : (
         <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
           {deployments.map((dep) => (
-            <div
+            <Link
               key={dep.id}
-              className={`rounded-lg border bg-background/60 p-3 space-y-1.5 ${dep.status === "failed" ? "border-danger/30" : "border-border/50"}`}
+              href={dep.url}
+              target="_blank"
+              rel="noreferrer"
+              className={`rounded-lg border bg-background/60 p-3 space-y-1.5 border-border/50`}
             >
               <div className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full shrink-0 ${STATUS_DOT[dep.status]}`} />
@@ -121,7 +123,7 @@ export function DeploymentStatusPanel({ data, status }: DeploymentStatusPanelPro
                 <span className="truncate">{dep.branch}</span>
                 <span className="shrink-0">by {dep.triggeredBy}</span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}

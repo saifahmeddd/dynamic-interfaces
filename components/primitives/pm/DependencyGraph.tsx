@@ -11,9 +11,9 @@ export function DependencyGraph({ data, status }: DependencyGraphProps) {
   const blockers = data ?? [];
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 h-full">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-textprimary">Blockers</h3>
+    <div className="surface-card h-full p-4">
+      <div className="mb-4 flex items-center justify-between border-b border-border/80 pb-3">
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Blockers</h3>
         {blockers.length > 0 && (
           <span className="text-xs bg-danger/10 text-danger rounded-full px-2 py-0.5">
             {blockers.length} blocked

@@ -18,23 +18,14 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status, size = 'sm' }: StatusBadgeProps) {
   const config = STATUS_CONFIG[status];
-  const dotSize = size === 'sm' ? 6 : 8;
-  const fontSize = size === 'sm' ? '11px' : '12px';
 
   return (
     <span
-      style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize }}
-      className="text-textmuted whitespace-nowrap"
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-textmuted ${
+        size === 'sm' ? 'text-[11px]' : 'text-xs'
+      }`}
     >
-      <span
-        style={{
-          width: dotSize,
-          height: dotSize,
-          borderRadius: '50%',
-          backgroundColor: config.color,
-          flexShrink: 0,
-        }}
-      />
+      <span className={size === 'sm' ? 'h-1.5 w-1.5 shrink-0 rounded-full shadow-[0_0_0_3px_rgba(255,255,255,0.02)]' : 'h-2 w-2 shrink-0 rounded-full shadow-[0_0_0_3px_rgba(255,255,255,0.02)]'} style={{ backgroundColor: config.color }} />
       {config.label}
     </span>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import type { PrimitiveStatus } from "@/types";
+import { ChartColumnIncreasing } from "lucide-react";
 
 interface TaskItem {
   id: string;
@@ -17,10 +18,10 @@ interface InAppTaskMetricsProps {
 export function InAppTaskMetrics({ data, status }: InAppTaskMetricsProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-pm/20 bg-surface p-6 flex flex-col items-center justify-center text-center space-y-2">
-        <span className="text-3xl">📊</span>
-        <h3 className="text-sm font-semibold text-textprimary">No Task Data</h3>
-        <p className="text-xs text-textmuted max-w-[240px]">
+      <div className="surface-card flex flex-col items-center justify-center space-y-2 border-pm/20 p-6 text-center">
+        <ChartColumnIncreasing className="h-8 w-8 text-textmuted" />
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">No Task Data</h3>
+        <p className="text-xs text-textmuted max-w-60">
           Create and assign tasks in your projects to populate metrics.
         </p>
       </div>
@@ -54,12 +55,12 @@ export function InAppTaskMetrics({ data, status }: InAppTaskMetricsProps) {
   const completionRate = totalTasks > 0 ? Math.round((completed / totalTasks) * 100) : 0;
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden transition-all duration-200 hover:border-pm/30">
+    <div className="surface-card overflow-hidden transition-all duration-200 hover:border-pm/30">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface/50">
+      <div className="flex items-center justify-between border-b border-border/80 bg-surface/50 px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="text-lg">📊</span>
-          <h3 className="text-sm font-semibold text-textprimary">Task Metrics & Delivery</h3>
+          <ChartColumnIncreasing className="h-4 w-4 text-textmuted" />
+          <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Task Metrics & Delivery</h3>
         </div>
         <span className="text-xs font-mono text-pm bg-pm/10 rounded px-2.5 py-0.5 font-medium">
           {totalPoints} Story Points
@@ -75,11 +76,11 @@ export function InAppTaskMetrics({ data, status }: InAppTaskMetricsProps) {
           </div>
           <div className="p-2.5 rounded-lg border border-border/30 bg-background/20">
             <p className="text-xs text-textmuted">Done</p>
-            <p className="text-lg font-bold text-emerald-400">{completed}</p>
+            <p className="text-lg font-bold text-success">{completed}</p>
           </div>
           <div className="p-2.5 rounded-lg border border-border/30 bg-background/20">
             <p className="text-xs text-textmuted">In Dev</p>
-            <p className="text-lg font-bold text-pm">{inProgress}</p>
+            <p className="text-lg font-bold text-textprimary">{inProgress}</p>
           </div>
           <div className="p-2.5 rounded-lg border border-border/30 bg-background/20">
             <p className="text-xs text-textmuted">Blocked</p>
@@ -116,11 +117,11 @@ export function InAppTaskMetrics({ data, status }: InAppTaskMetricsProps) {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-textmuted">In Progress</span>
-                <span className="text-pm">{inProgress}</span>
+                <span className="text-textprimary">{inProgress}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-textmuted">Done</span>
-                <span className="text-emerald-400">{completed}</span>
+                <span className="text-success">{completed}</span>
               </div>
             </div>
           </div>

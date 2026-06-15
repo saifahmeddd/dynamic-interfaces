@@ -3,8 +3,8 @@
 // All values must match tailwind.config.ts exactly.
 
 export const TOKENS = {
-  engineer:    "#3B82F6",
-  cto:         "#8B5CF6",
+  engineer:    "#64748B",
+  cto:         "#94A3B8",
   success:     "#10B981",
   warning:     "#F59E0B",
   danger:      "#EF4444",

@@ -27,12 +27,12 @@ const FOCUS_CHIPS: Partial<Record<Role, FocusChip[]>> = {
 
 const ROLE_ACCENT: Partial<Record<Role, { chip: string; active: string }>> = {
   engineer: {
-    chip: "border-engineer/20 text-engineer/60 hover:border-engineer/50 hover:text-engineer",
-    active: "border-engineer/60 text-engineer bg-engineer/10",
+    chip: "border-border text-textmuted hover:border-border hover:text-textprimary",
+    active: "border-border text-textprimary bg-surface",
   },
   cto: {
-    chip: "border-cto/20 text-cto/60 hover:border-cto/50 hover:text-cto",
-    active: "border-cto/60 text-cto bg-cto/10",
+    chip: "border-border text-textmuted hover:border-border hover:text-textprimary",
+    active: "border-border text-textprimary bg-surface",
   },
 };
 

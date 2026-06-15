@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { PrimitiveStatus } from "@/types";
+import { BookOpenText, ChevronRight, FileText } from "lucide-react";
 
 interface PageItem {
   id: string;
@@ -35,7 +36,7 @@ function PageTreeItem({ node, depth = 0 }: { node: TreeNode; depth: number }) {
       <Link
         href={node.href ?? "#"}
         style={{ paddingLeft: `${depth * 16 + 8}px` }}
-        className="flex items-center gap-2 py-1.5 rounded-lg hover:bg-border/20 transition-all cursor-pointer group"
+        className="flex items-center gap-2 py-1.5 rounded-lg hover:bg-border/20 transition-all cursor-pointer"
         onClick={() => hasChildren && setIsOpen(!isOpen)}
       >
         <span
@@ -43,10 +44,10 @@ function PageTreeItem({ node, depth = 0 }: { node: TreeNode; depth: number }) {
             ${hasChildren ? "" : "opacity-0"}
             ${isOpen ? "rotate-90" : ""}`}
         >
-          ▶
+          <ChevronRight className="h-3 w-3" />
         </span>
-        <span className="text-sm shrink-0">{node.icon || "📄"}</span>
-        <span className="text-xs text-textprimary truncate group-hover:text-pm transition-colors">
+        <FileText className="h-4 w-4 shrink-0 text-textmuted" />
+        <span className="text-xs text-textprimary truncate transition-colors hover:text-textprimary">
           {node.title}
         </span>
       </Link>
@@ -65,10 +66,10 @@ function PageTreeItem({ node, depth = 0 }: { node: TreeNode; depth: number }) {
 export function InAppWikiTree({ data, status }: InAppWikiTreeProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-pm/20 bg-surface p-6 flex flex-col items-center justify-center text-center space-y-2">
-        <span className="text-3xl">📚</span>
-        <h3 className="text-sm font-semibold text-textprimary">Wiki is Empty</h3>
-        <p className="text-xs text-textmuted max-w-[240px]">
+      <div className="surface-card flex flex-col items-center justify-center space-y-2 border-pm/20 p-6 text-center">
+        <BookOpenText className="h-8 w-8 text-textmuted" />
+        <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Wiki is Empty</h3>
+        <p className="text-xs text-textmuted max-w-60">
           Create wiki pages to document your product specs, plans, and team guides.
         </p>
       </div>
@@ -99,12 +100,12 @@ export function InAppWikiTree({ data, status }: InAppWikiTreeProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden transition-all duration-200 hover:border-pm/30">
+    <div className="surface-card overflow-hidden transition-all duration-200 hover:border-pm/30">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface/50">
+      <div className="flex items-center justify-between border-b border-border/80 bg-surface/50 px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="text-lg">📚</span>
-          <h3 className="text-sm font-semibold text-textprimary">Project Wiki Pages</h3>
+          <BookOpenText className="h-4 w-4 text-textmuted" />
+          <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">Project Wiki Pages</h3>
         </div>
         <span className="text-xs font-mono text-pm bg-pm/10 rounded px-2.5 py-0.5 font-medium">
           {data.length} Docs
@@ -112,7 +113,7 @@ export function InAppWikiTree({ data, status }: InAppWikiTreeProps) {
       </div>
 
       {/* Collapsible Tree */}
-      <div className="p-4 space-y-1 max-h-[350px] overflow-y-auto">
+      <div className="p-4 space-y-1 max-h-87.5 overflow-y-auto">
         {roots.map((root) => (
           <PageTreeItem key={root.id} node={root} depth={0} />
         ))}

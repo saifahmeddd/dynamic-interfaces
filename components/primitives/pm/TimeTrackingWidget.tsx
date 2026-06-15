@@ -10,7 +10,7 @@ interface TimeTrackingWidgetProps {
 export function TimeTrackingWidget({ data, status }: TimeTrackingWidgetProps) {
   if (!data) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-3">
+      <div className="surface-card p-3">
         <p className="text-textmuted text-xs">Connect ClickUp for time tracking.</p>
       </div>
     );
@@ -32,7 +32,7 @@ export function TimeTrackingWidget({ data, status }: TimeTrackingWidgetProps) {
     "text-danger";
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-3 space-y-2">
+    <div className="surface-card space-y-2 p-3">
       {/* Title row */}
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-semibold text-textmuted uppercase tracking-wider">

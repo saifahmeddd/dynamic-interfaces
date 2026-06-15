@@ -24,7 +24,7 @@ export function AssemblyToast() {
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
       }`}
     >
-      <div className="bg-surface border border-border rounded-xl px-4 py-3 shadow-xl flex items-start gap-3">
+      <div className="surface-card flex items-start gap-3 px-4 py-3">
         <span className="text-[10px] font-mono text-textmuted uppercase tracking-widest mt-0.5 shrink-0">
           Layout
         </span>

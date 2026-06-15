@@ -22,7 +22,7 @@ function toSvgY(hours: number, maxHours: number): number {
 export function BurndownChart({ data, status }: BurndownChartProps) {
   if (!data || !data.points.length) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-6">
+      <div className="surface-card p-6">
         <p className="text-textmuted text-sm">No sprint burndown data available.</p>
       </div>
     );
@@ -56,11 +56,11 @@ export function BurndownChart({ data, status }: BurndownChartProps) {
   const xTicks = points.filter((p) => p.day % 2 === 0 || p.day === totalDays);
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+    <div className="surface-card space-y-3 p-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-border/80 pb-3">
         <div>
-          <h3 className="text-sm font-semibold text-textprimary">{sprintName}</h3>
+          <h3 className="text-sm font-semibold tracking-[-0.01em] text-textprimary">{sprintName}</h3>
           <p className="text-xs text-textmuted">{daysRemaining}d remaining</p>
         </div>
         <div className="flex items-center gap-4 text-right">

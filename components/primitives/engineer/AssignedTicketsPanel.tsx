@@ -9,9 +9,9 @@ interface AssignedTicketsPanelProps {
 }
 
 const PRIORITY_BADGE: Record<AssignedTicket["priority"], string> = {
-  urgent: "bg-danger/15 text-danger border-danger/30",
-  high:   "bg-warning/15 text-warning border-warning/30",
-  medium: "bg-engineer/15 text-engineer border-engineer/30",
+  urgent: "bg-border/30 text-textmuted border-border/40",
+  high:   "bg-border/30 text-textmuted border-border/40",
+  medium: "bg-border/30 text-textmuted border-border/40",
   low:    "bg-border/40 text-textmuted border-border/50",
 };
 
@@ -23,9 +23,9 @@ const PRIORITY_ICON: Record<AssignedTicket["priority"], string> = {
 };
 
 const PRIORITY_LEFT: Record<AssignedTicket["priority"], string> = {
-  urgent: "border-l-danger",
-  high:   "border-l-warning",
-  medium: "border-l-engineer",
+  urgent: "border-l-border",
+  high:   "border-l-border",
+  medium: "border-l-border",
   low:    "border-l-border",
 };
 
@@ -70,11 +70,11 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
 
   if (status === "error") {
     return (
-      <div className="rounded-xl border border-danger/20 bg-surface p-4 space-y-3 h-full flex flex-col items-center justify-center gap-2">
-        <div className="w-8 h-8 rounded-full bg-danger/10 border border-danger/20 flex items-center justify-center">
-          <span className="text-danger text-sm font-bold font-mono">!</span>
+      <div className="rounded-xl border border-border bg-surface p-4 space-y-3 h-full flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full bg-border/30 border border-border/40 flex items-center justify-center">
+          <span className="text-textmuted text-sm font-bold font-mono">!</span>
         </div>
-        <p className="text-xs text-danger font-medium">Failed to load tickets</p>
+        <p className="text-xs text-textmuted font-medium">Failed to load tickets</p>
         <p className="text-[10px] text-textmuted">Check Linear connector</p>
       </div>
     );
@@ -92,13 +92,7 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Assigned Tickets</h3>
-          {(urgentCount > 0 || highCount > 0) && (
-            <p className="text-[10px] text-textmuted mt-0.5">
-              {urgentCount > 0 && <span className="text-danger">{urgentCount} urgent</span>}
-              {urgentCount > 0 && highCount > 0 && <span className="text-border/80 mx-1">·</span>}
-              {highCount > 0 && <span className="text-warning">{highCount} high</span>}
-            </p>
-          )}
+          {(urgentCount > 0 || highCount > 0) && <p className="text-[10px] text-textmuted mt-0.5">{urgentCount + highCount} needs attention</p>}
         </div>
         <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full tabular-nums">
           {tickets.length}
@@ -107,10 +101,10 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
 
       {tickets.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
-          <div className="w-8 h-8 rounded-full bg-success/10 border border-success/20 flex items-center justify-center">
-            <span className="text-success text-sm font-bold">✓</span>
+          <div className="w-8 h-8 rounded-full bg-border/30 border border-border/40 flex items-center justify-center">
+            <span className="text-textmuted text-sm font-bold">✓</span>
           </div>
-          <p className="text-xs text-success font-medium">No assigned tickets</p>
+          <p className="text-xs text-textmuted font-medium">No assigned tickets</p>
           <p className="text-[10px] text-textmuted">Queue is clear</p>
         </div>
       ) : (
@@ -123,13 +117,13 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
                 href={ticket.url ?? "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex items-start gap-2.5 rounded-lg border-l-2 border border-border/50 bg-background/60 p-2.5 hover:bg-border/20 hover:border-engineer/30 transition-all group ${PRIORITY_LEFT[ticket.priority]}`}
+                className={`flex items-start gap-2.5 rounded-lg border-l-2 border border-border/50 bg-background/60 p-2.5 hover:bg-border/20 hover:border-border/80 transition-all group ${PRIORITY_LEFT[ticket.priority]}`}
               >
                 <span className={`shrink-0 mt-0.5 text-[9px] font-mono px-1.5 py-0.5 rounded border font-bold tracking-wider ${PRIORITY_BADGE[ticket.priority]}`}>
                   {PRIORITY_ICON[ticket.priority]}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-textprimary truncate group-hover:text-engineer transition-colors leading-relaxed">
+                  <p className="text-xs text-textprimary truncate group-hover:text-textprimary transition-colors leading-relaxed">
                     {ticket.title}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
