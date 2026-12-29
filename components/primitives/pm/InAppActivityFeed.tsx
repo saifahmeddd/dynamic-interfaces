@@ -41,7 +41,7 @@ export function InAppActivityFeed({ data, status }: InAppActivityFeedProps) {
           <span className="text-lg">🔔</span>
           <h3 className="text-sm font-semibold text-textprimary">Recent Workspace Updates</h3>
         </div>
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="w-2.5 h-2.5 rounded-full bg-success animate-pulse" />
       </div>
 
       {/* Feed list */}
@@ -95,7 +95,7 @@ export function InAppActivityFeed({ data, status }: InAppActivityFeedProps) {
               {/* Text detail */}
               <div className="flex-1 space-y-1">
                 <p className="leading-relaxed">{actionDetails()}</p>
-                <p className="text-[10px] font-mono text-textmuted/60">
+                <p className="text-[11px] font-mono text-textmuted">
                   {new Date(item.created_at).toLocaleString()}
                 </p>
               </div>

@@ -75,7 +75,7 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load tickets</p>
-        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+        <p className="text-[11px] text-textmuted">Check Linear connector</p>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Assigned Tickets</h3>
           {(urgentCount > 0 || highCount > 0) && (
-            <p className="text-[10px] text-textmuted mt-0.5">
+            <p className="text-[11px] text-textmuted mt-0.5">
               {urgentCount > 0 && <span className="text-danger">{urgentCount} urgent</span>}
               {urgentCount > 0 && highCount > 0 && <span className="text-border/80 mx-1">·</span>}
               {highCount > 0 && <span className="text-warning">{highCount} high</span>}
@@ -111,7 +111,7 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
             <span className="text-success text-sm font-bold">✓</span>
           </div>
           <p className="text-xs text-success font-medium">No assigned tickets</p>
-          <p className="text-[10px] text-textmuted">Queue is clear</p>
+          <p className="text-[11px] text-textmuted">Queue is clear</p>
         </div>
       ) : (
         <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
@@ -125,7 +125,7 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
                 rel="noopener noreferrer"
                 className={`flex items-start gap-2.5 rounded-lg border-l-2 border border-border/50 bg-background/60 p-2.5 hover:bg-border/20 hover:border-engineer/30 transition-all group ${PRIORITY_LEFT[ticket.priority]}`}
               >
-                <span className={`shrink-0 mt-0.5 text-[9px] font-mono px-1.5 py-0.5 rounded border font-bold tracking-wider ${PRIORITY_BADGE[ticket.priority]}`}>
+                <span className={`shrink-0 mt-0.5 text-[10.5px] font-mono px-1.5 py-0.5 rounded border font-bold ${PRIORITY_BADGE[ticket.priority]}`}>
                   {PRIORITY_ICON[ticket.priority]}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -133,12 +133,12 @@ export function AssignedTicketsPanel({ data, status }: AssignedTicketsPanelProps
                     {ticket.title}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-[10px] text-textmuted font-mono">{ticket.id}</span>
+                    <span className="text-[11px] text-textmuted font-mono">{ticket.id}</span>
                     {ticket.status && (
-                      <span className="text-[10px] text-textmuted/60 font-mono">{ticket.status}</span>
+                      <span className="text-[11px] text-textmuted font-mono">{ticket.status}</span>
                     )}
                     {due && (
-                      <span className={`text-[10px] font-mono ml-auto ${due.cls}`}>{due.label}</span>
+                      <span className={`text-[11px] font-mono ml-auto ${due.cls}`}>{due.label}</span>
                     )}
                   </div>
                 </div>

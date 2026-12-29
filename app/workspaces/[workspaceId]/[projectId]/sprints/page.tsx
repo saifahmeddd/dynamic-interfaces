@@ -186,11 +186,11 @@ export default function SprintsPage({ params }: SprintsPageProps) {
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="text-sm font-semibold text-textprimary">{sprint.name}</h3>
-                        <span className="text-[10px] uppercase font-mono text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
+                        <span className="text-[11px] font-mono text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
                           {sprint.status}
                         </span>
                       </div>
-                      <p className="text-[10px] text-textmuted font-mono mt-1">
+                      <p className="text-[11px] text-textmuted font-mono mt-1">
                         {new Date(sprint.start_date).toLocaleDateString()} – {new Date(sprint.end_date).toLocaleDateString()}
                       </p>
                     </div>
@@ -199,7 +199,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
                       <select
                         value={sprint.status}
                         onChange={(e) => handleStatusChange(sprint.id, e.target.value as SprintStatus)}
-                        className="bg-background border border-border rounded px-2 py-1 text-[10px] text-textprimary focus:outline-none"
+                        className="bg-background border border-border rounded px-2 py-1 text-[11px] text-textprimary focus:outline-none"
                       >
                         <option value="planning">Planning</option>
                         <option value="active">Active</option>
@@ -208,7 +208,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
                       </select>
                       <button
                         onClick={() => handleDeleteSprint(sprint.id)}
-                        className="text-[10px] text-danger hover:underline px-2"
+                        className="text-[11px] text-danger hover:underline px-2"
                       >
                         Delete
                       </button>
@@ -221,7 +221,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
 
                   {/* Progress bar */}
                   <div className="mb-4">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-textmuted mb-1">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-textmuted mb-1">
                       <span>Completion Progress</span>
                       <span>{completionRate}% ({completedTasks.length}/{sprintTasks.length} tasks)</span>
                     </div>
@@ -235,7 +235,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
 
                   {/* Linked tasks */}
                   <div className="space-y-1 bg-background/50 rounded-lg p-2 max-h-40 overflow-y-auto border border-border/30">
-                    <span className="text-[9px] uppercase font-bold text-textmuted tracking-wider block px-1.5 py-1">
+                    <span className="text-[10.5px] font-bold text-textmuted block px-1.5 py-1">
                       Sprint Tasks
                     </span>
                     {sprintTasks.map((t) => (
@@ -251,14 +251,14 @@ export default function SprintsPage({ params }: SprintsPageProps) {
                         </span>
                         <button
                           onClick={() => handleLinkToSprint(t.id, null)}
-                          className="text-[9px] text-textmuted hover:text-danger"
+                          className="text-[10.5px] text-textmuted hover:text-danger"
                         >
                           Unlink
                         </button>
                       </div>
                     ))}
                     {sprintTasks.length === 0 && (
-                      <p className="text-[10px] text-textmuted p-2 italic">No tasks in this sprint</p>
+                      <p className="text-[11px] text-textmuted p-2 italic">No tasks in this sprint</p>
                     )}
                   </div>
                 </div>
@@ -289,7 +289,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
                       onChange={(e) => {
                         if (e.target.value) handleLinkToSprint(task.id, e.target.value);
                       }}
-                      className="bg-surface border border-border rounded px-1.5 py-0.5 text-[9px] text-textprimary focus:outline-none w-full"
+                      className="bg-surface border border-border rounded px-1.5 py-0.5 text-[10.5px] text-textprimary focus:outline-none w-full"
                     >
                       <option value="">Move to sprint...</option>
                       {sprints.map((s) => (
@@ -327,7 +327,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
 
             <form onSubmit={handleCreateSprint} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Sprint Name
                 </label>
                 <input
@@ -341,7 +341,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Sprint Goal
                 </label>
                 <input
@@ -355,7 +355,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     Start Date
                   </label>
                   <input
@@ -368,7 +368,7 @@ export default function SprintsPage({ params }: SprintsPageProps) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     End Date
                   </label>
                   <input

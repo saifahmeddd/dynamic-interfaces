@@ -86,7 +86,7 @@ export function DeliveryRiskPanel({ data, status }: DeliveryRiskPanelProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load delivery risk</p>
-        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+        <p className="text-[11px] text-textmuted">Check Linear connector</p>
       </div>
     );
   }
@@ -102,7 +102,7 @@ export function DeliveryRiskPanel({ data, status }: DeliveryRiskPanelProps) {
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Delivery Risk</h3>
           {highRisk > 0 && (
-            <p className="text-[10px] text-danger mt-0.5">{highRisk} project{highRisk !== 1 ? "s" : ""} at high risk</p>
+            <p className="text-[11px] text-danger mt-0.5">{highRisk} project{highRisk !== 1 ? "s" : ""} at high risk</p>
           )}
         </div>
         {highRisk > 0 ? (
@@ -122,7 +122,7 @@ export function DeliveryRiskPanel({ data, status }: DeliveryRiskPanelProps) {
             <span className="text-success text-sm font-bold">✓</span>
           </div>
           <p className="text-xs text-textmuted">No projects at risk</p>
-          <p className="text-[10px] text-textmuted/60">Connect Linear to see delivery risk</p>
+          <p className="text-[11px] text-textmuted">Connect Linear to see delivery risk</p>
         </div>
       ) : (
         <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -132,25 +132,25 @@ export function DeliveryRiskPanel({ data, status }: DeliveryRiskPanelProps) {
               className={`rounded-lg border-l-2 border border-border/50 bg-background/60 p-3 space-y-2 ${RISK_LEFT[item.riskLevel]}`}
             >
               <div className="flex items-start gap-2">
-                <span className={`shrink-0 mt-0.5 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${RISK_BADGE[item.riskLevel]}`}>
+                <span className={`shrink-0 mt-0.5 text-[10.5px] font-mono font-bold px-1.5 py-0.5 rounded border ${RISK_BADGE[item.riskLevel]}`}>
                   {RISK_LABEL[item.riskLevel]}
                 </span>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-textprimary truncate font-medium">{item.project}</p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <div className="w-4 h-4 rounded-full bg-cto/15 border border-cto/25 flex items-center justify-center shrink-0">
-                      <span className="text-[7px] font-mono font-bold text-cto">{ownerInitials(item.owner)}</span>
+                      <span className="text-[10.5px] font-mono font-bold text-cto">{ownerInitials(item.owner)}</span>
                     </div>
-                    <span className="text-[9px] text-textmuted truncate">{item.owner}</span>
-                    <span className="text-[9px] font-mono text-textmuted ml-auto shrink-0">due {item.targetDate}</span>
+                    <span className="text-[10.5px] text-textmuted truncate">{item.owner}</span>
+                    <span className="text-[10.5px] font-mono text-textmuted ml-auto shrink-0">due {item.targetDate}</span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] text-textmuted">Progress</span>
-                  <span className="text-[9px] font-mono text-textprimary tabular-nums">{item.progress}%</span>
+                  <span className="text-[10.5px] text-textmuted">Progress</span>
+                  <span className="text-[10.5px] font-mono text-textprimary tabular-nums">{item.progress}%</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-border/60 overflow-hidden">
                   <div
@@ -161,7 +161,7 @@ export function DeliveryRiskPanel({ data, status }: DeliveryRiskPanelProps) {
               </div>
 
               {item.daysOverdue > 0 && (
-                <p className="text-[9px] text-danger font-mono font-bold tabular-nums">
+                <p className="text-[10.5px] text-danger font-mono font-bold tabular-nums">
                   {item.daysOverdue}d overdue
                 </p>
               )}

@@ -48,9 +48,9 @@ export function InAppSprintPlanner({ data, status }: InAppSprintPlannerProps) {
       <div className="divide-y divide-border/40 max-h-[350px] overflow-y-auto">
         {data.map((sprint) => {
           const statusColors: Record<string, string> = {
-            active: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+            active: "text-success bg-success/10 border-success/20",
             completed: "text-textmuted bg-border/20 border-border/30",
-            planning: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+            planning: "text-warning bg-warning/10 border-warning/20",
           };
           const badgeClass = statusColors[sprint.status.toLowerCase()] || "text-textmuted bg-border/30 border-border/40";
 
@@ -65,7 +65,7 @@ export function InAppSprintPlanner({ data, status }: InAppSprintPlannerProps) {
                   <h4 className="text-xs font-semibold text-textprimary">
                     {sprint.name}
                   </h4>
-                  <span className={`text-[9px] font-medium uppercase tracking-wider px-2 py-0.5 rounded border ${badgeClass}`}>
+                  <span className={`text-[10.5px] font-medium px-2 py-0.5 rounded border ${badgeClass}`}>
                     {sprint.status}
                   </span>
                 </div>
@@ -77,8 +77,8 @@ export function InAppSprintPlanner({ data, status }: InAppSprintPlannerProps) {
               {/* Date & Action */}
               <div className="flex items-center gap-3 shrink-0">
                 <div className="text-right">
-                  <p className="text-[10px] text-textmuted">Duration</p>
-                  <p className="text-[10px] font-mono text-textprimary font-semibold">
+                  <p className="text-[11px] text-textmuted">Duration</p>
+                  <p className="text-[11px] font-mono text-textprimary font-semibold">
                     {new Date(sprint.start_date).toLocaleDateString()} - {new Date(sprint.end_date).toLocaleDateString()}
                   </p>
                 </div>

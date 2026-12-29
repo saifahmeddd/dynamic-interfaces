@@ -48,15 +48,15 @@ function ServiceRow({ svc }: { svc: RenderServiceSummary }) {
     <div className={`flex items-center gap-2.5 py-2 border-b border-border/30 last:border-0 ${failed ? "bg-danger/3" : ""}`}>
       <span className={`w-2 h-2 rounded-full shrink-0 ${getStatusDot(svc.status)}`} />
       <span className="text-xs text-textprimary flex-1 truncate">{svc.name}</span>
-      <span className="text-[9px] font-mono text-textmuted/70 shrink-0">
+      <span className="text-[10.5px] font-mono text-textmuted shrink-0">
         {svc.type.replace(/_/g, " ")}
       </span>
       {svc.recentFailures > 0 && (
-        <span className="text-[9px] font-mono text-danger shrink-0 tabular-nums">
+        <span className="text-[10.5px] font-mono text-danger shrink-0 tabular-nums">
           {svc.recentFailures}✗
         </span>
       )}
-      <span className={`text-[9px] font-mono shrink-0 ${failed ? "text-danger" : svc.status === "live" ? "text-success" : "text-textmuted"}`}>
+      <span className={`text-[10.5px] font-mono shrink-0 ${failed ? "text-danger" : svc.status === "live" ? "text-success" : "text-textmuted"}`}>
         {getStatusText(svc.status)}
       </span>
       {svc.serviceUrl && (
@@ -64,7 +64,7 @@ function ServiceRow({ svc }: { svc: RenderServiceSummary }) {
           href={svc.serviceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[9px] font-mono text-textmuted hover:text-cto transition-colors shrink-0 max-w-[110px] truncate"
+          className="text-[10.5px] font-mono text-textmuted hover:text-cto transition-colors shrink-0 max-w-[110px] truncate"
         >
           {svc.serviceUrl.replace(/^https?:\/\//, "")}
         </a>
@@ -113,7 +113,7 @@ export function InfraHealthPanel({ data, status }: InfraHealthPanelProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load infrastructure health</p>
-        <p className="text-[10px] text-textmuted">Check RENDER_SERVICE_IDS in env</p>
+        <p className="text-[11px] text-textmuted">Check RENDER_SERVICE_IDS in env</p>
       </div>
     );
   }
@@ -124,7 +124,7 @@ export function InfraHealthPanel({ data, status }: InfraHealthPanelProps) {
         <h3 className="text-sm font-semibold text-textprimary tracking-tight">Infrastructure Health</h3>
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No Render services configured</p>
-          <p className="text-[10px] text-textmuted/60">Set RENDER_SERVICE_IDS in env</p>
+          <p className="text-[11px] text-textmuted">Set RENDER_SERVICE_IDS in env</p>
         </div>
       </div>
     );
@@ -137,7 +137,7 @@ export function InfraHealthPanel({ data, status }: InfraHealthPanelProps) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Infrastructure Health</h3>
-          <p className="text-[10px] text-textmuted mt-0.5">Render · <span className="tabular-nums">{data.totalServices}</span> services</p>
+          <p className="text-[11px] text-textmuted mt-0.5">Render · <span className="tabular-nums">{data.totalServices}</span> services</p>
         </div>
         {allHealthy ? (
           <span className="text-xs font-mono bg-success/15 text-success px-2 py-0.5 rounded-full border border-success/30">
@@ -158,25 +158,25 @@ export function InfraHealthPanel({ data, status }: InfraHealthPanelProps) {
         {data.liveCount > 0 && (
           <div className="rounded-lg border border-success/25 bg-success/8 p-2.5 text-center">
             <p className="text-lg font-mono font-bold text-success tabular-nums">{data.liveCount}</p>
-            <p className="text-[9px] font-mono text-success/70 uppercase tracking-wider mt-0.5">Live</p>
+            <p className="text-[10.5px] font-mono text-success/70 mt-0.5">Live</p>
           </div>
         )}
         {data.failedCount > 0 && (
           <div className="rounded-lg border border-danger/25 bg-danger/8 p-2.5 text-center">
             <p className="text-lg font-mono font-bold text-danger tabular-nums">{data.failedCount}</p>
-            <p className="text-[9px] font-mono text-danger/70 uppercase tracking-wider mt-0.5">Failed</p>
+            <p className="text-[10.5px] font-mono text-danger/70 mt-0.5">Failed</p>
           </div>
         )}
         {data.buildingCount > 0 && (
           <div className="rounded-lg border border-warning/25 bg-warning/8 p-2.5 text-center">
             <p className="text-lg font-mono font-bold text-warning tabular-nums">{data.buildingCount}</p>
-            <p className="text-[9px] font-mono text-warning/70 uppercase tracking-wider mt-0.5">Building</p>
+            <p className="text-[10.5px] font-mono text-warning/70 mt-0.5">Building</p>
           </div>
         )}
         {data.deactivatedCount > 0 && data.liveCount === 0 && data.failedCount === 0 && data.buildingCount === 0 && (
           <div className="rounded-lg border border-border/40 bg-border/8 p-2.5 text-center col-span-3">
             <p className="text-lg font-mono font-bold text-textmuted tabular-nums">{data.deactivatedCount}</p>
-            <p className="text-[9px] font-mono text-textmuted/70 uppercase tracking-wider mt-0.5">Deactivated</p>
+            <p className="text-[10.5px] font-mono text-textmuted mt-0.5">Deactivated</p>
           </div>
         )}
       </div>

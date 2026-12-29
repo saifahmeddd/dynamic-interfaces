@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { Workspace } from '@/types/pm';
 import { getWorkspacesForUser, createWorkspace } from '@/lib/pm/workspaces';
 import Link from 'next/link';
+import { PrismMark } from "@/components/brand/Prism";
 
 export default function WorkspacesPage() {
   const router = useRouter();
@@ -99,7 +100,7 @@ export default function WorkspacesPage() {
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4 border-b border-border">
         <div className="flex items-center gap-2">
-          <span className="text-xl">◎</span>
+          <PrismMark />
           <span className="text-sm font-medium tracking-tight">Prism Workspaces</span>
         </div>
         <button
@@ -161,7 +162,7 @@ export default function WorkspacesPage() {
 
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Workspace Name
                 </label>
                 <input
@@ -175,7 +176,7 @@ export default function WorkspacesPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Workspace Slug
                 </label>
                 <div className="relative flex items-center">
@@ -191,7 +192,7 @@ export default function WorkspacesPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Description
                 </label>
                 <textarea

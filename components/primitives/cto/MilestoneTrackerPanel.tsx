@@ -82,7 +82,7 @@ export function MilestoneTrackerPanel({ data, status }: MilestoneTrackerPanelPro
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load milestones</p>
-        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+        <p className="text-[11px] text-textmuted">Check Linear connector</p>
       </div>
     );
   }
@@ -98,7 +98,7 @@ export function MilestoneTrackerPanel({ data, status }: MilestoneTrackerPanelPro
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Milestones</h3>
           {atRisk > 0 && (
-            <p className="text-[10px] text-warning mt-0.5">{atRisk} need attention</p>
+            <p className="text-[11px] text-warning mt-0.5">{atRisk} need attention</p>
           )}
         </div>
         {atRisk > 0 ? (
@@ -115,7 +115,7 @@ export function MilestoneTrackerPanel({ data, status }: MilestoneTrackerPanelPro
       {milestones.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No milestones found</p>
-          <p className="text-[10px] text-textmuted/60">Connect Linear to track milestones</p>
+          <p className="text-[11px] text-textmuted">Connect Linear to track milestones</p>
         </div>
       ) : (
         <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
@@ -126,12 +126,12 @@ export function MilestoneTrackerPanel({ data, status }: MilestoneTrackerPanelPro
                   <p className="text-xs text-textprimary truncate font-medium">{m.title}</p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <div className="w-4 h-4 rounded-full bg-cto/15 border border-cto/25 flex items-center justify-center shrink-0">
-                      <span className="text-[7px] font-mono font-bold text-cto">{ownerInitials(m.owner)}</span>
+                      <span className="text-[10.5px] font-mono font-bold text-cto">{ownerInitials(m.owner)}</span>
                     </div>
-                    <span className="text-[9px] text-textmuted">{m.owner}</span>
+                    <span className="text-[10.5px] text-textmuted">{m.owner}</span>
                   </div>
                 </div>
-                <span className={`shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded border ${STATUS_BADGE[m.status]}`}>
+                <span className={`shrink-0 text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${STATUS_BADGE[m.status]}`}>
                   {STATUS_LABEL[m.status]}
                 </span>
               </div>
@@ -143,14 +143,14 @@ export function MilestoneTrackerPanel({ data, status }: MilestoneTrackerPanelPro
                     style={{ width: `${m.percentComplete}%` }}
                   />
                   {m.percentComplete > 10 && (
-                    <span className="absolute inset-0 flex items-center pl-2 text-[8px] font-mono font-bold text-white/70 tabular-nums">
+                    <span className="absolute inset-0 flex items-center pl-2 text-[11px] font-mono font-bold text-white/70 tabular-nums">
                       {m.percentComplete}%
                     </span>
                   )}
                 </div>
               </div>
 
-              <p className="text-[9px] font-mono text-textmuted">due {m.dueDate}</p>
+              <p className="text-[10.5px] font-mono text-textmuted">due {m.dueDate}</p>
             </div>
           ))}
         </div>

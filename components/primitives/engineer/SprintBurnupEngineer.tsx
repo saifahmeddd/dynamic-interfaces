@@ -52,7 +52,7 @@ export function SprintBurnupEngineer({ data, status }: SprintBurnupEngineerProps
     return (
       <div className="rounded-xl border border-danger/20 bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
         <p className="text-xs text-danger font-medium">Failed to load sprint progress</p>
-        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+        <p className="text-[11px] text-textmuted">Check Linear connector</p>
       </div>
     );
   }
@@ -63,7 +63,7 @@ export function SprintBurnupEngineer({ data, status }: SprintBurnupEngineerProps
         <h3 className="text-sm font-semibold text-textprimary tracking-tight">Sprint Progress</h3>
         <div className="flex flex-col items-center justify-center py-6 gap-2">
           <p className="text-xs text-textmuted">No issues assigned this sprint</p>
-          <p className="text-[10px] text-textmuted/60">Connect Linear to track your sprint</p>
+          <p className="text-[11px] text-textmuted">Connect Linear to track your sprint</p>
         </div>
       </div>
     );
@@ -79,7 +79,7 @@ export function SprintBurnupEngineer({ data, status }: SprintBurnupEngineerProps
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Sprint Progress</h3>
-          <p className="text-[10px] text-textmuted mt-0.5 font-mono">{data.sprintName}</p>
+          <p className="text-[11px] text-textmuted mt-0.5 font-mono">{data.sprintName}</p>
         </div>
       </div>
 
@@ -89,7 +89,7 @@ export function SprintBurnupEngineer({ data, status }: SprintBurnupEngineerProps
             <circle
               cx="40" cy="40" r="32"
               fill="none"
-              stroke="rgba(30,30,46,1)"
+              stroke="var(--border)"
               strokeWidth="6"
             />
             <circle
@@ -112,19 +112,19 @@ export function SprintBurnupEngineer({ data, status }: SprintBurnupEngineerProps
 
         <div className="flex-1 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-textmuted">Completed</span>
+            <span className="text-[11px] text-textmuted">Completed</span>
             <span className="text-xs font-mono font-bold text-success tabular-nums">{data.completedIssues}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-textmuted">In Progress</span>
+            <span className="text-[11px] text-textmuted">In Progress</span>
             <span className="text-xs font-mono text-engineer tabular-nums">{data.inProgressIssues}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-textmuted">Remaining</span>
+            <span className="text-[11px] text-textmuted">Remaining</span>
             <span className="text-xs font-mono text-textmuted tabular-nums">{remaining}</span>
           </div>
           <div className="flex items-center justify-between border-t border-border/40 pt-1.5 mt-1.5">
-            <span className="text-[10px] text-textmuted">Total assigned</span>
+            <span className="text-[11px] text-textmuted">Total assigned</span>
             <span className="text-xs font-mono text-textprimary font-bold tabular-nums">{data.assignedIssues}</span>
           </div>
         </div>

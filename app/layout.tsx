@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-instrument",
+});
 
 export const metadata: Metadata = {
-  title: "Dynamic UI Dashboard",
-  description: "Role-based dynamic interfaces powered by AI",
+  title: "Prism",
+  description: "A work dashboard that an AI agent assembles for your role",
 };
 
 export default function RootLayout({
@@ -15,8 +19,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className={inter.className} suppressHydrationWarning>{children}</body>
+    <html lang="en" className={instrument.variable}>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

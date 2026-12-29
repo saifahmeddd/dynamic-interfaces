@@ -28,7 +28,7 @@ export function parseMarkdown(md: string): string {
   html = html.replace(/`([^`]+)`/g, '<code class="bg-border/50 font-mono text-xs px-1 rounded text-pm font-medium">$1</code>');
 
   // Headers (H1-H3)
-  html = html.replace(/^### (.*$)/gim, '<h3 class="text-xs font-bold text-textprimary uppercase tracking-wider mt-4 mb-2">$1</h3>');
+  html = html.replace(/^### (.*$)/gim, '<h3 class="text-xs font-bold text-textprimary mt-4 mb-2">$1</h3>');
   html = html.replace(/^## (.*$)/gim, '<h2 class="text-sm font-semibold text-textprimary mt-4 mb-2">$1</h2>');
   html = html.replace(/^# (.*$)/gim, '<h1 class="text-base font-bold text-textprimary mt-4 mb-2 border-b border-border pb-1">$1</h1>');
 
@@ -74,7 +74,7 @@ export function MarkdownEditor({
     <div className="border border-border rounded-xl bg-background overflow-hidden flex flex-col min-h-[220px]">
       {/* Controls toolbar */}
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-border bg-surface/50">
-        <span className="text-[10px] text-textmuted font-mono uppercase tracking-wider">
+        <span className="text-[11px] text-textmuted font-mono">
           Markdown Editor
         </span>
         <div className="flex bg-border/40 p-0.5 rounded-lg">
@@ -83,7 +83,7 @@ export function MarkdownEditor({
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`px-2 py-1 text-[10px] font-semibold rounded capitalize transition-all select-none ${
+              className={`px-2 py-1 text-[11px] font-semibold rounded capitalize transition-all select-none ${
                 mode === m
                   ? 'bg-surface text-textprimary shadow-sm'
                   : 'text-textmuted hover:text-textprimary'

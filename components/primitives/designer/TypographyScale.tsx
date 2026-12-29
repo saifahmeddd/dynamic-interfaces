@@ -48,7 +48,7 @@ export function TypographyScale({ data, status }: TypographyScaleProps) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <h3 className="text-sm font-semibold text-textprimary">Typography Scale</h3>
-        <span className="text-[10px] text-textmuted">
+        <span className="text-[11px] text-textmuted">
           {figmaStyles.length + zeplinStyles.length} styles
         </span>
       </div>
@@ -75,11 +75,11 @@ export function TypographyScale({ data, status }: TypographyScaleProps) {
               </div>
               {/* Meta */}
               <div className="flex-shrink-0 text-right space-y-0.5">
-                <div className="text-[10px] font-medium text-textprimary">{style.name}</div>
-                <div className="text-[9px] text-textmuted">
+                <div className="text-[11px] font-medium text-textprimary">{style.name}</div>
+                <div className="text-[10.5px] text-textmuted">
                   {size ? `${size}px` : ""} {weight ? `· ${WEIGHT_LABELS[weight] ?? weight}` : ""}
                 </div>
-                <span className="text-[9px] text-pm/70 bg-pm/5 rounded px-1">Figma</span>
+                <span className="text-[10.5px] text-pm/70 bg-pm/5 rounded px-1">Figma</span>
               </div>
             </div>
           );
@@ -106,12 +106,12 @@ export function TypographyScale({ data, status }: TypographyScaleProps) {
               </div>
               {/* Meta */}
               <div className="flex-shrink-0 text-right space-y-0.5">
-                <div className="text-[10px] font-medium text-textprimary">{style.name}</div>
-                <div className="text-[9px] text-textmuted">
+                <div className="text-[11px] font-medium text-textprimary">{style.name}</div>
+                <div className="text-[10.5px] text-textmuted">
                   {style.fontSize}px · {WEIGHT_LABELS[String(style.fontWeight)] ?? style.fontWeight}
                 </div>
-                <div className="text-[9px] text-textmuted/60">{style.fontFamily}</div>
-                <span className="text-[9px] text-warning/70 bg-warning/5 rounded px-1">Zeplin</span>
+                <div className="text-[10.5px] text-textmuted">{style.fontFamily}</div>
+                <span className="text-[10.5px] text-warning/70 bg-warning/5 rounded px-1">Zeplin</span>
               </div>
             </div>
           );

@@ -509,7 +509,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
       {/* Header */}
       <div className="px-5 py-4 border-b border-border flex items-center justify-between shrink-0 bg-background/50">
         <div className="flex items-center gap-3">
-          <span className="font-mono text-xs text-textmuted uppercase tracking-wider">
+          <span className="font-mono text-xs text-textmuted">
             {task.sequence_number ? `ENG-${task.sequence_number}` : 'Task Details'}
           </span>
           <div className="flex bg-border/40 p-0.5 rounded-lg shrink-0">
@@ -517,7 +517,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
               <button
                 key={t}
                 onClick={() => setActiveTab(t)}
-                className={`px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold ${
+                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                   activeTab === t
                     ? 'bg-surface text-textprimary shadow-sm'
                     : 'text-textmuted hover:text-textprimary'
@@ -532,7 +532,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
         <div className="flex items-center gap-2">
           <button
             onClick={handleDeleteTask}
-            className="text-[10px] text-danger hover:underline px-2"
+            className="text-[11px] text-danger hover:underline px-2"
           >
             Delete
           </button>
@@ -548,7 +548,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
           <div className="p-5 space-y-6">
             {/* Title */}
             <div>
-              <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+              <label className="block text-[10.5px] font-semibold text-textmuted mb-1">
                 Title
               </label>
               <InlineEdit
@@ -560,7 +560,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
 
             {/* Description Markdown Editor */}
             <div>
-              <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1.5">
+              <label className="block text-[10.5px] font-semibold text-textmuted mb-1.5">
                 Description
               </label>
               <MarkdownEditor
@@ -571,7 +571,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
 
             {/* Subtasks */}
             <div className="border-t border-border pt-4">
-              <h4 className="text-[10px] font-bold text-textmuted uppercase tracking-wider mb-2">
+              <h4 className="text-[11px] font-bold text-textmuted mb-2">
                 Subtasks Checklist
               </h4>
               <div className="space-y-1.5">
@@ -602,7 +602,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                   />
                   <button
                     type="submit"
-                    className="h-7 px-3 bg-surface hover:bg-border/30 border border-border text-[10px] font-semibold text-textprimary rounded-lg"
+                    className="h-7 px-3 bg-surface hover:bg-border/30 border border-border text-[11px] font-semibold text-textprimary rounded-lg"
                   >
                     Add
                   </button>
@@ -612,7 +612,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
 
             {/* Comments thread */}
             <div className="border-t border-border pt-4">
-              <h4 className="text-[10px] font-bold text-textmuted uppercase tracking-wider mb-4">
+              <h4 className="text-[11px] font-bold text-textmuted mb-4">
                 Comments feed
               </h4>
 
@@ -628,7 +628,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="h-7 px-3 bg-textprimary hover:bg-textprimary/90 text-background text-[10px] font-semibold rounded-lg"
+                    className="h-7 px-3 bg-textprimary hover:bg-textprimary/90 text-background text-[11px] font-semibold rounded-lg"
                   >
                     Comment
                   </button>
@@ -645,7 +645,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                         <span className="text-[11px] font-semibold text-textprimary">
                           {comment.author?.display_name || comment.author?.email?.split('@')[0]}
                         </span>
-                        <span className="text-[9px] text-textmuted font-mono">
+                        <span className="text-[10.5px] text-textmuted font-mono">
                           {new Date(comment.created_at).toLocaleDateString()}
                         </span>
                       </div>
@@ -655,14 +655,14 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                             setReplyingToId(comment.id);
                             setReplyContent('');
                           }}
-                          className="text-[9px] text-textmuted hover:text-textprimary"
+                          className="text-[10.5px] text-textmuted hover:text-textprimary"
                         >
                           Reply
                         </button>
                         {comment.author_id === userId && (
                           <button
                             onClick={() => handleDeleteComment(comment.id)}
-                            className="text-[9px] text-danger hover:underline"
+                            className="text-[10.5px] text-danger hover:underline"
                           >
                             Delete
                           </button>
@@ -678,17 +678,17 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                           <div key={reply.id} className="text-left">
                             <div className="flex items-center justify-between mb-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-semibold text-textprimary">
+                                <span className="text-[11px] font-semibold text-textprimary">
                                   {reply.author?.display_name || reply.author?.email?.split('@')[0]}
                                 </span>
-                                <span className="text-[8px] text-textmuted font-mono">
+                                <span className="text-[11px] text-textmuted font-mono">
                                   {new Date(reply.created_at).toLocaleDateString()}
                                 </span>
                               </div>
                               {reply.author_id === userId && (
                                 <button
                                   onClick={() => handleDeleteComment(reply.id)}
-                                  className="text-[8px] text-danger hover:underline"
+                                  className="text-[11px] text-danger hover:underline"
                                 >
                                   Delete
                                 </button>
@@ -713,13 +713,13 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                         <div className="flex justify-end gap-1.5">
                           <button
                             onClick={() => setReplyingToId(null)}
-                            className="h-6 px-2 border border-border text-[9px] font-semibold rounded-lg text-textprimary"
+                            className="h-6 px-2 border border-border text-[10.5px] font-semibold rounded-lg text-textprimary"
                           >
                             Cancel
                           </button>
                           <button
                             onClick={() => handleAddReply(comment.id)}
-                            className="h-6 px-2 bg-textprimary text-background text-[9px] font-semibold rounded-lg"
+                            className="h-6 px-2 bg-textprimary text-background text-[10.5px] font-semibold rounded-lg"
                           >
                             Reply
                           </button>
@@ -738,7 +738,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
             {/* Properties Grid */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[10.5px] font-semibold text-textmuted mb-1">
                   Status
                 </label>
                 <select
@@ -756,7 +756,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
               </div>
 
               <div>
-                <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[10.5px] font-semibold text-textmuted mb-1">
                   Priority
                 </label>
                 <select
@@ -773,7 +773,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
               </div>
 
               <div>
-                <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[10.5px] font-semibold text-textmuted mb-1">
                   Assignee
                 </label>
                 <select
@@ -791,7 +791,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
               </div>
 
               <div>
-                <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[10.5px] font-semibold text-textmuted mb-1">
                   Story Points
                 </label>
                 <input
@@ -803,7 +803,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
               </div>
 
               <div>
-                <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[10.5px] font-semibold text-textmuted mb-1">
                   Sprint Track
                 </label>
                 <select
@@ -821,7 +821,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
               </div>
 
               <div>
-                <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[10.5px] font-semibold text-textmuted mb-1">
                   Epic Link
                 </label>
                 <select
@@ -839,7 +839,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
               </div>
 
               <div>
-                <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[10.5px] font-semibold text-textmuted mb-1">
                   Due Date
                 </label>
                 <input
@@ -853,7 +853,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
 
             {/* Labels Manager in properties */}
             <div>
-              <label className="block text-[9px] font-semibold text-textmuted uppercase tracking-wider mb-2">
+              <label className="block text-[10.5px] font-semibold text-textmuted mb-2">
                 Task Labels
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -864,7 +864,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                       key={label.id}
                       type="button"
                       onClick={() => handleLabelToggle(label.id, isAssigned)}
-                      className={`h-6 px-2 rounded-lg text-[10px] font-semibold border flex items-center gap-1.5 transition-all ${
+                      className={`h-6 px-2 rounded-lg text-[11px] font-semibold border flex items-center gap-1.5 transition-all ${
                         isAssigned
                           ? 'text-white border-transparent'
                           : 'border-border text-textmuted hover:text-textprimary'
@@ -877,14 +877,14 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                   );
                 })}
                 {allLabels.length === 0 && (
-                  <p className="text-[10px] text-textmuted">No labels defined for project.</p>
+                  <p className="text-[11px] text-textmuted">No labels defined for project.</p>
                 )}
               </div>
             </div>
 
             {/* Task Relations */}
             <div className="border-t border-border pt-4">
-              <h4 className="text-[10px] font-bold text-textmuted uppercase tracking-wider mb-2">
+              <h4 className="text-[11px] font-bold text-textmuted mb-2">
                 Task Relations
               </h4>
 
@@ -892,13 +892,13 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
               <div className="space-y-1.5 mb-3">
                 {relations.asSource.map((r) => (
                   <div key={r.id} className="flex items-center justify-between p-2 bg-background/50 rounded-lg text-xs">
-                    <span className="font-mono text-[10px] text-pm">
+                    <span className="font-mono text-[11px] text-pm">
                       {r.relation_type.replace(/_/g, ' ')} ENG-{r.related_task.sequence_number}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleRemoveRelation(r.related_task.id, r.relation_type)}
-                      className="text-[9px] text-danger hover:underline"
+                      className="text-[10.5px] text-danger hover:underline"
                     >
                       Remove
                     </button>
@@ -907,13 +907,13 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
 
                 {relations.asTarget.map((r) => (
                   <div key={r.id} className="flex items-center justify-between p-2 bg-background/50 rounded-lg text-xs">
-                    <span className="font-mono text-[10px] text-designer">
+                    <span className="font-mono text-[11px] text-designer">
                       ENG-{r.related_task.sequence_number} blocks this
                     </span>
                     <button
                       type="button"
                       onClick={() => handleRemoveRelation(r.related_task.id, r.relation_type)}
-                      className="text-[9px] text-danger hover:underline"
+                      className="text-[10.5px] text-danger hover:underline"
                     >
                       Remove
                     </button>
@@ -926,7 +926,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                 <select
                   value={relationType}
                   onChange={(e: any) => setRelationType(e.target.value)}
-                  className="h-8 px-2 rounded-lg border border-border bg-background text-[10px] text-textprimary focus:border-pm focus:outline-none"
+                  className="h-8 px-2 rounded-lg border border-border bg-background text-[11px] text-textprimary focus:border-pm focus:outline-none"
                 >
                   <option value="relates_to">Relates To</option>
                   <option value="blocks">Blocks</option>
@@ -937,7 +937,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                 <select
                   value={selectedRelationTarget}
                   onChange={(e) => setSelectedRelationTarget(e.target.value)}
-                  className="flex-1 h-8 px-2 rounded-lg border border-border bg-background text-[10px] text-textprimary focus:border-pm focus:outline-none"
+                  className="flex-1 h-8 px-2 rounded-lg border border-border bg-background text-[11px] text-textprimary focus:border-pm focus:outline-none"
                 >
                   <option value="">Select task...</option>
                   {otherTasks.map((t) => (
@@ -950,7 +950,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                 <button
                   type="submit"
                   disabled={!selectedRelationTarget}
-                  className="h-8 px-3 bg-surface hover:bg-border/30 border border-border text-[10px] font-semibold text-textprimary rounded-lg disabled:opacity-50"
+                  className="h-8 px-3 bg-surface hover:bg-border/30 border border-border text-[11px] font-semibold text-textprimary rounded-lg disabled:opacity-50"
                 >
                   Link
                 </button>
@@ -960,7 +960,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
             {/* Custom Fields inline editor */}
             {customFields.length > 0 && (
               <div className="border-t border-border pt-4">
-                <h4 className="text-[10px] font-bold text-textmuted uppercase tracking-wider mb-3">
+                <h4 className="text-[11px] font-bold text-textmuted mb-3">
                   Custom Fields
                 </h4>
                 <div className="space-y-3">
@@ -1003,13 +1003,13 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
           <div className="p-5 space-y-6">
             {/* File upload zone */}
             <div>
-              <h4 className="text-[10px] font-bold text-textmuted uppercase tracking-wider mb-2">
+              <h4 className="text-[11px] font-bold text-textmuted mb-2">
                 Task Attachments
               </h4>
-              <p className="text-[10px] text-textmuted mb-4">Files are stored securely in browser local storage</p>
+              <p className="text-[11px] text-textmuted mb-4">Files are stored securely in browser local storage</p>
 
               {uploadError && (
-                <div className="mb-3 text-[10px] bg-danger/10 border border-danger/20 text-danger rounded p-2">
+                <div className="mb-3 text-[11px] bg-danger/10 border border-danger/20 text-danger rounded p-2">
                   {uploadError}
                 </div>
               )}
@@ -1021,7 +1021,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                   className="absolute inset-0 opacity-0 cursor-pointer"
                 />
                 <span className="text-xl text-textmuted">↑</span>
-                <span className="text-[10px] block text-textprimary font-medium mt-1">
+                <span className="text-[11px] block text-textprimary font-medium mt-1">
                   Upload file (Max size 1.5MB)
                 </span>
               </div>
@@ -1038,7 +1038,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                         <p className="text-xs text-textprimary font-medium truncate" title={file.name}>
                           {file.name}
                         </p>
-                        <p className="text-[9px] text-textmuted font-mono mt-0.5">
+                        <p className="text-[10.5px] text-textmuted font-mono mt-0.5">
                           {(file.size / 1024).toFixed(1)} KB
                         </p>
                       </div>
@@ -1046,13 +1046,13 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                         <a
                           href={file.dataUrl}
                           download={file.name}
-                          className="text-[10px] text-pm hover:underline"
+                          className="text-[11px] text-pm hover:underline"
                         >
                           ⇩
                         </a>
                         <button
                           onClick={() => handleDeleteAttachment(file.id)}
-                          className="text-[10px] text-danger hover:underline"
+                          className="text-[11px] text-danger hover:underline"
                         >
                           ✕
                         </button>
@@ -1065,7 +1065,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
 
             {/* Audit Log Activities */}
             <div className="border-t border-border pt-5">
-              <h4 className="text-[10px] font-bold text-textmuted uppercase tracking-wider mb-4">
+              <h4 className="text-[11px] font-bold text-textmuted mb-4">
                 Activity log
               </h4>
 
@@ -1081,12 +1081,12 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                       </span>
                       {act.action === 'updated_status' && (
                         <span>
-                          changed status from <code className="bg-border/40 px-1 rounded font-mono text-[10px]">{act.old_value as string}</code> to <code className="bg-border/40 px-1 rounded font-mono text-[10px]">{act.new_value as string}</code>
+                          changed status from <code className="bg-border/40 px-1 rounded font-mono text-[11px]">{act.old_value as string}</code> to <code className="bg-border/40 px-1 rounded font-mono text-[11px]">{act.new_value as string}</code>
                         </span>
                       )}
                       {act.action === 'updated_priority' && (
                         <span>
-                          changed priority from <code className="bg-border/40 px-1 rounded font-mono text-[10px]">{act.old_value as string}</code> to <code className="bg-border/40 px-1 rounded font-mono text-[10px]">{act.new_value as string}</code>
+                          changed priority from <code className="bg-border/40 px-1 rounded font-mono text-[11px]">{act.old_value as string}</code> to <code className="bg-border/40 px-1 rounded font-mono text-[11px]">{act.new_value as string}</code>
                         </span>
                       )}
                       {act.action === 'updated_title' && (
@@ -1117,7 +1117,7 @@ export function TaskDrawer({ taskId, onClose, workspaceId, projectId }: TaskDraw
                   </div>
                 ))}
                 {activities.length === 0 && (
-                  <p className="text-[10px] text-textmuted">No recorded activities for this task.</p>
+                  <p className="text-[11px] text-textmuted">No recorded activities for this task.</p>
                 )}
               </div>
             </div>

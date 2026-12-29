@@ -67,7 +67,7 @@ export function EngineerWorkloadPanel({ data, status }: EngineerWorkloadPanelPro
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load team capacity</p>
-        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+        <p className="text-[11px] text-textmuted">Check Linear connector</p>
       </div>
     );
   }
@@ -86,7 +86,7 @@ export function EngineerWorkloadPanel({ data, status }: EngineerWorkloadPanelPro
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Team Capacity</h3>
           {overCount > 0 && (
-            <p className="text-[10px] text-danger mt-0.5">{overCount} engineer{overCount !== 1 ? "s" : ""} overloaded</p>
+            <p className="text-[11px] text-danger mt-0.5">{overCount} engineer{overCount !== 1 ? "s" : ""} overloaded</p>
           )}
         </div>
         {overCount > 0 ? (
@@ -112,10 +112,10 @@ export function EngineerWorkloadPanel({ data, status }: EngineerWorkloadPanelPro
               <div key={`${member.name}-${i}`} className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 rounded-full bg-cto/15 border border-cto/25 flex items-center justify-center shrink-0">
-                    <span className="text-[7px] font-mono font-bold text-cto">{initials(member.name)}</span>
+                    <span className="text-[10.5px] font-mono font-bold text-cto">{initials(member.name)}</span>
                   </div>
                   <span className="text-xs text-textprimary flex-1 truncate">{member.name}</span>
-                  <span className={`shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded border ${CAPACITY_BADGE[member.capacity]}`}>
+                  <span className={`shrink-0 text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${CAPACITY_BADGE[member.capacity]}`}>
                     {CAPACITY_LABEL[member.capacity]}
                   </span>
                   <span className="text-xs font-mono text-textmuted w-8 text-right shrink-0 tabular-nums">{member.issueCount}</span>

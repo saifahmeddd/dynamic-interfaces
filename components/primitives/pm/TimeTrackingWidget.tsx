@@ -35,7 +35,7 @@ export function TimeTrackingWidget({ data, status }: TimeTrackingWidgetProps) {
     <div className="rounded-xl border border-border bg-surface p-3 space-y-2">
       {/* Title row */}
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold text-textmuted uppercase tracking-wider">
+        <span className="text-[11px] font-semibold text-textmuted">
           Time Tracking
         </span>
         <span className={`text-sm font-mono font-bold ${textColor}`}>
@@ -57,21 +57,21 @@ export function TimeTrackingWidget({ data, status }: TimeTrackingWidgetProps) {
           <div className="text-sm font-mono font-semibold text-textprimary">
             {totalEstimatedHours}h
           </div>
-          <div className="text-[9px] text-textmuted">Est.</div>
+          <div className="text-[10.5px] text-textmuted">Est.</div>
         </div>
         <div className="w-px bg-border/50" />
         <div className="flex-1">
           <div className="text-sm font-mono font-semibold text-textprimary">
             {totalSpentHours}h
           </div>
-          <div className="text-[9px] text-textmuted">Spent</div>
+          <div className="text-[10.5px] text-textmuted">Spent</div>
         </div>
         <div className="w-px bg-border/50" />
         <div className="flex-1">
           <div className={`text-sm font-mono font-semibold ${textColor}`}>
             {Math.max(0, Math.round((totalEstimatedHours - totalSpentHours) * 10) / 10)}h
           </div>
-          <div className="text-[9px] text-textmuted">Left</div>
+          <div className="text-[10.5px] text-textmuted">Left</div>
         </div>
       </div>
     </div>

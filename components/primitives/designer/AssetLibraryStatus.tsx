@@ -34,7 +34,7 @@ export function AssetLibraryStatus({ data, status }: AssetLibraryStatusProps) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+        <h3 className="text-xs font-semibold text-textprimary">
           Component Library
         </h3>
         <span className={`text-sm font-mono font-bold ${healthColor}`}>
@@ -66,7 +66,7 @@ export function AssetLibraryStatus({ data, status }: AssetLibraryStatusProps) {
         </div>
       </div>
 
-      <p className="text-[10px] text-textmuted">Synced {lastSynced}</p>
+      <p className="text-[11px] text-textmuted">Synced {lastSynced}</p>
     </div>
   );
 }

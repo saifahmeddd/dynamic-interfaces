@@ -60,7 +60,7 @@ export function CodeReviewMetrics({ data, status }: CodeReviewMetricsProps) {
     return (
       <div className="rounded-xl border border-danger/20 bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
         <p className="text-xs text-danger font-medium">Failed to load review metrics</p>
-        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+        <p className="text-[11px] text-textmuted">Check GitHub connector</p>
       </div>
     );
   }
@@ -69,7 +69,7 @@ export function CodeReviewMetrics({ data, status }: CodeReviewMetricsProps) {
     return (
       <div className="rounded-xl border border-border bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
         <p className="text-xs text-textmuted">No review metrics available</p>
-        <p className="text-[10px] text-textmuted/60">Connect GitHub to see cycle time</p>
+        <p className="text-[11px] text-textmuted">Connect GitHub to see cycle time</p>
       </div>
     );
   }
@@ -100,7 +100,7 @@ export function CodeReviewMetrics({ data, status }: CodeReviewMetricsProps) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Code Review Metrics</h3>
-          <p className="text-[10px] text-textmuted mt-0.5">Personal PR cycle time</p>
+          <p className="text-[11px] text-textmuted mt-0.5">Personal PR cycle time</p>
         </div>
         <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full tabular-nums">
           {data.totalReviewed} PRs
@@ -116,8 +116,8 @@ export function CodeReviewMetrics({ data, status }: CodeReviewMetricsProps) {
             <p className={`text-xl font-mono font-bold leading-none tabular-nums ${stat.color}`}>
               {stat.value}
             </p>
-            <p className="text-[9px] text-textmuted uppercase tracking-wider mt-1.5 font-medium">{stat.label}</p>
-            <p className={`text-[9px] font-mono mt-0.5 ${stat.color} opacity-70`}>{stat.desc}</p>
+            <p className="text-[10.5px] text-textmuted mt-1.5 font-medium">{stat.label}</p>
+            <p className={`text-[10.5px] font-mono mt-0.5 ${stat.color} opacity-70`}>{stat.desc}</p>
           </div>
         ))}
       </div>

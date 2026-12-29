@@ -61,12 +61,12 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
     [handleSend]
   );
 
-  const roleAccentClass =
-    role === "pm"
-      ? "bg-pm/20 text-pm border-pm/30"
-      : role === "designer"
-      ? "bg-designer/20 text-designer border-designer/30"
-      : "bg-textprimary/10 text-textprimary border-border";
+  const roleAccentClass = {
+    pm: "bg-pm/10 text-textprimary border-pm/25",
+    designer: "bg-designer/10 text-textprimary border-designer/25",
+    engineer: "bg-engineer/10 text-textprimary border-engineer/25",
+    cto: "bg-cto/10 text-textprimary border-cto/25",
+  }[role ?? "pm"] ?? "bg-background text-textprimary border-border";
 
   const placeholderExamples =
     role === "pm"
@@ -77,7 +77,7 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
       ? "Add PR review queue..."
       : role === "cto"
       ? "Add engineer workload panel..."
-      : "Ask me anything...";
+      : "Ask to add, remove or explain a widget";
 
   return (
     <>
@@ -88,9 +88,9 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
           width: "380px",
           transform: isOpen ? "translateX(0)" : "translateX(100%)",
           transition: "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-          background: "rgba(19, 19, 26, 0.97)",
+          background: "var(--surface)",
           borderLeft: "1px solid var(--border)",
-          boxShadow: isOpen ? "-20px 0 60px rgba(0,0,0,0.5)" : "none",
+          boxShadow: isOpen ? "var(--shadow-float)" : "none",
         }}
         role="dialog"
         aria-label="Dashboard chat assistant"
@@ -105,33 +105,20 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
             <div
               className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold"
               style={{
-                background:
-                  role === "pm"
-                    ? "rgba(59,130,246,0.2)"
-                    : role === "designer"
-                    ? "rgba(139,92,246,0.2)"
-                    : "rgba(248,248,255,0.1)",
-                border:
-                  role === "pm"
-                    ? "1px solid rgba(59,130,246,0.4)"
-                    : role === "designer"
-                    ? "1px solid rgba(139,92,246,0.4)"
-                    : "1px solid var(--border)",
+                background: `color-mix(in srgb, var(--${role ?? "pm"}) 12%, transparent)`,
+                color: `var(--${role ?? "pm"})`,
               }}
             >
-              ✦
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+                <path d="M10 2.5 17 16H3L10 2.5Z" />
+              </svg>
             </div>
             <div>
               <p className="text-sm font-semibold text-textprimary">
-                Dashboard Assistant
+                Dashboard assistant
               </p>
-              <p className="text-xs text-textmuted capitalize">
-                {role} mode ·{" "}
-                {isStreaming ? (
-                  <span style={{ color: "var(--success)" }}>thinking...</span>
-                ) : (
-                  "ready"
-                )}
+              <p className="text-xs text-textmuted">
+                {isStreaming ? "Working on it…" : "Changes the widgets on this dashboard"}
               </p>
             </div>
           </div>
@@ -150,15 +137,6 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
           {chatMessages.length === 0 && (
             <div className="h-full flex flex-col items-center justify-center gap-4 text-center py-8">
-              <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl"
-                style={{
-                  background: "rgba(248,248,255,0.05)",
-                  border: "1px solid var(--border)",
-                }}
-              >
-                ◈
-              </div>
               <div>
                 <p className="text-sm font-medium text-textprimary mb-1">
                   Customize your dashboard
@@ -180,15 +158,15 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
                     className="w-full text-left px-3 py-2 rounded-lg text-xs text-textmuted hover:text-textprimary transition-all"
                     style={{
                       border: "1px solid var(--border)",
-                      background: "rgba(248,248,255,0.02)",
+                      background: "var(--surface)",
                     }}
                     onMouseEnter={(e) => {
                       (e.currentTarget as HTMLButtonElement).style.background =
-                        "rgba(248,248,255,0.05)";
+                        "var(--background)";
                     }}
                     onMouseLeave={(e) => {
                       (e.currentTarget as HTMLButtonElement).style.background =
-                        "rgba(248,248,255,0.02)";
+                        "var(--surface)";
                     }}
                   >
                     &ldquo;{s}&rdquo;
@@ -214,7 +192,7 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
               <div
                 className="w-6 h-6 rounded-full flex items-center justify-center text-xs flex-shrink-0"
                 style={{
-                  background: "rgba(248,248,255,0.08)",
+                  background: "var(--background)",
                   border: "1px solid var(--border)",
                 }}
               >
@@ -223,7 +201,7 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
               <div
                 className="px-3 py-2.5 rounded-xl rounded-tl-sm"
                 style={{
-                  background: "rgba(248,248,255,0.06)",
+                  background: "var(--background)",
                   border: "1px solid var(--border)",
                 }}
               >
@@ -243,7 +221,7 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
           <div
             className="flex gap-2 items-end rounded-xl p-2"
             style={{
-              background: "rgba(248,248,255,0.04)",
+              background: "var(--background)",
               border: "1px solid var(--border)",
               transition: "border-color 0.2s",
             }}
@@ -272,13 +250,7 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
               className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-all"
               style={{
                 background:
-                  !isStreaming && input.trim()
-                    ? role === "pm"
-                      ? "var(--pm)"
-                      : role === "designer"
-                      ? "var(--designer)"
-                      : "var(--textprimary)"
-                    : "rgba(248,248,255,0.08)",
+                  !isStreaming && input.trim() ? `var(--${role ?? "pm"})` : "var(--border)",
                 color:
                   !isStreaming && input.trim()
                     ? "#fff"
@@ -293,7 +265,7 @@ export function ChatPanel({ isOpen, onClose }: ChatPanelProps) {
             </button>
           </div>
           <p className="text-xs text-textmuted mt-2 text-center">
-            Enter to send · Shift+Enter for newline
+            Press Enter to send, Shift and Enter for a new line
           </p>
         </div>
       </div>
@@ -327,7 +299,7 @@ function MessageBubble({
         <div
           className="w-6 h-6 rounded-full flex items-center justify-center text-xs flex-shrink-0 mt-0.5"
           style={{
-            background: "rgba(248,248,255,0.08)",
+            background: "var(--background)",
             border: "1px solid var(--border)",
           }}
         >
@@ -343,7 +315,7 @@ function MessageBubble({
         style={
           !isUser
             ? {
-                background: "rgba(248,248,255,0.06)",
+                background: "var(--background)",
                 border: "1px solid var(--border)",
                 color: "var(--textprimary)",
               }

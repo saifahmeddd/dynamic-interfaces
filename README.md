@@ -67,14 +67,14 @@ This branch focuses on **Product Manager (PM)** and **Designer** dashboards, lea
    ```
 
 2. **Configure Environment Variables:**
-   Copy `.env.example` to `.env.local` and configure your credentials:
+   Create `.env.local` with your credentials:
    ```bash
    # NVIDIA NIM Planner
-   NVIDIA_API_KEY=nvapi-...
+   NVIDIA_NIM_API_KEY=nvapi-...
 
    # Supabase Client
    NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
    SUPABASE_SERVICE_ROLE_KEY=...
 
    # OAuth Client Configs (For Figma, ClickUp, Zeplin)
@@ -92,15 +92,40 @@ This branch focuses on **Product Manager (PM)** and **Designer** dashboards, lea
    ```
    Visit `http://localhost:3000`.
 
-### Demo mode
+### Run the demo locally
 
-To try the dashboard without Supabase or any connector logins, set `DEMO_MODE=1`. Every role gets sample data, no sign-in is needed, and the planner only picks widgets that have sample data. `NVIDIA_API_KEY` is optional; without it the planner falls back to each role's default layout.
+Demo mode shows every role with sample data. It needs no sign-in, no Supabase project and no connector logins.
 
-```bash
-DEMO_MODE=1 npm run dev
-```
+1. Install [Node.js](https://nodejs.org) 20.9 or newer, and git.
+2. Get the code:
+   ```bash
+   git clone https://github.com/saifahmeddd/dynamic-interfaces.git
+   cd dynamic-interfaces
+   git checkout feat/ui-redesign
+   ```
+3. Install dependencies:
+   ```bash
+   npm install
+   ```
+4. Optional, for typed requests and chat: create a file named `.env.local` in the project folder with your NVIDIA NIM key (free at build.nvidia.com):
+   ```bash
+   NVIDIA_NIM_API_KEY=nvapi-...
+   ```
+   Without it, each role still opens with its default dashboard, but the prompt bar and chat can't change it.
+5. Start the app:
+   ```bash
+   npm run demo
+   ```
+6. Open http://localhost:3000 and pick a role, or go straight to one:
+   - http://localhost:3000/dashboard?role=pm
+   - http://localhost:3000/dashboard?role=engineer
+   - http://localhost:3000/dashboard?role=cto
+   - http://localhost:3000/dashboard?role=designer
+7. Stop it with Ctrl+C.
 
-The Supabase client still needs its two public variables at build time, so a demo deployment with no project can set placeholders for `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+For recording, `npm run demo:prod` builds and serves the production version: it loads faster and hides the development badge. Useful controls while recording: the role switcher in the header, the focus chips for engineer and CTO (keys 1 to 5), Cmd/Ctrl+K to jump to the prompt bar, and Cmd/Ctrl+R to rebuild the dashboard.
+
+`npm run demo` sets `DEMO_MODE=1` and placeholder Supabase values for you. To run demo mode another way, set `DEMO_MODE=1` yourself, and give `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` any value if you have no Supabase project.
 
 Outside demo mode, the agent, chat, primitive and workspace member APIs need a signed-in user who belongs to the workspace, and `/dashboard` redirects to `/login` without a session.
 

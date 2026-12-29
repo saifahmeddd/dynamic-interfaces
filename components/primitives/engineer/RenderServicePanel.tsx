@@ -100,7 +100,7 @@ export function RenderServicePanel({ data, status }: RenderServicePanelProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load Render services</p>
-        <p className="text-[10px] text-textmuted">Check RENDER_SERVICE_IDS in env</p>
+        <p className="text-[11px] text-textmuted">Check RENDER_SERVICE_IDS in env</p>
       </div>
     );
   }
@@ -119,7 +119,7 @@ export function RenderServicePanel({ data, status }: RenderServicePanelProps) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Render Services</h3>
-          <p className="text-[10px] text-textmuted mt-0.5">
+          <p className="text-[11px] text-textmuted mt-0.5">
             <span className="text-success tabular-nums">{liveCount} live</span>
             {failedCount > 0 && (
               <>
@@ -143,7 +143,7 @@ export function RenderServicePanel({ data, status }: RenderServicePanelProps) {
       {services.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No Render services configured</p>
-          <p className="text-[10px] text-textmuted/60">Set RENDER_SERVICE_IDS in env</p>
+          <p className="text-[11px] text-textmuted">Set RENDER_SERVICE_IDS in env</p>
         </div>
       ) : (
         <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
@@ -154,26 +154,26 @@ export function RenderServicePanel({ data, status }: RenderServicePanelProps) {
             >
               <div className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full shrink-0 ${getStatusDot(svc.status)}`} />
-                <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${getStatusBadge(svc.status)}`}>
+                <span className={`text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${getStatusBadge(svc.status)}`}>
                   {STATUS_LABEL[svc.status]}
                 </span>
-                <span className="text-[9px] font-mono text-textmuted/60 uppercase tracking-wider">
+                <span className="text-[10.5px] font-mono text-textmuted">
                   {svc.type.replace(/_/g, " ")}
                 </span>
                 {svc.latestDeploy && (
-                  <span className="text-[9px] font-mono text-textmuted ml-auto tabular-nums">{timeAgo(svc.latestDeploy.createdAt)}</span>
+                  <span className="text-[10.5px] font-mono text-textmuted ml-auto tabular-nums">{timeAgo(svc.latestDeploy.createdAt)}</span>
                 )}
               </div>
               <div className="flex items-center gap-2">
                 <p className="text-xs text-textprimary font-semibold truncate flex-1">{svc.name}</p>
                 {svc.recentFailures > 0 && (
-                  <span className="text-[9px] font-mono text-danger shrink-0 tabular-nums">
+                  <span className="text-[10.5px] font-mono text-danger shrink-0 tabular-nums">
                     {svc.recentFailures} recent {svc.recentFailures === 1 ? "failure" : "failures"}
                   </span>
                 )}
               </div>
               {(svc.branch ?? svc.serviceUrl) && (
-                <div className="flex items-center gap-2 text-[9px] font-mono text-textmuted">
+                <div className="flex items-center gap-2 text-[10.5px] font-mono text-textmuted">
                   {svc.branch && <span className="truncate">{svc.branch}</span>}
                   {svc.serviceUrl && (
                     <a

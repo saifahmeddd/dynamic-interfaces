@@ -20,7 +20,7 @@ export function FigmaCollaboratorsPanel({ data, status }: FigmaCollaboratorsPane
       <div className="rounded-xl border border-designer/20 bg-surface p-4 flex flex-col items-center justify-center text-center space-y-1">
         <span className="text-xl">👥</span>
         <h4 className="text-xs font-semibold text-textprimary">No Collaborators</h4>
-        <p className="text-[10px] text-textmuted">Figma file is currently idle.</p>
+        <p className="text-[11px] text-textmuted">Figma file is currently idle.</p>
       </div>
     );
   }
@@ -33,7 +33,7 @@ export function FigmaCollaboratorsPanel({ data, status }: FigmaCollaboratorsPane
           <span className="text-sm">👥</span>
           <h4 className="text-xs font-semibold text-textprimary">Active Figma Collaborators</h4>
         </div>
-        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
       </div>
 
       {/* Collaborators List */}
@@ -55,16 +55,16 @@ export function FigmaCollaboratorsPanel({ data, status }: FigmaCollaboratorsPane
                     }}
                   />
                   {isOnline && (
-                    <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 border border-surface" />
+                    <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-success border border-surface" />
                   )}
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-textprimary truncate">{user.name}</p>
-                  <p className="text-[10px] text-textmuted">{user.role}</p>
+                  <p className="text-[11px] text-textmuted">{user.role}</p>
                 </div>
               </div>
 
-              <span className={`text-[10px] font-mono ${isOnline ? "text-emerald-400 font-medium" : "text-textmuted"}`}>
+              <span className={`text-[11px] font-mono ${isOnline ? "text-success font-medium" : "text-textmuted"}`}>
                 {user.lastActive}
               </span>
             </div>

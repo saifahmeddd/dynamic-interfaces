@@ -49,9 +49,9 @@ export function InAppProjectOverview({ data, status }: InAppProjectOverviewProps
       <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto">
         {data.map((project) => {
           const statusColors: Record<string, string> = {
-            active: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-            completed: "text-blue-400 bg-blue-500/10 border-blue-500/20",
-            planning: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+            active: "text-success bg-success/10 border-success/20",
+            completed: "text-pm bg-pm/10 border-pm/20",
+            planning: "text-warning bg-warning/10 border-warning/20",
           };
           const badgeClass = statusColors[project.status.toLowerCase()] || "text-textmuted bg-border/30 border-border/40";
 
@@ -66,13 +66,13 @@ export function InAppProjectOverview({ data, status }: InAppProjectOverviewProps
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: project.color || "#3B82F6" }}
+                      style={{ backgroundColor: project.color || "var(--pm)" }}
                     />
                     <h4 className="text-xs font-semibold text-textprimary truncate group-hover:text-pm transition-colors">
                       {project.name}
                     </h4>
                   </div>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-border/50 text-textprimary shrink-0">
+                  <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-border/50 text-textprimary shrink-0">
                     {project.identifier}
                   </span>
                 </div>
@@ -82,10 +82,10 @@ export function InAppProjectOverview({ data, status }: InAppProjectOverviewProps
               </div>
 
               <div className="mt-4 pt-3 border-t border-border/30 flex items-center justify-between">
-                <span className={`text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeClass}`}>
+                <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${badgeClass}`}>
                   {project.status}
                 </span>
-                <span className="text-[10px] font-mono text-textmuted">
+                <span className="text-[11px] font-mono text-textmuted">
                   Created {new Date(project.created_at).toLocaleDateString()}
                 </span>
               </div>

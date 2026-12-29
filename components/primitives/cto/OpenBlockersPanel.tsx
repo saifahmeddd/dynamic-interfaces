@@ -62,7 +62,7 @@ export function OpenBlockersPanel({ data, status }: OpenBlockersPanelProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load blockers</p>
-        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+        <p className="text-[11px] text-textmuted">Check Linear connector</p>
       </div>
     );
   }
@@ -79,7 +79,7 @@ export function OpenBlockersPanel({ data, status }: OpenBlockersPanelProps) {
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Open Blockers</h3>
           {urgentCount > 0 && (
-            <p className="text-[10px] text-danger mt-0.5 flex items-center gap-1">
+            <p className="text-[11px] text-danger mt-0.5 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-danger animate-pulse inline-block" />
               {urgentCount} urgent
             </p>
@@ -114,17 +114,17 @@ export function OpenBlockersPanel({ data, status }: OpenBlockersPanelProps) {
               className="flex items-start gap-2.5 rounded-lg border-l-2 border-l-danger border border-danger/25 bg-danger/5 p-2.5 hover:border-danger/40 hover:bg-danger/8 transition-all group"
             >
               <div className="shrink-0 mt-0.5 w-4 h-4 rounded-full bg-danger/20 border border-danger/30 flex items-center justify-center">
-                <span className="text-danger text-[8px] font-bold">⊗</span>
+                <span className="text-danger text-[11px] font-bold">⊗</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-textprimary truncate group-hover:text-danger/90 transition-colors">
                   {blocker.title}
                 </p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${PRIORITY_BADGE[blocker.priority]}`}>
+                  <span className={`text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${PRIORITY_BADGE[blocker.priority]}`}>
                     {PRIORITY_LABEL[blocker.priority]}
                   </span>
-                  <span className="text-[9px] font-mono text-textmuted">{blocker.id}</span>
+                  <span className="text-[10.5px] font-mono text-textmuted">{blocker.id}</span>
                 </div>
               </div>
             </a>

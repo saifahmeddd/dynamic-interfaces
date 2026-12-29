@@ -23,7 +23,7 @@ export function InAppCustomFieldsSummary({ data, status }: InAppCustomFieldsSumm
       <div className="rounded-xl border border-pm/20 bg-surface p-4 flex flex-col items-center justify-center text-center space-y-1">
         <span className="text-xl">⚙</span>
         <h4 className="text-xs font-semibold text-textprimary">No Custom Fields</h4>
-        <p className="text-[10px] text-textmuted">Configure fields in workspace settings.</p>
+        <p className="text-[11px] text-textmuted">Configure fields in workspace settings.</p>
       </div>
     );
   }
@@ -36,7 +36,7 @@ export function InAppCustomFieldsSummary({ data, status }: InAppCustomFieldsSumm
           <span className="text-sm">⚙</span>
           <h4 className="text-xs font-semibold text-textprimary">Custom Fields</h4>
         </div>
-        <span className="text-[10px] font-mono text-pm bg-pm/10 rounded px-1.5 py-0.5">
+        <span className="text-[11px] font-mono text-pm bg-pm/10 rounded px-1.5 py-0.5">
           {data.length} Fields
         </span>
       </div>
@@ -65,12 +65,12 @@ export function InAppCustomFieldsSummary({ data, status }: InAppCustomFieldsSumm
                   {field.name}
                   {field.is_required && <span className="text-danger ml-0.5">*</span>}
                 </p>
-                <p className="text-[10px] text-textmuted">{typeLabel}</p>
+                <p className="text-[11px] text-textmuted">{typeLabel}</p>
               </div>
 
               {/* Options details if any */}
               {Array.isArray(field.options) && field.options.length > 0 && (
-                <span className="text-[9px] font-mono bg-border/40 text-textprimary px-1.5 py-0.5 rounded">
+                <span className="text-[10.5px] font-mono bg-border/40 text-textprimary px-1.5 py-0.5 rounded">
                   {field.options.length} options
                 </span>
               )}

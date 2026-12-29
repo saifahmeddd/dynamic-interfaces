@@ -77,7 +77,7 @@ export function ProductionHealthPanel({ data, status }: ProductionHealthPanelPro
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load production health</p>
-        <p className="text-[10px] text-textmuted">Check Sentry connector</p>
+        <p className="text-[11px] text-textmuted">Check Sentry connector</p>
       </div>
     );
   }
@@ -95,7 +95,7 @@ export function ProductionHealthPanel({ data, status }: ProductionHealthPanelPro
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Production Health</h3>
-          <p className="text-[10px] text-textmuted mt-0.5">
+          <p className="text-[11px] text-textmuted mt-0.5">
             {downCount === 0 && degradedCount === 0
               ? <span className="text-success">All services healthy</span>
               : <>{downCount > 0 && <span className="text-danger">{downCount} down</span>}{downCount > 0 && degradedCount > 0 && <span className="text-border/60 mx-1">·</span>}{degradedCount > 0 && <span className="text-warning">{degradedCount} degraded</span>}</>}
@@ -123,11 +123,11 @@ export function ProductionHealthPanel({ data, status }: ProductionHealthPanelPro
       ) : (
         <div className="space-y-0 max-h-72 overflow-y-auto pr-1">
           <div className="grid grid-cols-[1fr_60px_60px_60px_56px] gap-2 px-3 pb-1.5 border-b border-border/40">
-            <span className="text-[9px] font-mono text-textmuted uppercase tracking-wider">Service</span>
-            <span className="text-[9px] font-mono text-textmuted uppercase tracking-wider text-right">Err/hr</span>
-            <span className="text-[9px] font-mono text-textmuted uppercase tracking-wider text-right">p50</span>
-            <span className="text-[9px] font-mono text-textmuted uppercase tracking-wider text-right">p99</span>
-            <span className="text-[9px] font-mono text-textmuted uppercase tracking-wider text-right">Uptime</span>
+            <span className="text-[10.5px] font-mono text-textmuted">Service</span>
+            <span className="text-[10.5px] font-mono text-textmuted text-right">Err/hr</span>
+            <span className="text-[10.5px] font-mono text-textmuted text-right">p50</span>
+            <span className="text-[10.5px] font-mono text-textmuted text-right">p99</span>
+            <span className="text-[10.5px] font-mono text-textmuted text-right">Uptime</span>
           </div>
 
           {services.map((svc, i) => (
@@ -139,16 +139,16 @@ export function ProductionHealthPanel({ data, status }: ProductionHealthPanelPro
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_DOT[svc.status]}`} />
                 <span className="text-xs text-textprimary truncate">{svc.service}</span>
               </div>
-              <span className={`text-[10px] font-mono text-right tabular-nums ${errorRateStyle(svc.errorRate)}`}>
+              <span className={`text-[11px] font-mono text-right tabular-nums ${errorRateStyle(svc.errorRate)}`}>
                 {svc.errorRate.toFixed(2)}
               </span>
-              <span className="text-[10px] font-mono text-textmuted text-right tabular-nums">
+              <span className="text-[11px] font-mono text-textmuted text-right tabular-nums">
                 {svc.p50Latency}ms
               </span>
-              <span className={`text-[10px] font-mono text-right tabular-nums ${latencyStyle(svc.p99Latency)}`}>
+              <span className={`text-[11px] font-mono text-right tabular-nums ${latencyStyle(svc.p99Latency)}`}>
                 {svc.p99Latency}ms
               </span>
-              <span className={`text-[10px] font-mono text-right tabular-nums ${uptimeStyle(svc.uptime)}`}>
+              <span className={`text-[11px] font-mono text-right tabular-nums ${uptimeStyle(svc.uptime)}`}>
                 {svc.uptime.toFixed(2)}%
               </span>
             </div>

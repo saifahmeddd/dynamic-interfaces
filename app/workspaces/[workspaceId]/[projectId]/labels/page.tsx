@@ -157,7 +157,7 @@ export default function LabelsPage({ params }: LabelsPageProps) {
         <div className="md:col-span-2 space-y-3">
           <div className="bg-surface border border-border rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-border bg-surface/30">
-              <h2 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-textprimary">
                 Current Labels ({labels.length})
               </h2>
             </div>
@@ -170,7 +170,7 @@ export default function LabelsPage({ params }: LabelsPageProps) {
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className="w-3.5 h-3.5 rounded border border-white/10 shrink-0"
+                      className="w-3.5 h-3.5 rounded border border-border shrink-0"
                       style={{ backgroundColor: label.color }}
                     />
                     <span className="text-xs font-medium text-textprimary">{label.name}</span>
@@ -179,13 +179,13 @@ export default function LabelsPage({ params }: LabelsPageProps) {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => handleEdit(label)}
-                      className="text-[10px] text-textmuted hover:text-textprimary hover:underline transition-colors"
+                      className="text-[11px] text-textmuted hover:text-textprimary hover:underline transition-colors"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(label.id)}
-                      className="text-[10px] text-danger hover:underline transition-colors"
+                      className="text-[11px] text-danger hover:underline transition-colors"
                     >
                       Delete
                     </button>
@@ -205,23 +205,23 @@ export default function LabelsPage({ params }: LabelsPageProps) {
         {/* Right Side: Form (1 col) */}
         <div className="bg-surface border border-border rounded-xl p-5 space-y-4">
           <div>
-            <h3 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+            <h3 className="text-xs font-semibold text-textprimary">
               {editingLabelId ? 'Edit Label' : 'Create Label'}
             </h3>
-            <p className="text-[10px] text-textmuted mt-0.5">
+            <p className="text-[11px] text-textmuted mt-0.5">
               {editingLabelId ? 'Modify existing label details' : 'Add a new label category'}
             </p>
           </div>
 
           {error && (
-            <div className="text-[10px] bg-danger/10 border border-danger/20 text-danger rounded-lg p-2.5">
+            <div className="text-[11px] bg-danger/10 border border-danger/20 text-danger rounded-lg p-2.5">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-textmuted mb-1">
                 Label Name
               </label>
               <input
@@ -235,7 +235,7 @@ export default function LabelsPage({ params }: LabelsPageProps) {
             </div>
 
             <div>
-              <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-2">
+              <label className="block text-[11px] font-semibold text-textmuted mb-2">
                 Color
               </label>
               {/* Preset Grids */}
@@ -248,7 +248,7 @@ export default function LabelsPage({ params }: LabelsPageProps) {
                     className={`h-6 rounded border transition-all ${
                       color === c
                         ? 'border-white scale-105 shadow-sm'
-                        : 'border-white/10 hover:border-white/30'
+                        : 'border-border hover:border-border-strong'
                     }`}
                     style={{ backgroundColor: c }}
                   />

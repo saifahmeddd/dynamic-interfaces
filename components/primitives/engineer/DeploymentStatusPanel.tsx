@@ -82,7 +82,7 @@ export function DeploymentStatusPanel({ data, status }: DeploymentStatusPanelPro
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Deployments</h3>
           {(failed > 0 || inProgress > 0) && (
-            <p className="text-[10px] mt-0.5">
+            <p className="text-[11px] mt-0.5">
               {failed > 0 && <span className="text-danger">{failed} failed</span>}
               {failed > 0 && inProgress > 0 && <span className="text-border/60 mx-1">·</span>}
               {inProgress > 0 && <span className="text-warning">{inProgress} deploying</span>}
@@ -97,7 +97,7 @@ export function DeploymentStatusPanel({ data, status }: DeploymentStatusPanelPro
       {deployments.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No recent deployments</p>
-          <p className="text-[10px] text-textmuted/60">No deploys found across configured services</p>
+          <p className="text-[11px] text-textmuted">No deploys found across configured services</p>
         </div>
       ) : (
         <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
@@ -108,16 +108,16 @@ export function DeploymentStatusPanel({ data, status }: DeploymentStatusPanelPro
             >
               <div className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full shrink-0 ${STATUS_DOT[dep.status]}`} />
-                <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${STATUS_STYLE[dep.status]}`}>
+                <span className={`text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${STATUS_STYLE[dep.status]}`}>
                   {STATUS_LABEL[dep.status]}
                 </span>
-                <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${ENV_PILL[dep.environment]}`}>
+                <span className={`text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${ENV_PILL[dep.environment]}`}>
                   {dep.environment}
                 </span>
-                <span className="text-[9px] font-mono text-textmuted ml-auto tabular-nums">{timeAgo(dep.deployedAt)}</span>
+                <span className="text-[10.5px] font-mono text-textmuted ml-auto tabular-nums">{timeAgo(dep.deployedAt)}</span>
               </div>
               <p className="text-xs text-textprimary font-semibold truncate">{dep.service}</p>
-              <div className="flex items-center gap-2 text-[9px] font-mono text-textmuted">
+              <div className="flex items-center gap-2 text-[10.5px] font-mono text-textmuted">
                 <span className="truncate">{dep.branch}</span>
                 <span className="shrink-0">by {dep.triggeredBy}</span>
               </div>

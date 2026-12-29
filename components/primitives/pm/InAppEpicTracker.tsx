@@ -50,7 +50,7 @@ export function InAppEpicTracker({ data, status }: InAppEpicTrackerProps) {
       <div className="p-4 space-y-4 max-h-[350px] overflow-y-auto">
         {data.map((epic) => {
           const statusColors: Record<string, string> = {
-            done: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+            done: "text-success bg-success/10 border-success/20",
             in_progress: "text-pm bg-pm/10 border-pm/20",
             backlog: "text-textmuted bg-border/30 border-border/40",
           };
@@ -67,7 +67,7 @@ export function InAppEpicTracker({ data, status }: InAppEpicTrackerProps) {
                   <div className="flex items-center gap-2">
                     <span
                       className="w-2.5 h-2.5 rounded shrink-0"
-                      style={{ backgroundColor: epic.color || "#8B5CF6" }}
+                      style={{ backgroundColor: epic.color || "var(--cto)" }}
                     />
                     <h4 className="text-xs font-semibold text-textprimary line-clamp-1">
                       {epic.title}
@@ -77,14 +77,14 @@ export function InAppEpicTracker({ data, status }: InAppEpicTrackerProps) {
                     {epic.description || "No description provided."}
                   </p>
                 </div>
-                <span className={`text-[9px] font-medium uppercase tracking-wider px-2 py-0.5 rounded border ${badgeClass} shrink-0`}>
+                <span className={`text-[10.5px] font-medium px-2 py-0.5 rounded border ${badgeClass} shrink-0`}>
                   {epic.status}
                 </span>
               </div>
 
               {/* Progress Bar */}
               <div className="space-y-1">
-                <div className="flex justify-between text-[10px] text-textmuted font-mono">
+                <div className="flex justify-between text-[11px] text-textmuted font-mono">
                   <span>Progress</span>
                   <span className="font-semibold text-textprimary">{epic.progress}%</span>
                 </div>
@@ -93,7 +93,7 @@ export function InAppEpicTracker({ data, status }: InAppEpicTrackerProps) {
                     className="h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${epic.progress}%`,
-                      backgroundColor: epic.color || "#8B5CF6",
+                      backgroundColor: epic.color || "var(--cto)",
                     }}
                   />
                 </div>
@@ -101,7 +101,7 @@ export function InAppEpicTracker({ data, status }: InAppEpicTrackerProps) {
 
               {/* Date Footer */}
               {(epic.start_date || epic.due_date) && (
-                <div className="flex items-center gap-2 text-[10px] text-textmuted pt-1">
+                <div className="flex items-center gap-2 text-[11px] text-textmuted pt-1">
                   <span>📅</span>
                   <span>
                     {epic.start_date ? new Date(epic.start_date).toLocaleDateString() : "TBD"}

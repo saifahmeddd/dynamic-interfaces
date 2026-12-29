@@ -64,7 +64,7 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
 
   const handleNameChange = (val: string) => {
     setName(val);
-    // Auto generate 3 letter uppercase identifier from name
+    // Auto generate 3 letter identifier from name
     const id = val
       .toUpperCase()
       .replace(/[^A-Z]/g, '')
@@ -178,7 +178,7 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
                     )}
                   </div>
                   <div className="flex items-center justify-between mt-4">
-                    <span className="text-[10px] font-mono text-textmuted bg-border/40 px-2 py-0.5 rounded uppercase">
+                    <span className="text-[11px] font-mono text-textmuted bg-border/40 px-2 py-0.5 rounded">
                       {project.identifier}
                     </span>
                     <span className="text-textmuted group-hover:text-textprimary transition-colors text-xs">
@@ -213,7 +213,7 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
 
             <form onSubmit={handleCreateProject} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Project Name
                 </label>
                 <input
@@ -228,7 +228,7 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     Identifier (Short Code)
                   </label>
                   <input
@@ -238,12 +238,12 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
                     placeholder="MKT"
                     required
                     maxLength={5}
-                    className="w-full h-8 px-3 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none transition-colors uppercase font-mono"
+                    className="w-full h-8 px-3 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none transition-colors font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     Theme Color
                   </label>
                   <input
@@ -256,7 +256,7 @@ export default function WorkspacePage({ params }: WorkspacePageProps) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Description
                 </label>
                 <textarea

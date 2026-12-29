@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Workspace, Project, Page } from '@/types/pm';
+import { PrismMark } from "@/components/brand/Prism";
 
 interface PMSidebarProps {
   workspace: Workspace;
@@ -59,7 +60,7 @@ export function PMSidebar({ workspace, projects, activeProjectId }: PMSidebarPro
             color: 'var(--textprimary)',
           }}
         >
-          <span style={{ fontSize: 18 }}>◎</span>
+          <PrismMark className="h-5 w-5" />
           <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
             {workspace.name}
           </span>
@@ -100,13 +101,11 @@ export function PMSidebar({ workspace, projects, activeProjectId }: PMSidebarPro
         <div style={{ padding: '12px 8px 4px' }}>
           <p
             style={{
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: 600,
-              letterSpacing: '0.08em',
               color: 'var(--textmuted)',
               padding: '0 8px',
               margin: '0 0 4px',
-              textTransform: 'uppercase',
             }}
           >
             Projects

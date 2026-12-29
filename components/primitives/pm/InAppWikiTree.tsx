@@ -39,7 +39,7 @@ function PageTreeItem({ node, depth = 0 }: { node: TreeNode; depth: number }) {
         onClick={() => hasChildren && setIsOpen(!isOpen)}
       >
         <span
-          className={`text-[10px] text-textmuted transition-transform shrink-0 w-3 h-3 flex items-center justify-center
+          className={`text-[11px] text-textmuted transition-transform shrink-0 w-3 h-3 flex items-center justify-center
             ${hasChildren ? "" : "opacity-0"}
             ${isOpen ? "rotate-90" : ""}`}
         >

@@ -30,12 +30,12 @@ export function DesignSystemCoverageWidget({ data, status }: DesignSystemCoverag
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-textmuted">Design System Coverage</h3>
+          <h3 className="text-[11px] font-semibold text-textmuted">Design System Coverage</h3>
           <p className="mt-1 text-sm font-semibold text-textprimary">{data.coveragePercent}% mapped</p>
         </div>
         <div className="text-right">
           <p className="text-lg font-mono text-designer">{data.implementedComponents}</p>
-          <p className="text-[10px] text-textmuted">implemented</p>
+          <p className="text-[11px] text-textmuted">implemented</p>
         </div>
       </div>
 
@@ -43,21 +43,21 @@ export function DesignSystemCoverageWidget({ data, status }: DesignSystemCoverag
         <div className="h-full rounded-full bg-designer transition-all duration-500" style={{ width: `${data.coveragePercent}%` }} />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-[10px]">
+      <div className="grid grid-cols-2 gap-2 text-[11px]">
         <div className="rounded-lg border border-border/30 bg-background/20 p-2">
           <p className="text-textmuted">Missing</p>
           <p className="mt-1 font-mono text-textprimary">{missing}</p>
         </div>
         <div className="rounded-lg border border-border/30 bg-background/20 p-2">
           <p className="text-textmuted">Stale</p>
-          <p className="mt-1 font-mono text-amber-300">{data.staleCount}</p>
+          <p className="mt-1 font-mono text-warning">{data.staleCount}</p>
         </div>
       </div>
 
       {data.recentUpdates.length > 0 ? (
         <div className="flex flex-wrap gap-1">
           {data.recentUpdates.slice(0, 3).map((item) => (
-            <span key={item} className="rounded-full bg-designer/10 px-2 py-1 text-[10px] text-designer">
+            <span key={item} className="rounded-full bg-designer/10 px-2 py-1 text-[11px] text-designer">
               {item}
             </span>
           ))}

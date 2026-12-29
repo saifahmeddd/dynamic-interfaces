@@ -233,8 +233,8 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
 
   if (status === "error") {
     return (
-      <div className="rounded-xl border border-danger/30 bg-danger/5 p-4 text-sm text-danger/70">
-        ⚠ {primitive} unavailable
+      <div className="rounded-xl border border-danger/25 bg-danger/5 p-4 text-[13px] text-danger">
+        This widget couldn’t load its data. Refresh the page to try again.
       </div>
     );
   }
@@ -247,14 +247,14 @@ export function PrimitiveRenderer({ config }: PrimitiveRendererProps) {
 
   const refreshBar = fetchedAt && status === "hydrated" ? (
     <div className="flex items-center justify-between px-1 mb-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-      <span className="text-[9px] font-mono text-textmuted/50">{timeAgo(fetchedAt)}</span>
+      <span className="text-[11px] text-textmuted">Updated {timeAgo(fetchedAt)}</span>
       <button
         onClick={handleRefresh}
         disabled={refreshing}
-        className="text-[9px] font-mono text-textmuted/50 hover:text-textmuted transition-colors disabled:opacity-30"
+        className="text-[11px] font-medium text-textmuted hover:text-textprimary transition-colors disabled:opacity-40"
         aria-label="Refresh"
       >
-        {refreshing ? "..." : "↺ refresh"}
+        {refreshing ? "Refreshing…" : "Refresh"}
       </button>
     </div>
   ) : null;

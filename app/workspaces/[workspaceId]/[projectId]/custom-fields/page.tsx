@@ -194,7 +194,7 @@ export default function CustomFieldsPage({ params }: CustomFieldsPageProps) {
         <div className="md:col-span-2 space-y-3">
           <div className="bg-surface border border-border rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-border bg-surface/30">
-              <h2 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-textprimary">
                 Current Attributes ({customFields.length})
               </h2>
             </div>
@@ -208,17 +208,17 @@ export default function CustomFieldsPage({ params }: CustomFieldsPageProps) {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-textprimary">{field.name}</span>
-                      <span className="text-[9px] uppercase font-mono text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
+                      <span className="text-[10.5px] font-mono text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
                         {FIELD_TYPES.find((t) => t.value === field.field_type)?.label || field.field_type}
                       </span>
                       {field.is_required && (
-                        <span className="text-[9px] text-danger font-semibold bg-danger/10 px-1.5 py-0.5 rounded">
+                        <span className="text-[10.5px] text-danger font-semibold bg-danger/10 px-1.5 py-0.5 rounded">
                           Required
                         </span>
                       )}
                     </div>
                     {['select', 'multi_select'].includes(field.field_type) && field.options && (
-                      <p className="text-[10px] text-textmuted">
+                      <p className="text-[11px] text-textmuted">
                         Options:{' '}
                         {Array.isArray(field.options) ? field.options.join(', ') : 'None'}
                       </p>
@@ -228,13 +228,13 @@ export default function CustomFieldsPage({ params }: CustomFieldsPageProps) {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => handleEdit(field)}
-                      className="text-[10px] text-textmuted hover:text-textprimary hover:underline transition-colors"
+                      className="text-[11px] text-textmuted hover:text-textprimary hover:underline transition-colors"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(field.id)}
-                      className="text-[10px] text-danger hover:underline transition-colors"
+                      className="text-[11px] text-danger hover:underline transition-colors"
                     >
                       Delete
                     </button>
@@ -254,23 +254,23 @@ export default function CustomFieldsPage({ params }: CustomFieldsPageProps) {
         {/* Right Side: Form */}
         <div className="bg-surface border border-border rounded-xl p-5 space-y-4">
           <div>
-            <h3 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+            <h3 className="text-xs font-semibold text-textprimary">
               {editingFieldId ? 'Edit Attribute' : 'New Attribute'}
             </h3>
-            <p className="text-[10px] text-textmuted mt-0.5">
+            <p className="text-[11px] text-textmuted mt-0.5">
               {editingFieldId ? 'Modify configuration options' : 'Build a custom data field'}
             </p>
           </div>
 
           {error && (
-            <div className="text-[10px] bg-danger/10 border border-danger/20 text-danger rounded-lg p-2.5">
+            <div className="text-[11px] bg-danger/10 border border-danger/20 text-danger rounded-lg p-2.5">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-textmuted mb-1">
                 Attribute Name
               </label>
               <input
@@ -284,7 +284,7 @@ export default function CustomFieldsPage({ params }: CustomFieldsPageProps) {
             </div>
 
             <div>
-              <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-textmuted mb-1">
                 Field Type
               </label>
               <select
@@ -303,7 +303,7 @@ export default function CustomFieldsPage({ params }: CustomFieldsPageProps) {
 
             {isSelectType && (
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Options List
                 </label>
                 <textarea
@@ -314,7 +314,7 @@ export default function CustomFieldsPage({ params }: CustomFieldsPageProps) {
                   required={isSelectType}
                   className="w-full p-2.5 rounded-lg border border-border bg-background text-xs text-textprimary placeholder-textmuted focus:border-pm focus:outline-none resize-none font-sans"
                 />
-                <span className="text-[9px] text-textmuted mt-1 block">
+                <span className="text-[10.5px] text-textmuted mt-1 block">
                   Write each selectable option on a new line.
                 </span>
               </div>
@@ -334,7 +334,7 @@ export default function CustomFieldsPage({ params }: CustomFieldsPageProps) {
             </div>
 
             <div>
-              <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-textmuted mb-1">
                 Display Order Position
               </label>
               <input

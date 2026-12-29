@@ -68,7 +68,7 @@ export function MentionsCommentsPanel({ data, status }: MentionsCommentsPanelPro
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load mentions</p>
-        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+        <p className="text-[11px] text-textmuted">Check GitHub connector</p>
       </div>
     );
   }
@@ -91,7 +91,7 @@ export function MentionsCommentsPanel({ data, status }: MentionsCommentsPanelPro
       {mentions.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No new mentions</p>
-          <p className="text-[10px] text-textmuted/60">Connect GitHub to see activity</p>
+          <p className="text-[11px] text-textmuted">Connect GitHub to see activity</p>
         </div>
       ) : (
         <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
@@ -105,16 +105,16 @@ export function MentionsCommentsPanel({ data, status }: MentionsCommentsPanelPro
             >
               <div className="flex items-center gap-2 mb-1.5">
                 <div className="w-5 h-5 rounded-full bg-engineer/15 border border-engineer/25 flex items-center justify-center shrink-0">
-                  <span className="text-[8px] font-mono font-bold text-engineer">{authorInitials(mention.author)}</span>
+                  <span className="text-[11px] font-mono font-bold text-engineer">{authorInitials(mention.author)}</span>
                 </div>
                 <span className="text-xs font-medium text-textprimary flex-1 truncate">{mention.author}</span>
-                <span className={`shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded border ${TYPE_STYLE[mention.type]}`}>
+                <span className={`shrink-0 text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${TYPE_STYLE[mention.type]}`}>
                   {TYPE_LABEL[mention.type]}
                 </span>
-                <span className="text-[9px] font-mono text-textmuted shrink-0 tabular-nums">{timeAgo(mention.createdAt)}</span>
+                <span className="text-[10.5px] font-mono text-textmuted shrink-0 tabular-nums">{timeAgo(mention.createdAt)}</span>
               </div>
-              <p className="text-[10px] text-textmuted line-clamp-2 pl-7 leading-relaxed">{mention.body}</p>
-              <p className="text-[9px] text-textmuted/50 pl-7 font-mono mt-1 truncate">{mention.repo}</p>
+              <p className="text-[11px] text-textmuted line-clamp-2 pl-7 leading-relaxed">{mention.body}</p>
+              <p className="text-[10.5px] text-textmuted pl-7 font-mono mt-1 truncate">{mention.repo}</p>
             </a>
           ))}
         </div>

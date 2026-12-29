@@ -52,7 +52,7 @@ export function RecentCommitsPanel({ data, status }: RecentCommitsPanelProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load commits</p>
-        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+        <p className="text-[11px] text-textmuted">Check GitHub connector</p>
       </div>
     );
   }
@@ -71,7 +71,7 @@ export function RecentCommitsPanel({ data, status }: RecentCommitsPanelProps) {
       {commits.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No recent commits</p>
-          <p className="text-[10px] text-textmuted/60">Connect GitHub to see activity</p>
+          <p className="text-[11px] text-textmuted">Connect GitHub to see activity</p>
         </div>
       ) : (
         <div className="space-y-0 divide-y divide-border/30 max-h-64 overflow-y-auto pr-1">
@@ -81,7 +81,7 @@ export function RecentCommitsPanel({ data, status }: RecentCommitsPanelProps) {
               className="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0 hover:bg-border/10 transition-colors rounded px-1 -mx-1 group"
               title={commit.message}
             >
-              <span className="shrink-0 mt-0.5 text-[10px] font-mono text-engineer bg-engineer/10 px-1.5 py-0.5 rounded border border-engineer/20 tracking-wider tabular-nums">
+              <span className="shrink-0 mt-0.5 text-[11px] font-mono text-engineer bg-engineer/10 px-1.5 py-0.5 rounded border border-engineer/20 tabular-nums">
                 {commit.sha}
               </span>
               <div className="flex-1 min-w-0">
@@ -89,13 +89,13 @@ export function RecentCommitsPanel({ data, status }: RecentCommitsPanelProps) {
                   {commit.message}
                 </p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-[9px] font-mono text-textmuted truncate">{commit.repo}</span>
+                  <span className="text-[10.5px] font-mono text-textmuted truncate">{commit.repo}</span>
                   {commit.branch && commit.branch !== "main" && (
-                    <span className="text-[9px] font-mono text-engineer/60 bg-engineer/5 border border-engineer/15 px-1 rounded truncate max-w-[80px]">
+                    <span className="text-[10.5px] font-mono text-engineer/60 bg-engineer/5 border border-engineer/15 px-1 rounded truncate max-w-[80px]">
                       {commit.branch}
                     </span>
                   )}
-                  <span className="text-[9px] font-mono text-textmuted ml-auto shrink-0 tabular-nums">{timeAgo(commit.authoredAt)}</span>
+                  <span className="text-[10.5px] font-mono text-textmuted ml-auto shrink-0 tabular-nums">{timeAgo(commit.authoredAt)}</span>
                 </div>
               </div>
             </div>

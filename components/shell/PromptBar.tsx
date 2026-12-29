@@ -14,37 +14,17 @@ interface PromptBarProps {
 }
 
 const ROLE_PLACEHOLDER: Record<Role, string> = {
-  engineer: `Ask your dashboard anything... try "show me what is blocking the release"`,
-  cto: `Ask your dashboard anything... try "show me delivery risk front and center"`,
-  pm: `Ask your dashboard anything... try "show me team velocity this sprint"`,
-  designer: `Ask your dashboard anything... try "show me pending handoffs"`,
+  engineer: `Ask for a different view, like "show me what is blocking the release"`,
+  cto: `Ask for a different view, like "show me delivery risk front and center"`,
+  pm: `Ask for a different view, like "show me team velocity this sprint"`,
+  designer: `Ask for a different view, like "show me pending handoffs"`,
 };
 
-const ROLE_ACCENT: Record<Role, { border: string; text: string; bg: string; gradient: string }> = {
-  engineer: {
-    border: "focus-within:border-engineer/60",
-    text: "text-engineer",
-    bg: "bg-engineer",
-    gradient: "focus-within:shadow-[0_0_0_1px_rgba(59,130,246,0.3)]",
-  },
-  cto: {
-    border: "focus-within:border-cto/60",
-    text: "text-cto",
-    bg: "bg-cto",
-    gradient: "focus-within:shadow-[0_0_0_1px_rgba(139,92,246,0.3)]",
-  },
-  pm: {
-    border: "focus-within:border-pm/60",
-    text: "text-pm",
-    bg: "bg-pm",
-    gradient: "focus-within:shadow-[0_0_0_1px_rgba(59,130,246,0.3)]",
-  },
-  designer: {
-    border: "focus-within:border-designer/60",
-    text: "text-designer",
-    bg: "bg-designer",
-    gradient: "focus-within:shadow-[0_0_0_1px_rgba(139,92,246,0.3)]",
-  },
+const ROLE_ACCENT: Record<Role, { focus: string; text: string; bg: string }> = {
+  engineer: { focus: "focus-within:border-engineer/50 focus-within:ring-engineer/10", text: "text-engineer", bg: "bg-engineer" },
+  cto:      { focus: "focus-within:border-cto/50 focus-within:ring-cto/10",           text: "text-cto",      bg: "bg-cto" },
+  pm:       { focus: "focus-within:border-pm/50 focus-within:ring-pm/10",             text: "text-pm",       bg: "bg-pm" },
+  designer: { focus: "focus-within:border-designer/50 focus-within:ring-designer/10", text: "text-designer", bg: "bg-designer" },
 };
 
 const PromptBar = forwardRef<PromptBarHandle, PromptBarProps>(function PromptBar({ role, onSubmit }, ref) {
@@ -89,21 +69,17 @@ const PromptBar = forwardRef<PromptBarHandle, PromptBarProps>(function PromptBar
     <div className="shrink-0 px-4 pb-4 pt-2">
       <form
         onSubmit={handleSubmit}
-        className={`flex items-center gap-2.5 bg-surface border border-border ${accent.border} ${accent.gradient} rounded-xl px-4 py-3 transition-all duration-200`}
+        className={`mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-2.5 shadow-float ring-4 ring-transparent transition-[border-color,box-shadow] duration-200 ${accent.focus}`}
       >
-        {isThinking ? (
-          <span className={`shrink-0 text-xs font-mono ${accent.text} flex items-center gap-1`}>
-            <span className="inline-flex gap-0.5">
-              <span className="w-1 h-1 rounded-full bg-current animate-bounce" style={{ animationDelay: "0ms" }} />
-              <span className="w-1 h-1 rounded-full bg-current animate-bounce" style={{ animationDelay: "150ms" }} />
-              <span className="w-1 h-1 rounded-full bg-current animate-bounce" style={{ animationDelay: "300ms" }} />
-            </span>
-          </span>
-        ) : (
-          <span className={`shrink-0 text-xs font-mono ${accent.text} opacity-50`}>
-            {">_"}
-          </span>
-        )}
+        <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center ${accent.text}`}>
+          {isThinking ? (
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />
+          ) : (
+            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+              <path d="M10 2.5 17 16H3L10 2.5Z" />
+            </svg>
+          )}
+        </span>
 
         <input
           ref={inputRef}
@@ -112,25 +88,26 @@ const PromptBar = forwardRef<PromptBarHandle, PromptBarProps>(function PromptBar
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={isThinking}
-          placeholder={isThinking ? "Assembling your dashboard..." : placeholder}
-          className="flex-1 bg-transparent text-sm text-textprimary placeholder:text-textmuted/40 outline-none font-sans disabled:opacity-40"
+          aria-label="Ask your dashboard"
+          placeholder={isThinking ? "Assembling your dashboard…" : placeholder}
+          className="min-w-0 flex-1 bg-transparent py-1 text-[15px] text-textprimary placeholder:text-textmuted outline-none focus-visible:outline-none disabled:opacity-50"
           autoComplete="off"
           spellCheck={false}
         />
 
-        {value.trim() && !isThinking && (
+        {value.trim() && !isThinking ? (
           <button
             type="submit"
-            className={`shrink-0 text-xs font-mono text-white ${accent.bg} hover:opacity-90 active:opacity-75 transition-opacity px-2.5 py-1 rounded-lg`}
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-white ${accent.bg} transition-opacity hover:opacity-90 active:opacity-75`}
           >
-            ↵
+            Ask
           </button>
-        )}
-
-        {!value && !isThinking && (
-          <span className="shrink-0 text-[9px] font-mono text-textmuted/30 hidden sm:block">
-            ⌘K
-          </span>
+        ) : (
+          !isThinking && (
+            <kbd className="hidden shrink-0 rounded-md border border-border bg-background px-1.5 py-0.5 font-sans text-[11px] text-textmuted sm:block">
+              ⌘K
+            </kbd>
+          )
         )}
       </form>
     </div>

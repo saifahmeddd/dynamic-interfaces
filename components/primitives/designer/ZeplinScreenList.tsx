@@ -55,15 +55,15 @@ export function ZeplinScreenList({ data, status }: ZeplinScreenListProps) {
       {/* Header with summary pills */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-border flex-wrap">
         <h3 className="text-sm font-semibold text-textprimary mr-auto">Zeplin Screens</h3>
-        <span className="text-[10px] bg-pm/10 text-pm rounded px-2 py-0.5 flex items-center gap-1">
+        <span className="text-[11px] bg-pm/10 text-pm rounded px-2 py-0.5 flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-pm" />
           {readyCount} Ready
         </span>
-        <span className="text-[10px] bg-warning/10 text-warning rounded px-2 py-0.5 flex items-center gap-1">
+        <span className="text-[11px] bg-warning/10 text-warning rounded px-2 py-0.5 flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-warning" />
           {inDevCount} In Dev
         </span>
-        <span className="text-[10px] bg-success/10 text-success rounded px-2 py-0.5 flex items-center gap-1">
+        <span className="text-[11px] bg-success/10 text-success rounded px-2 py-0.5 flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-success" />
           {doneCount} Done
         </span>
@@ -71,7 +71,7 @@ export function ZeplinScreenList({ data, status }: ZeplinScreenListProps) {
 
       {/* Column headers */}
       <div
-        className="grid gap-3 px-4 py-2 text-[10px] font-medium text-textmuted uppercase tracking-wider border-b border-border/40"
+        className="grid gap-3 px-4 py-2 text-[11px] font-medium text-textmuted border-b border-border/40"
         style={{ gridTemplateColumns: "1fr 130px 60px 70px" }}
       >
         <span>Screen</span>
@@ -94,25 +94,25 @@ export function ZeplinScreenList({ data, status }: ZeplinScreenListProps) {
               <p className="text-xs text-textprimary truncate">{screen.name}</p>
 
               {/* Status badge */}
-              <span className={`text-[10px] rounded px-1.5 py-0.5 font-medium flex items-center gap-1 ${cfg.color}`}>
+              <span className={`text-[11px] rounded px-1.5 py-0.5 font-medium flex items-center gap-1 ${cfg.color}`}>
                 <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${cfg.dot}`} />
                 {cfg.label}
               </span>
 
               {/* Notes count */}
-              <span className={`text-[11px] font-mono text-center ${screen.noteCount > 0 ? "text-warning" : "text-textmuted/40"}`}>
+              <span className={`text-[11px] font-mono text-center ${screen.noteCount > 0 ? "text-warning" : "text-textmuted/70"}`}>
                 {screen.noteCount > 0 ? screen.noteCount : "—"}
               </span>
 
               {/* Updated */}
-              <span className="text-[10px] text-textmuted">{timeAgo(screen.updatedAt)}</span>
+              <span className="text-[11px] text-textmuted">{timeAgo(screen.updatedAt)}</span>
             </div>
           );
         })}
       </div>
 
       {data.length > 20 && (
-        <div className="px-4 py-2 text-[10px] text-textmuted border-t border-border/30">
+        <div className="px-4 py-2 text-[11px] text-textmuted border-t border-border/30">
           Showing top {Math.min(data.length, 20)} of {data.length} screens
         </div>
       )}
