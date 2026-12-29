@@ -16,6 +16,8 @@
 
 import { Annotation, StateGraph, START, END } from "@langchain/langgraph";
 import { ChatOpenAI } from "@langchain/openai";
+import { DEMO_MODE, isDemoPrimitive } from "@/lib/demo/mode";
+import { demoData } from "@/lib/demo/data";
 import type { Role, SlotName, PrimitiveName, PrimitiveConfig } from "@/types";
 import {
   PRIMITIVES_REGISTRY,
@@ -174,6 +176,7 @@ async function fetchDataForPrimitive(
   tokens: Record<string, string | null>,
   workspaceId?: string | null
 ): Promise<unknown> {
+  if (DEMO_MODE && primitive !== "KPICard") return isDemoPrimitive(primitive) ? demoData(primitive) : null;
   const figma = tokens["figma"] ?? null;
   const zeplin = tokens["zeplin"] ?? null;
   const clickup = tokens["clickup"] ?? null;

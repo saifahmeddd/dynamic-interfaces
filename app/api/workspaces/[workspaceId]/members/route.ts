@@ -1,5 +1,9 @@
 import { createAdminClient } from '@/lib/supabase/server';
+import { resolveCaller } from '@/lib/auth/caller';
+import type { WorkspaceRole } from '@/lib/supabase/types';
 import { NextResponse } from 'next/server';
+
+const ASSIGNABLE_ROLES: WorkspaceRole[] = ['admin', 'member', 'viewer', 'guest'];
 
 export async function GET(
   request: Request,
@@ -7,7 +11,11 @@ export async function GET(
 ) {
   try {
     const resolvedParams = await params;
-    const workspaceId = resolvedParams.workspaceId;
+    const caller = await resolveCaller(resolvedParams.workspaceId);
+    if (!caller.ok) {
+      return NextResponse.json({ error: caller.error }, { status: caller.status });
+    }
+    const workspaceId = caller.workspaceId;
 
     const supabaseAdmin = await createAdminClient();
 
@@ -50,11 +58,21 @@ export async function POST(
 ) {
   try {
     const resolvedParams = await params;
-    const workspaceId = resolvedParams.workspaceId;
+    const caller = await resolveCaller(resolvedParams.workspaceId);
+    if (!caller.ok) {
+      return NextResponse.json({ error: caller.error }, { status: caller.status });
+    }
+    if (caller.role !== 'owner' && caller.role !== 'admin') {
+      return NextResponse.json({ error: 'Only workspace owners and admins can add members' }, { status: 403 });
+    }
+    const workspaceId = caller.workspaceId;
     const { email, role } = await request.json();
 
     if (!email || !role) {
       return NextResponse.json({ error: 'Email and role are required' }, { status: 400 });
+    }
+    if (!ASSIGNABLE_ROLES.includes(role)) {
+      return NextResponse.json({ error: `Role must be one of: ${ASSIGNABLE_ROLES.join(', ')}` }, { status: 400 });
     }
 
     const supabaseAdmin = await createAdminClient();

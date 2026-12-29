@@ -92,6 +92,18 @@ This branch focuses on **Product Manager (PM)** and **Designer** dashboards, lea
    ```
    Visit `http://localhost:3000`.
 
+### Demo mode
+
+To try the dashboard without Supabase or any connector logins, set `DEMO_MODE=1`. Every role gets sample data, no sign-in is needed, and the planner only picks widgets that have sample data. `NVIDIA_API_KEY` is optional; without it the planner falls back to each role's default layout.
+
+```bash
+DEMO_MODE=1 npm run dev
+```
+
+The Supabase client still needs its two public variables at build time, so a demo deployment with no project can set placeholders for `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+Outside demo mode, the agent, chat, primitive and workspace member APIs need a signed-in user who belongs to the workspace, and `/dashboard` redirects to `/login` without a session.
+
 ---
 
 ## How It Works

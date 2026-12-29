@@ -3,7 +3,8 @@
  *
  * Runs the LangGraph agent and streams AG-UI events via Server-Sent Events.
  *
- * Request body: { role: "pm" | "designer", userId?: string }
+ * Request body: { role, workspaceId?, userPrompt?, currentLayout? }. The user comes from the
+ * Supabase session (401 without one) unless DEMO_MODE=1.
  *
  * Event stream format (text/event-stream):
  *   data: {"type":"AGENT_THINKING","message":"..."}
@@ -15,6 +16,8 @@
 import { NextRequest } from "next/server";
 import { compiledAgent } from "@/lib/agent/graph";
 import { getPreferences } from "@/lib/connectors/supabase";
+import { resolveCaller, SHARED_CONNECTOR_USER } from "@/lib/auth/caller";
+import { DEMO_MODE } from "@/lib/demo/mode";
 import type { Role } from "@/types";
 
 export const runtime = "nodejs";
@@ -29,33 +32,18 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Empty or invalid JSON body" }, { status: 400 });
   }
   const role = body.role as Role | undefined;
-  const userId = body.userId ?? "demo-user";
-  let workspaceId = body.workspaceId ?? null;
   const userPrompt = body.userPrompt;
   const currentLayout = body.currentLayout;
 
-  if (!workspaceId) {
-    try {
-      const { createClient } = await import("@/lib/supabase/server");
-      const supabase = await createClient();
-      const { data: ws } = await (supabase as any)
-        .from("workspaces")
-        .select("id")
-        .eq("slug", "halyo")
-        .maybeSingle();
-      if (ws) {
-        workspaceId = ws.id;
-      } else {
-        const { data: firstWs } = await (supabase as any)
-          .from("workspaces")
-          .select("id")
-          .limit(1)
-          .maybeSingle();
-        if (firstWs) workspaceId = firstWs.id;
-      }
-    } catch (err) {
-      console.warn("[agent/route] Failed to resolve default workspaceId:", err);
-    }
+  // Demo mode serves sample data, so it needs no session; otherwise the caller's
+  // identity and workspace come from their session, never from the request body.
+  let userId = "demo";
+  let workspaceId: string | null = null;
+  if (!DEMO_MODE) {
+    const caller = await resolveCaller(body.workspaceId);
+    if (!caller.ok) return Response.json({ error: caller.error }, { status: caller.status });
+    userId = caller.userId;
+    workspaceId = caller.workspaceId;
   }
 
   const layoutSummary = currentLayout
@@ -100,12 +88,12 @@ export async function POST(request: NextRequest) {
 
   const runAgent = async () => {
     // Load user preferences before planning so the agent can respect them
-    const prefs = await getPreferences(userId, role);
+    const prefs = DEMO_MODE ? { pinned: [], dismissed: [] } : await getPreferences(userId, role);
 
     try {
       await compiledAgent.invoke({
         role,
-        userId,
+        userId: SHARED_CONNECTOR_USER,
         workspaceId,
         tokens: {},
         intentProfile: (prefs.pinned.length > 0 || prefs.dismissed.length > 0 || userPrompt)

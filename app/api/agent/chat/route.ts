@@ -11,7 +11,6 @@
  *     messages: { role: "user" | "assistant", content: string }[],
  *     role: "pm" | "designer" | "engineer" | "cto",
  *     currentSlots: Record<SlotName, PrimitiveConfig[]>,  // current dashboard state
- *     userId?: string
  *   }
  *
  * Event stream (text/event-stream):
@@ -27,6 +26,8 @@ import { NextRequest } from "next/server";
 import { compiledChatAgent } from "@/lib/agent/chatGraph";
 import type { Role, SlotName, PrimitiveConfig } from "@/types";
 import { createAdminClient } from "@/lib/supabase/server";
+import { resolveCaller, SHARED_CONNECTOR_USER } from "@/lib/auth/caller";
+import { DEMO_MODE } from "@/lib/demo/mode";
 import { getGitHubToken } from "@/lib/connectors/github";
 import { getLinearToken } from "@/lib/connectors/linear";
 import { getSentryToken } from "@/lib/connectors/sentry";
@@ -55,8 +56,6 @@ export async function POST(request: NextRequest) {
   }
 
   const role = body.role as Role | undefined;
-  const userId = body.userId ?? "demo-user";
-  let workspaceId = body.workspaceId ?? null;
   const messages = body.messages ?? [];
   const currentSlots = body.currentSlots ?? {
     "top-bar": [],
@@ -73,8 +72,16 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "No messages provided" }, { status: 400 });
   }
 
-  // Load OAuth tokens from Supabase (figma, clickup, zeplin)
-  // Load direct API key tokens from env (github, linear, sentry)
+  // Demo mode serves sample data and needs no session; otherwise the workspace is one the
+  // signed-in caller belongs to, never one named only in the request body.
+  let workspaceId: string | null = null;
+  if (!DEMO_MODE) {
+    const caller = await resolveCaller(body.workspaceId);
+    if (!caller.ok) return Response.json({ error: caller.error }, { status: caller.status });
+    workspaceId = caller.workspaceId;
+  }
+
+  // OAuth tokens (figma, clickup, zeplin) from Supabase; API keys (github, linear, sentry, render, notion) from env
   const tokens: Record<string, string | null> = {
     figma: null,
     clickup: null,
@@ -86,40 +93,19 @@ export async function POST(request: NextRequest) {
     notion: getNotionToken(),
   };
 
-  try {
-    const supabase = await createAdminClient();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data } = await (supabase as any)
-      .from("mcp_integrations")
-      .select("provider, access_token")
-      .eq("user_id", userId);
-
-    if (data) {
-      for (const row of data as { provider: string; access_token: string }[]) {
-        tokens[row.provider] = row.access_token;
-      }
+  if (!DEMO_MODE) {
+    try {
+      const supabase = await createAdminClient();
+      const { data } = await supabase
+        .from("mcp_integrations")
+        .select("provider, access_token")
+        .eq("user_id", SHARED_CONNECTOR_USER)
+        .overrideTypes<{ provider: string; access_token: string }[], { merge: false }>();
+      for (const row of data ?? []) tokens[row.provider] = row.access_token;
+    } catch (err) {
+      console.warn("[agent/chat] Could not load tokens from Supabase:", err);
+      // Non-fatal — continue with null tokens (empty states will show)
     }
-
-    if (!workspaceId) {
-      const { data: ws } = await (supabase as any)
-        .from("workspaces")
-        .select("id")
-        .eq("slug", "halyo")
-        .maybeSingle();
-      if (ws) {
-        workspaceId = ws.id;
-      } else {
-        const { data: firstWs } = await (supabase as any)
-          .from("workspaces")
-          .select("id")
-          .limit(1)
-          .maybeSingle();
-        if (firstWs) workspaceId = firstWs.id;
-      }
-    }
-  } catch (err) {
-    console.warn("[agent/chat] Could not load tokens from Supabase:", err);
-    // Non-fatal — continue with null tokens (empty states will show)
   }
 
   // Create SSE stream

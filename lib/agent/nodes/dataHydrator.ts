@@ -13,6 +13,8 @@
  */
 
 import type { AgentState } from "@/lib/agent/graph";
+import { DEMO_MODE, isDemoPrimitive } from "@/lib/demo/mode";
+import { demoData } from "@/lib/demo/data";
 import type { PrimitiveConfig, SlotName, PrimitiveName, KPICardData, DeploymentItem } from "@/types";
 
 // ── PM connectors ──────────────────────────────────────────────────────────────
@@ -83,6 +85,7 @@ export async function fetchDataForPrimitive(
   tokens: Record<string, string | null>,
   context?: { role?: string; props?: Record<string, unknown>; signals?: Record<string, unknown>; workspaceId?: string | null }
 ): Promise<unknown> {
+  if (DEMO_MODE && primitive !== "KPICard") return isDemoPrimitive(primitive) ? demoData(primitive) : null;
   const workspaceId = context?.workspaceId ?? null;
   const figma = tokens["figma"] ?? null;
   const zeplin = tokens["zeplin"] ?? null;

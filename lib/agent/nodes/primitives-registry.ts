@@ -1,4 +1,5 @@
 import type { PrimitiveName, Role, SlotName } from "@/types";
+import { DEMO_MODE, isDemoPrimitive } from "@/lib/demo/mode";
 
 export interface PrimitiveMetadata {
   name: PrimitiveName;
@@ -577,7 +578,9 @@ export const PRIMITIVES_REGISTRY: PrimitiveMetadata[] = [
 // ─── Helper functions ──────────────────────────────────────────────────────────
 
 export function getPrimitivesByRole(role: Role): PrimitiveMetadata[] {
-  return PRIMITIVES_REGISTRY.filter((p) => p.roleAffinity.includes(role));
+  return PRIMITIVES_REGISTRY.filter(
+    (p) => p.roleAffinity.includes(role) && (!DEMO_MODE || isDemoPrimitive(p.name))
+  );
 }
 
 export function getPrimitiveByName(
