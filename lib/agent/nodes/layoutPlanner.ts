@@ -9,7 +9,7 @@
  */
 
 import type { AgentState } from "@/lib/agent/graph";
-import { getRegistryForPrompt } from "@/lib/agent/nodes/primitives-registry";
+import { getPrimitivesByRole, getRegistryForPrompt } from "@/lib/agent/nodes/primitives-registry";
 import type { LayoutSpec, PrimitiveConfig, SlotName, Role } from "@/types";
 import { nimClient as nim } from "@/lib/llm/client";
 
@@ -309,7 +309,23 @@ Choose the best layout for this user right now.`;
       throw new Error("Invalid layout spec: missing slots or role");
     }
 
-    return parsed;
+    // Keep only widgets this role can show (in demo mode, those with sample data); the model can invent names.
+    const allowed = new Set<string>(getPrimitivesByRole(role).map((p) => p.name));
+    const slots = Object.fromEntries(
+      (["top-bar", "main-panel", "side-panel", "bottom-feed"] as const).map((slot) => [
+        slot,
+        (parsed.slots[slot] ?? [])
+          .filter((p) => allowed.has(p.primitive))
+          .map((p) => ({ primitive: p.primitive, props: p.props ?? {}, status: "loading" as const })),
+      ])
+    ) as LayoutSpec["slots"];
+    const dropped = Object.values(parsed.slots).flat().length - Object.values(slots).flat().length;
+    if (dropped) console.warn(`[planner] dropped ${dropped} unknown or unavailable widget(s)`);
+    if (!Object.values(slots).some((items) => items.length)) {
+      throw new Error("Invalid layout spec: no usable widgets");
+    }
+
+    return { ...parsed, role, slots };
   }
 
   let layoutSpec: LayoutSpec | null = null;
