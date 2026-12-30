@@ -49,7 +49,7 @@ export function RoadmapView({ data, status }: RoadmapViewProps) {
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 group"
               >
-                <div className={`shrink-0 rounded border px-2 py-0.5 text-[10px] font-medium ${cls}`}>
+                <div className={`shrink-0 rounded border px-2 py-0.5 text-[11px] font-medium ${cls}`}>
                   {label}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -57,7 +57,7 @@ export function RoadmapView({ data, status }: RoadmapViewProps) {
                     {task.name}
                   </p>
                 </div>
-                <span className="text-[10px] text-textmuted font-mono shrink-0">
+                <span className="text-[11px] text-textmuted font-mono shrink-0">
                   {dueDate}
                 </span>
               </a>

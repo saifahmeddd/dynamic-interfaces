@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
+import { PrismMark } from "@/components/brand/Prism";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -54,7 +55,7 @@ export default function SignupPage() {
       {/* Brand Icon */}
       <div className="mb-8 text-center flex flex-col items-center">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-3xl text-textprimary">◎</span>
+          <PrismMark className="h-9 w-9" />
           <span className="text-xl font-semibold text-textprimary tracking-tight">Prism</span>
         </div>
         <p className="text-xs text-textmuted">Role-Based Project Management</p>
@@ -72,7 +73,7 @@ export default function SignupPage() {
 
         <form onSubmit={handleSignup} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-semibold text-textmuted uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-semibold text-textmuted mb-1.5">
               Email Address
             </label>
             <input
@@ -86,7 +87,7 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-textmuted uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-semibold text-textmuted mb-1.5">
               Password
             </label>
             <input
@@ -100,7 +101,7 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-textmuted uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-semibold text-textmuted mb-1.5">
               Confirm Password
             </label>
             <input

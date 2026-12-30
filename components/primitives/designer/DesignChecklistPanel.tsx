@@ -54,7 +54,7 @@ export function DesignChecklistPanel({
                 }`}
               >
                 {item.completed && (
-                  <span className="text-white text-[10px]">✓</span>
+                  <span className="text-white text-[11px]">✓</span>
                 )}
               </div>
               <div className="flex-1 min-w-0">
@@ -68,7 +68,7 @@ export function DesignChecklistPanel({
                   {item.label}
                 </p>
                 {item.fileName && (
-                  <p className="text-[10px] text-textmuted mt-0.5">
+                  <p className="text-[11px] text-textmuted mt-0.5">
                     {item.fileName}
                     {item.author && ` · ${item.author}`}
                   </p>

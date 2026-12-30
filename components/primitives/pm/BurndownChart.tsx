@@ -44,7 +44,7 @@ export function BurndownChart({ data, status }: BurndownChartProps) {
     .join(" ");
 
   const velocityColor =
-    velocityRatio >= 0.7 ? "#22c55e" : velocityRatio >= 0.4 ? "#f59e0b" : "#ef4444";
+    velocityRatio >= 0.7 ? "var(--success)" : velocityRatio >= 0.4 ? "var(--warning)" : "var(--danger)";
 
   // Y axis tick values
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((frac) => ({
@@ -97,7 +97,7 @@ export function BurndownChart({ data, status }: BurndownChartProps) {
                 y1={tick.y}
                 x2={W - PADDING.right}
                 y2={tick.y}
-                stroke="rgba(255,255,255,0.05)"
+                stroke="var(--border)"
                 strokeWidth={1}
               />
               <text
@@ -105,7 +105,7 @@ export function BurndownChart({ data, status }: BurndownChartProps) {
                 y={tick.y + 4}
                 textAnchor="end"
                 fontSize={9}
-                fill="rgba(148,163,184,0.8)"
+                fill="var(--textmuted)"
               >
                 {tick.hrs}h
               </text>
@@ -120,7 +120,7 @@ export function BurndownChart({ data, status }: BurndownChartProps) {
               y={H - 4}
               textAnchor="middle"
               fontSize={9}
-              fill="rgba(148,163,184,0.7)"
+              fill="var(--textmuted)"
             >
               {p.label}
             </text>
@@ -131,7 +131,7 @@ export function BurndownChart({ data, status }: BurndownChartProps) {
             <polyline
               points={idealPoints}
               fill="none"
-              stroke="rgba(148,163,184,0.4)"
+              stroke="var(--border-strong)"
               strokeWidth={1.5}
               strokeDasharray="4 3"
             />
@@ -142,7 +142,7 @@ export function BurndownChart({ data, status }: BurndownChartProps) {
             <polyline
               points={actualPoints}
               fill="none"
-              stroke="#2263f6"
+              stroke="var(--pm)"
               strokeWidth={2}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -157,14 +157,14 @@ export function BurndownChart({ data, status }: BurndownChartProps) {
             const cx = toSvgX(todayPt.day, totalDays);
             const cy = toSvgY(todayPt.actual, maxHours);
             return (
-              <circle cx={cx} cy={cy} r={4} fill="#2263f6" stroke="var(--color-surface, #16202b)" strokeWidth={2} />
+              <circle cx={cx} cy={cy} r={4} fill="var(--pm)" stroke="var(--surface)" strokeWidth={2} />
             );
           })()}
         </svg>
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-4 text-[10px] text-textmuted">
+      <div className="flex items-center gap-4 text-[11px] text-textmuted">
         <span className="flex items-center gap-1">
           <span className="inline-block w-4 border-t border-dashed border-textmuted/40" />
           Ideal

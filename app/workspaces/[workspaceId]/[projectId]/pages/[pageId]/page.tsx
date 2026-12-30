@@ -234,12 +234,12 @@ export default function PageDetailPage({ params }: PageDetailProps) {
       {/* Left side panel: tree explorer */}
       <div className="w-60 border-r border-border p-4 overflow-y-auto shrink-0 hidden md:block">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-textmuted">
+          <span className="text-[11px] font-bold text-textmuted">
             Wiki Pages
           </span>
           <button
             onClick={() => router.push(`/workspaces/${workspaceId}/${projectId}/pages`)}
-            className="text-[10px] text-pm hover:underline font-semibold"
+            className="text-[11px] text-pm hover:underline font-semibold"
           >
             ← View Index
           </button>
@@ -292,12 +292,12 @@ export default function PageDetailPage({ params }: PageDetailProps) {
           <div className="flex items-center gap-2 shrink-0">
             {/* Save Status indicator */}
             {isDirty && (
-              <span className="text-[10px] font-mono text-amber-500 mr-2 animate-pulse">
+              <span className="text-[11px] font-mono text-warning mr-2 animate-pulse">
                 ● Unsaved Changes
               </span>
             )}
             {!isDirty && (
-              <span className="text-[10px] font-mono text-emerald-500 mr-2">
+              <span className="text-[11px] font-mono text-success mr-2">
                 ✓ Saved
               </span>
             )}
@@ -305,15 +305,15 @@ export default function PageDetailPage({ params }: PageDetailProps) {
             {/* Quick action buttons */}
             <button
               onClick={() => setShowChildModal(true)}
-              className="h-7 px-2.5 border border-border hover:bg-border/30 text-textprimary text-[10px] font-semibold rounded-lg transition-colors"
+              className="h-7 px-2.5 border border-border hover:bg-border/30 text-textprimary text-[11px] font-semibold rounded-lg transition-colors"
             >
               ⊕ Add Child Page
             </button>
             <button
               onClick={handlePublishToggle}
-              className={`h-7 px-2.5 border text-[10px] font-semibold rounded-lg transition-colors ${
+              className={`h-7 px-2.5 border text-[11px] font-semibold rounded-lg transition-colors ${
                 isPublished
-                  ? 'border-emerald-500/50 text-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/20'
+                  ? 'border-success/50 text-success bg-success/10 hover:bg-success/20'
                   : 'border-border text-textmuted hover:text-textprimary hover:bg-border/30'
               }`}
             >
@@ -322,7 +322,7 @@ export default function PageDetailPage({ params }: PageDetailProps) {
             <button
               onClick={handleDelete}
               disabled={isDeleting}
-              className="h-7 px-2.5 border border-border hover:border-danger/40 hover:text-danger text-textmuted text-[10px] font-semibold rounded-lg transition-colors disabled:opacity-50"
+              className="h-7 px-2.5 border border-border hover:border-danger/40 hover:text-danger text-textmuted text-[11px] font-semibold rounded-lg transition-colors disabled:opacity-50"
             >
               {isDeleting ? 'Deleting...' : 'Delete'}
             </button>
@@ -372,7 +372,7 @@ export default function PageDetailPage({ params }: PageDetailProps) {
 
             <form onSubmit={handleCreateChildPage} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Page Title
                 </label>
                 <input

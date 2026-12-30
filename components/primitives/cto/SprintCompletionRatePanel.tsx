@@ -68,7 +68,7 @@ export function SprintCompletionRatePanel({ data, status }: SprintCompletionRate
     return (
       <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
         <p className="text-xs text-danger font-medium">Failed to load sprint data</p>
-        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+        <p className="text-[11px] text-textmuted">Check Linear connector</p>
       </div>
     );
   }
@@ -87,7 +87,7 @@ export function SprintCompletionRatePanel({ data, status }: SprintCompletionRate
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Sprint Completion Rate</h3>
-          <p className="text-[10px] text-textmuted mt-0.5">Last {points.length} sprints</p>
+          <p className="text-[11px] text-textmuted mt-0.5">Last {points.length} sprints</p>
         </div>
         <div className="text-right">
           <div className="flex items-baseline gap-1">
@@ -95,19 +95,19 @@ export function SprintCompletionRatePanel({ data, status }: SprintCompletionRate
               {avgRate}%
             </span>
             {trend !== 0 && (
-              <span className={`text-[10px] font-mono tabular-nums ${trend > 0 ? "text-success" : "text-danger"}`}>
+              <span className={`text-[11px] font-mono tabular-nums ${trend > 0 ? "text-success" : "text-danger"}`}>
                 {trend > 0 ? "↑" : "↓"}{Math.abs(trend)}%
               </span>
             )}
           </div>
-          <p className="text-[9px] text-textmuted">avg rate</p>
+          <p className="text-[10.5px] text-textmuted">avg rate</p>
         </div>
       </div>
 
       {points.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No cycle data available</p>
-          <p className="text-[10px] text-textmuted/60">Connect Linear to see sprint history</p>
+          <p className="text-[11px] text-textmuted">Connect Linear to see sprint history</p>
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={140}>
@@ -131,7 +131,7 @@ export function SprintCompletionRatePanel({ data, status }: SprintCompletionRate
             />
             <Tooltip
               content={<CustomTooltip />}
-              cursor={{ fill: "rgba(255,255,255,0.03)" }}
+              cursor={{ fill: "rgb(20 27 45 / 0.04)" }}
             />
             <ReferenceLine
               y={80}

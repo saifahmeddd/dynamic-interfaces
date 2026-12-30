@@ -48,7 +48,7 @@ export function ZeplinActivityFeed({ data, status }: ZeplinActivityFeedProps) {
                 <span className="font-semibold">{item.user}</span> {item.action}{" "}
                 <span className="text-designer">{item.target}</span>
               </p>
-              <p className="mt-1 text-[10px] text-textmuted">{timeAgo(item.timestamp)}</p>
+              <p className="mt-1 text-[11px] text-textmuted">{timeAgo(item.timestamp)}</p>
             </div>
           </div>
         ))}

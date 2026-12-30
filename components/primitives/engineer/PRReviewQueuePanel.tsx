@@ -71,7 +71,7 @@ export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load review queue</p>
-        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+        <p className="text-[11px] text-textmuted">Check GitHub connector</p>
       </div>
     );
   }
@@ -91,7 +91,7 @@ export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Review Queue</h3>
           {overdue > 0 && (
-            <p className="text-[10px] text-danger mt-0.5">{overdue} waiting 48h+</p>
+            <p className="text-[11px] text-danger mt-0.5">{overdue} waiting 48h+</p>
           )}
         </div>
         {prs.length > 0 ? (
@@ -123,7 +123,7 @@ export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
                 className="flex items-start gap-2.5 rounded-lg border border-warning/20 bg-warning/5 p-2.5 hover:border-warning/40 hover:bg-warning/8 transition-all group"
               >
                 <div className="shrink-0 w-6 h-6 rounded bg-warning/10 border border-warning/20 flex items-center justify-center mt-0.5">
-                  <span className="text-[8px] font-mono font-bold text-warning">{repoInitials(pr.repo)}</span>
+                  <span className="text-[11px] font-mono font-bold text-warning">{repoInitials(pr.repo)}</span>
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-1">
@@ -131,12 +131,12 @@ export function PRReviewQueuePanel({ data, status }: PRReviewQueuePanelProps) {
                     {pr.title}
                   </p>
                   <div className="flex items-center gap-2">
-                    <span className="text-[9px] font-mono text-textmuted truncate max-w-[100px]">{pr.repo}</span>
-                    <span className={`shrink-0 flex items-center gap-1 text-[9px] font-mono ${CI_TEXT_CLS[pr.ciStatus]}`}>
+                    <span className="text-[10.5px] font-mono text-textmuted truncate max-w-[100px]">{pr.repo}</span>
+                    <span className={`shrink-0 flex items-center gap-1 text-[10.5px] font-mono ${CI_TEXT_CLS[pr.ciStatus]}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${CI_DOT_CLS[pr.ciStatus]}`} />
                       CI {pr.ciStatus}
                     </span>
-                    <span className={`text-[9px] font-mono ml-auto shrink-0 font-bold tabular-nums ${wait.cls}`}>{wait.label}</span>
+                    <span className={`text-[10.5px] font-mono ml-auto shrink-0 font-bold tabular-nums ${wait.cls}`}>{wait.label}</span>
                   </div>
                 </div>
               </a>

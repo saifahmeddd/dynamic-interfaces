@@ -254,11 +254,11 @@ export default function ProjectTasksPage({ params }: ProjectTasksPageProps) {
                 className="flex items-center justify-between px-4 py-3 bg-surface border-b border-border cursor-pointer select-none"
               >
                 <div className="flex items-center gap-2">
-                  <span className={`text-[10px] text-textmuted transform transition-transform ${isCollapsed ? '-rotate-90' : ''}`}>
+                  <span className={`text-[11px] text-textmuted transform transition-transform ${isCollapsed ? '-rotate-90' : ''}`}>
                     ▼
                   </span>
                   <StatusBadge status={status} size="sm" />
-                  <span className="font-mono text-[10px] text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
+                  <span className="font-mono text-[11px] text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
                     {groupTasks.length}
                   </span>
                 </div>
@@ -288,7 +288,7 @@ export default function ProjectTasksPage({ params }: ProjectTasksPageProps) {
                             </div>
 
                             {/* Task ID */}
-                            <span className="font-mono text-[10px] text-textmuted shrink-0 w-16">
+                            <span className="font-mono text-[11px] text-textmuted shrink-0 w-16">
                               {displayId}
                             </span>
 
@@ -302,7 +302,7 @@ export default function ProjectTasksPage({ params }: ProjectTasksPageProps) {
                           <div className="flex items-center gap-4 shrink-0">
                             {/* Due Date */}
                             {task.due_date && (
-                              <span className="text-[10px] text-textmuted font-mono bg-border/25 px-1.5 py-0.5 rounded">
+                              <span className="text-[11px] text-textmuted font-mono bg-border/25 px-1.5 py-0.5 rounded">
                                 {new Date(task.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                               </span>
                             )}
@@ -315,7 +315,7 @@ export default function ProjectTasksPage({ params }: ProjectTasksPageProps) {
                                 size="xs"
                               />
                             ) : (
-                              <div className="w-5 h-5 rounded-full border border-dashed border-border flex items-center justify-center text-[10px] text-textmuted">
+                              <div className="w-5 h-5 rounded-full border border-dashed border-border flex items-center justify-center text-[11px] text-textmuted">
                                 +
                               </div>
                             )}

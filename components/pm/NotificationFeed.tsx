@@ -124,7 +124,7 @@ export function NotificationFeed({ userId }: NotificationFeedProps) {
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-textprimary">Inbox</span>
               {unreadCount > 0 && (
-                <span className="text-[9px] font-mono font-bold text-background bg-pm px-1.5 py-0.5 rounded-full">
+                <span className="text-[10.5px] font-mono font-bold text-background bg-pm px-1.5 py-0.5 rounded-full">
                   {unreadCount} new
                 </span>
               )}
@@ -133,7 +133,7 @@ export function NotificationFeed({ userId }: NotificationFeedProps) {
             {notifications.length > 0 && (
               <button
                 onClick={handleClearAll}
-                className="text-[10px] text-textmuted hover:text-danger hover:underline font-semibold"
+                className="text-[11px] text-textmuted hover:text-danger hover:underline font-semibold"
               >
                 Clear all
               </button>
@@ -156,7 +156,7 @@ export function NotificationFeed({ userId }: NotificationFeedProps) {
 
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] text-textmuted font-mono">
+                    <span className="text-[11px] text-textmuted font-mono">
                       {formatRelativeTime(item.created_at)}
                     </span>
                   </div>
@@ -178,7 +178,7 @@ export function NotificationFeed({ userId }: NotificationFeedProps) {
                     <button
                       onClick={(e) => handleMarkRead(item.id, e)}
                       title="Mark as read"
-                      className="p-1 text-[10px] text-textmuted hover:text-pm bg-background/50 border border-border rounded"
+                      className="p-1 text-[11px] text-textmuted hover:text-pm bg-background/50 border border-border rounded"
                     >
                       ✓
                     </button>
@@ -186,7 +186,7 @@ export function NotificationFeed({ userId }: NotificationFeedProps) {
                   <button
                     onClick={(e) => handleDelete(item.id, e)}
                     title="Dismiss"
-                    className="p-1 text-[10px] text-textmuted hover:text-danger bg-background/50 border border-border rounded"
+                    className="p-1 text-[11px] text-textmuted hover:text-danger bg-background/50 border border-border rounded"
                   >
                     ×
                   </button>

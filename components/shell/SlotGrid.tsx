@@ -9,14 +9,6 @@ import { PRIMITIVES_REGISTRY } from "@/lib/agent/nodes/primitives-registry";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const ROLE_ACCENT: Record<string, string> = {
-  pm: "text-pm",
-  designer: "text-designer",
-  engineer: "text-engineer",
-  cto: "text-cto",
-};
-
-const SLOT_LABEL = "text-[9px] font-medium uppercase tracking-[0.15em] mb-1.5 opacity-40";
 
 function topBarWidthClass(config: PrimitiveConfig): string {
   switch (config.primitive) {
@@ -63,8 +55,8 @@ function VDrop({
       className={`rounded-lg mx-1 transition-all duration-150 border border-dashed
         ${active
           ? over
-            ? "h-10 border-white/35 bg-white/[0.04]"
-            : "h-2 border-white/10 hover:h-4 hover:border-white/20"
+            ? "h-10 border-border-strong bg-textprimary/[0.04]"
+            : "h-2 border-border hover:h-4 hover:border-border-strong"
           : "h-4 border-transparent"
         }`}
       onDragOver={active ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(true); } : undefined}
@@ -88,8 +80,8 @@ function HDrop({
       className={`self-stretch shrink-0 rounded-lg transition-all duration-150 border border-dashed
         ${active
           ? over
-            ? "w-12 border-white/35 bg-white/[0.04]"
-            : "w-2 border-white/10 hover:w-4 hover:border-white/20"
+            ? "w-12 border-border-strong bg-textprimary/[0.04]"
+            : "w-2 border-border hover:w-4 hover:border-border-strong"
           : "w-4 border-transparent"
         }`}
       onDragOver={active ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(true); } : undefined}
@@ -184,12 +176,12 @@ function EmptyDropTarget({ slot, onDrop }: { slot: SlotName; onDrop: (to: DragSr
   return (
     <div
       className={`rounded-xl border-2 border-dashed h-28 flex items-center justify-center transition-all duration-150
-        ${over ? "border-white/30 bg-white/[0.04]" : "border-border/30"}`}
+        ${over ? "border-border-strong bg-textprimary/[0.04]" : "border-border/30"}`}
       onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); onDrop({ slot, index: 0 }); }}
     >
-      <span className="text-[10px] text-textmuted/50 uppercase tracking-widest">Drop here</span>
+      <span className="text-xs text-textmuted">Drop here</span>
     </div>
   );
 }
@@ -199,9 +191,7 @@ function EmptyDropTarget({ slot, onDrop }: { slot: SlotName; onDrop: (to: DragSr
 export function SlotGrid() {
   const slots = useLayoutStore((s) => s.slots);
   const isThinking = useLayoutStore((s) => s.agent.thinking);
-  const role = useLayoutStore((s) => s.role);
   const moveCard = useLayoutStore((s) => s.moveCard);
-  const accentText = ROLE_ACCENT[role ?? "pm"] ?? "text-textmuted";
 
   // Column resize
   const [mainPct, setMainPct] = useState(64);
@@ -298,9 +288,6 @@ export function SlotGrid() {
       {/* ── Top Bar ─────────────────────────────────────────────────────────── */}
       {(hasUsefulTopBar || (!!dragging && slots["top-bar"].length === 0)) && (
         <div className="px-6 pt-6 pb-0">
-          {slots["top-bar"].length > 0 && (
-            <p className={`${SLOT_LABEL} ${accentText}`}>Overview</p>
-          )}
           <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
             <HDrop slot="top-bar" index={0} active={!!dragging} onDrop={handleDrop} />
             {slots["top-bar"].map((config, i) => (
@@ -338,9 +325,6 @@ export function SlotGrid() {
           className="min-w-0 slot-anim-main"
           style={{ width: hasSide ? `${mainPct}%` : "100%", flexShrink: 0 }}
         >
-          {slots["main-panel"].length > 0 && (
-            <p className={`${SLOT_LABEL} ${accentText}`}>Main</p>
-          )}
           <VDrop slot="main-panel" index={0} active={!!dragging} onDrop={handleDrop} />
           {slots["main-panel"].length === 0 && dragging ? (
             <EmptyDropTarget slot="main-panel" onDrop={handleDrop} />
@@ -401,16 +385,13 @@ export function SlotGrid() {
             onPointerDown={startColumnDrag}
             className="w-5 self-stretch shrink-0 flex items-center justify-center cursor-col-resize group/col"
           >
-            <div className="w-px h-full min-h-[120px] rounded-full bg-border/20 group-hover/col:bg-border/60 group-active/col:bg-white/30 transition-colors duration-150" />
+            <div className="w-px h-full min-h-[120px] rounded-full bg-border/20 group-hover/col:bg-border/60 group-active/col:bg-border-strong transition-colors duration-150" />
           </div>
         )}
 
         {/* Side panel */}
         {hasSide && (
           <div className="flex-1 min-w-0 flex flex-col slot-anim-side">
-            {slots["side-panel"].length > 0 && (
-              <p className={`${SLOT_LABEL} ${accentText}`}>Side</p>
-            )}
             <VDrop slot="side-panel" index={0} active={!!dragging} onDrop={handleDrop} />
             {slots["side-panel"].length === 0 && dragging ? (
               <EmptyDropTarget slot="side-panel" onDrop={handleDrop} />
@@ -436,9 +417,6 @@ export function SlotGrid() {
       {/* ── Bottom Feed ─────────────────────────────────────────────────────── */}
       {(hasUsefulFeed || (!!dragging && slots["bottom-feed"].length === 0)) && (
         <div className="px-6 pt-4 pb-6 slot-anim-feed">
-          {(hasUsefulFeed || slots["bottom-feed"].length > 0) && (
-            <p className={`${SLOT_LABEL} ${accentText}`}>Feed</p>
-          )}
           <VDrop slot="bottom-feed" index={0} active={!!dragging} onDrop={handleDrop} />
           {slots["bottom-feed"].length === 0 && dragging ? (
             <EmptyDropTarget slot="bottom-feed" onDrop={handleDrop} />
@@ -466,7 +444,7 @@ export function SlotGrid() {
 function EmptySlot({ label }: { label: string }) {
   return (
     <div className="rounded-xl border border-dashed border-border/40 h-32 flex items-center justify-center">
-      <span className="text-xs text-textmuted uppercase tracking-widest">{label}</span>
+      <span className="text-xs text-textmuted">{label}</span>
     </div>
   );
 }

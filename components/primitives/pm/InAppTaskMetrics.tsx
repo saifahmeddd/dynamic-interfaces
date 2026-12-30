@@ -75,7 +75,7 @@ export function InAppTaskMetrics({ data, status }: InAppTaskMetricsProps) {
           </div>
           <div className="p-2.5 rounded-lg border border-border/30 bg-background/20">
             <p className="text-xs text-textmuted">Done</p>
-            <p className="text-lg font-bold text-emerald-400">{completed}</p>
+            <p className="text-lg font-bold text-success">{completed}</p>
           </div>
           <div className="p-2.5 rounded-lg border border-border/30 bg-background/20">
             <p className="text-xs text-textmuted">In Dev</p>
@@ -95,7 +95,7 @@ export function InAppTaskMetrics({ data, status }: InAppTaskMetricsProps) {
           </div>
           <div className="w-full h-2 rounded-full bg-border/40 overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+              className="h-full rounded-full bg-success transition-all duration-500"
               style={{ width: `${completionRate}%` }}
             />
           </div>
@@ -104,7 +104,7 @@ export function InAppTaskMetrics({ data, status }: InAppTaskMetricsProps) {
         {/* Statuses and priorities breakdown side-by-side */}
         <div className="grid grid-cols-2 gap-4 pt-2 border-t border-border/30">
           <div className="space-y-2">
-            <h4 className="text-[10px] font-semibold uppercase tracking-wider text-textmuted">Tasks by Status</h4>
+            <h4 className="text-[11px] font-semibold text-textmuted">Tasks by Status</h4>
             <div className="space-y-1.5 text-xs text-textprimary font-mono">
               <div className="flex items-center justify-between">
                 <span className="text-textmuted">Backlog</span>
@@ -120,13 +120,13 @@ export function InAppTaskMetrics({ data, status }: InAppTaskMetricsProps) {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-textmuted">Done</span>
-                <span className="text-emerald-400">{completed}</span>
+                <span className="text-success">{completed}</span>
               </div>
             </div>
           </div>
 
           <div className="space-y-2">
-            <h4 className="text-[10px] font-semibold uppercase tracking-wider text-textmuted">Tasks by Priority</h4>
+            <h4 className="text-[11px] font-semibold text-textmuted">Tasks by Priority</h4>
             <div className="space-y-1.5 text-xs text-textprimary font-mono">
               <div className="flex items-center justify-between">
                 <span className="text-textmuted">Urgent</span>

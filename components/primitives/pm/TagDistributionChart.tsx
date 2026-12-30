@@ -34,10 +34,10 @@ export function TagDistributionChart({ data, status }: TagDistributionChartProps
     <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+        <h3 className="text-xs font-semibold text-textprimary">
           Tag Distribution
         </h3>
-        <span className="text-[10px] text-textmuted">
+        <span className="text-[11px] text-textmuted">
           {data.length} tags
         </span>
       </div>
@@ -72,7 +72,7 @@ export function TagDistributionChart({ data, status }: TagDistributionChartProps
       </div>
 
       {data.length > 6 && (
-        <p className="text-[10px] text-textmuted">+{data.length - 6} more tags</p>
+        <p className="text-[11px] text-textmuted">+{data.length - 6} more tags</p>
       )}
     </div>
   );

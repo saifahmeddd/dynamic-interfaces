@@ -181,7 +181,7 @@ export default function WorkspaceMembersPage({ params }: MembersPageProps) {
             <div className="border border-border rounded-xl overflow-hidden bg-surface">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-border bg-border/20 text-[10px] uppercase font-semibold text-textmuted tracking-wider">
+                  <tr className="border-b border-border bg-border/20 text-[11px] font-semibold text-textmuted">
                     <th className="p-3">User</th>
                     <th className="p-3">Role</th>
                     {isAdminOrOwner && <th className="p-3 text-right">Actions</th>}
@@ -194,7 +194,7 @@ export default function WorkspaceMembersPage({ params }: MembersPageProps) {
                         <div className="font-semibold text-textprimary">
                           {member.display_name || member.email.split('@')[0]}
                         </div>
-                        <div className="text-[10px] text-textmuted mt-0.5">{member.email}</div>
+                        <div className="text-[11px] text-textmuted mt-0.5">{member.email}</div>
                       </td>
                       <td className="p-3">
                         {isAdminOrOwner && member.user_id !== userId && member.role !== 'owner' ? (
@@ -217,7 +217,7 @@ export default function WorkspaceMembersPage({ params }: MembersPageProps) {
                           {member.user_id !== userId && member.role !== 'owner' && (
                             <button
                               onClick={() => handleRemove(member.user_id)}
-                              className="text-[10px] text-danger hover:underline"
+                              className="text-[11px] text-danger hover:underline"
                             >
                               Remove
                             </button>
@@ -240,7 +240,7 @@ export default function WorkspaceMembersPage({ params }: MembersPageProps) {
 
                 <form onSubmit={handleInvite} className="space-y-4">
                   <div>
-                    <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-textmuted mb-1">
                       User Email
                     </label>
                     <input
@@ -254,7 +254,7 @@ export default function WorkspaceMembersPage({ params }: MembersPageProps) {
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-textmuted mb-1">
                       Workspace Role
                     </label>
                     <select

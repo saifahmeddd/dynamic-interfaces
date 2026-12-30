@@ -45,7 +45,7 @@ export function ExecutiveSummaryPanel({ data, status }: ExecutiveSummaryPanelPro
     return (
       <div className="rounded-xl border border-danger/20 bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[100px]">
         <p className="text-xs text-danger font-medium">Failed to load executive summary</p>
-        <p className="text-[10px] text-textmuted">Check connector health</p>
+        <p className="text-[11px] text-textmuted">Check connector health</p>
       </div>
     );
   }
@@ -54,7 +54,7 @@ export function ExecutiveSummaryPanel({ data, status }: ExecutiveSummaryPanelPro
     return (
       <div className="rounded-xl border border-border bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[100px]">
         <p className="text-xs text-textmuted">No summary data available</p>
-        <p className="text-[10px] text-textmuted/60">Connect Linear and Sentry to populate</p>
+        <p className="text-[11px] text-textmuted">Connect Linear and Sentry to populate</p>
       </div>
     );
   }
@@ -102,7 +102,7 @@ export function ExecutiveSummaryPanel({ data, status }: ExecutiveSummaryPanelPro
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Executive Summary</h3>
-          <p className="text-[10px] text-textmuted mt-0.5">Engineering health at a glance</p>
+          <p className="text-[11px] text-textmuted mt-0.5">Engineering health at a glance</p>
         </div>
         <div className="w-2 h-2 rounded-full bg-cto animate-pulse" />
       </div>
@@ -118,8 +118,8 @@ export function ExecutiveSummaryPanel({ data, status }: ExecutiveSummaryPanelPro
               <p className={`text-2xl font-mono font-bold leading-none tabular-nums ${s.value}`}>
                 {m.value}{m.unit}
               </p>
-              <p className="text-[9px] text-textmuted mt-1.5 leading-tight font-medium uppercase tracking-wider">{m.label}</p>
-              <p className={`text-[9px] mt-1 font-mono ${s.value} opacity-80`}>{m.desc}</p>
+              <p className="text-[10.5px] text-textmuted mt-1.5 leading-tight font-medium">{m.label}</p>
+              <p className={`text-[10.5px] mt-1 font-mono ${s.value} opacity-80`}>{m.desc}</p>
             </div>
           );
         })}

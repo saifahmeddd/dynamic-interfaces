@@ -237,7 +237,7 @@ export default function ProjectSettingsPage({ params }: ProjectSettingsPageProps
 
             <form onSubmit={handleUpdate} className="space-y-6">
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Project Name
                 </label>
                 <input
@@ -251,19 +251,19 @@ export default function ProjectSettingsPage({ params }: ProjectSettingsPageProps
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     Identifier (Code)
                   </label>
                   <input
                     type="text"
                     value={project.identifier}
                     disabled
-                    className="w-full h-8 px-3 rounded-lg border border-border bg-surface text-xs text-textmuted opacity-60 font-mono uppercase"
+                    className="w-full h-8 px-3 rounded-lg border border-border bg-surface text-xs text-textmuted opacity-60 font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     Theme Color
                   </label>
                   <input
@@ -276,7 +276,7 @@ export default function ProjectSettingsPage({ params }: ProjectSettingsPageProps
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Description
                 </label>
                 <textarea
@@ -307,7 +307,7 @@ export default function ProjectSettingsPage({ params }: ProjectSettingsPageProps
               <div className="border border-border rounded-xl overflow-hidden bg-surface">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-border bg-border/20 text-[10px] uppercase font-semibold text-textmuted tracking-wider">
+                    <tr className="border-b border-border bg-border/20 text-[11px] font-semibold text-textmuted">
                       <th className="p-3">User</th>
                       <th className="p-3">Role</th>
                       <th className="p-3 text-right">Actions</th>
@@ -320,7 +320,7 @@ export default function ProjectSettingsPage({ params }: ProjectSettingsPageProps
                           <div className="font-semibold text-textprimary">
                             {member.display_name || member.email.split('@')[0]}
                           </div>
-                          <div className="text-[10px] text-textmuted">{member.email}</div>
+                          <div className="text-[11px] text-textmuted">{member.email}</div>
                         </td>
                         <td className="p-3 capitalize">{member.role}</td>
                         <td className="p-3 text-right">
@@ -328,7 +328,7 @@ export default function ProjectSettingsPage({ params }: ProjectSettingsPageProps
                             type="button"
                             onClick={() => handleRemoveProjectMember(member.user_id)}
                             disabled={updatingMembers}
-                            className="text-[10px] text-danger hover:underline disabled:opacity-50"
+                            className="text-[11px] text-danger hover:underline disabled:opacity-50"
                           >
                             Remove
                           </button>
@@ -375,7 +375,7 @@ export default function ProjectSettingsPage({ params }: ProjectSettingsPageProps
               ) : (
                 <form onSubmit={handleAddProjectMember} className="space-y-4">
                   <div>
-                    <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-textmuted mb-1">
                       Teammate
                     </label>
                     <select
@@ -394,7 +394,7 @@ export default function ProjectSettingsPage({ params }: ProjectSettingsPageProps
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-textmuted mb-1">
                       Project Role
                     </label>
                     <select

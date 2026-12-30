@@ -67,7 +67,7 @@ export function TeamPRCycleTime({ data, status }: TeamPRCycleTimeProps) {
     return (
       <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
         <p className="text-xs text-danger font-medium">Failed to load PR cycle time</p>
-        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+        <p className="text-[11px] text-textmuted">Check GitHub connector</p>
       </div>
     );
   }
@@ -88,22 +88,22 @@ export function TeamPRCycleTime({ data, status }: TeamPRCycleTimeProps) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">PR Cycle Time</h3>
-          <p className="text-[10px] text-textmuted mt-0.5">Open → merged per engineer</p>
+          <p className="text-[11px] text-textmuted mt-0.5">Open → merged per engineer</p>
         </div>
         <div className="text-right">
           <p className={`text-sm font-mono font-bold tabular-nums ${cycleTimeColor(avgHours)}`}>{formatHours(avgHours)}</p>
-          <p className="text-[9px] text-textmuted">team avg</p>
+          <p className="text-[10.5px] text-textmuted">team avg</p>
         </div>
       </div>
 
       {outliers > 0 && (
-        <p className="text-[10px] text-warning tabular-nums">{outliers} engineer{outliers !== 1 ? "s" : ""} significantly above average</p>
+        <p className="text-[11px] text-warning tabular-nums">{outliers} engineer{outliers !== 1 ? "s" : ""} significantly above average</p>
       )}
 
       {members.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No PR cycle data</p>
-          <p className="text-[10px] text-textmuted/60">Connect GitHub to see cycle time</p>
+          <p className="text-[11px] text-textmuted">Connect GitHub to see cycle time</p>
         </div>
       ) : (
         <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
@@ -114,12 +114,12 @@ export function TeamPRCycleTime({ data, status }: TeamPRCycleTimeProps) {
               <div key={`${member.name}-${i}`} className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${isOutlier ? "bg-warning/15 border-warning/30" : "bg-cto/15 border-cto/25"}`}>
-                    <span className={`text-[7px] font-mono font-bold ${isOutlier ? "text-warning" : "text-cto"}`}>
+                    <span className={`text-[10.5px] font-mono font-bold ${isOutlier ? "text-warning" : "text-cto"}`}>
                       {initials(member.name)}
                     </span>
                   </div>
                   <span className="text-xs text-textprimary flex-1 truncate">{member.name}</span>
-                  <span className="text-[9px] font-mono text-textmuted shrink-0 tabular-nums">{member.prCount} PRs</span>
+                  <span className="text-[10.5px] font-mono text-textmuted shrink-0 tabular-nums">{member.prCount} PRs</span>
                   <span className={`text-xs font-mono font-bold shrink-0 tabular-nums ${cycleTimeColor(member.avgCycleHours)}`}>
                     {formatHours(member.avgCycleHours)}
                   </span>

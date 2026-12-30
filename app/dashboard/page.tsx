@@ -24,5 +24,5 @@ export default function DashboardPage({ searchParams }: DashboardPageProps) {
 
   if (!role || !VALID_ROLES.has(role)) return null;
 
-  return <DashboardClient role={role as Role} />;
+  return <DashboardClient key={role} role={role as Role} />;
 }

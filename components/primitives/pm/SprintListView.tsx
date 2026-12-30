@@ -71,7 +71,7 @@ export function SprintListView({ data, status }: SprintListViewProps) {
       </div>
 
       {/* Table header */}
-      <div className="grid gap-2 px-4 py-2 text-[10px] font-medium text-textmuted uppercase tracking-wider border-b border-border/50"
+      <div className="grid gap-2 px-4 py-2 text-[11px] font-medium text-textmuted border-b border-border/50"
         style={{ gridTemplateColumns: "1fr 90px 80px 60px 70px 70px" }}>
         <span>Task</span>
         <span>Status</span>
@@ -104,7 +104,7 @@ export function SprintListView({ data, status }: SprintListViewProps) {
                 {task.tags && task.tags.length > 0 && (
                   <div className="flex gap-1 mt-0.5 flex-wrap">
                     {task.tags.slice(0, 3).map((tag) => (
-                      <span key={tag} className="text-[9px] rounded px-1 bg-pm/5 text-pm/70">
+                      <span key={tag} className="text-[10.5px] rounded px-1 bg-pm/5 text-pm/70">
                         {tag}
                       </span>
                     ))}
@@ -113,27 +113,27 @@ export function SprintListView({ data, status }: SprintListViewProps) {
               </div>
 
               {/* Status */}
-              <span className={`text-[10px] rounded px-1.5 py-0.5 font-medium truncate ${statusColor(task.status)}`}>
+              <span className={`text-[11px] rounded px-1.5 py-0.5 font-medium truncate ${statusColor(task.status)}`}>
                 {task.status}
               </span>
 
               {/* Assignee */}
-              <span className="text-[10px] text-textmuted truncate">
+              <span className="text-[11px] text-textmuted truncate">
                 {task.assignees[0] ?? "\u2014"}
               </span>
 
               {/* Priority dot */}
-              <span className={`text-[10px] rounded px-1 ${pColor.label}`}>
+              <span className={`text-[11px] rounded px-1 ${pColor.label}`}>
                 {pColor.text}
               </span>
 
               {/* Est */}
-              <span className="text-[10px] font-mono text-textmuted">
+              <span className="text-[11px] font-mono text-textmuted">
                 {formatHours(task.timeEstimate)}
               </span>
 
               {/* Spent */}
-              <span className={`text-[10px] font-mono ${task.timeSpent && task.timeEstimate && task.timeSpent > task.timeEstimate ? "text-danger" : "text-textmuted"}`}>
+              <span className={`text-[11px] font-mono ${task.timeSpent && task.timeEstimate && task.timeSpent > task.timeEstimate ? "text-danger" : "text-textmuted"}`}>
                 {formatHours(task.timeSpent)}
               </span>
             </a>
@@ -142,7 +142,7 @@ export function SprintListView({ data, status }: SprintListViewProps) {
       </div>
 
       {data.length > 20 && (
-        <div className="px-4 py-2 text-[10px] text-textmuted border-t border-border/30">
+        <div className="px-4 py-2 text-[11px] text-textmuted border-t border-border/30">
           Showing 20 of {data.length} tasks
         </div>
       )}

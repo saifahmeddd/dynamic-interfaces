@@ -142,13 +142,13 @@ export default function PagesIndex({ params }: PagesIndexProps) {
                 setShowModal(true);
               }}
               title="Add child page"
-              className="text-[10px] text-textmuted hover:text-textprimary px-1 font-semibold"
+              className="text-[11px] text-textmuted hover:text-textprimary px-1 font-semibold"
             >
               ⊕ Add
             </button>
             <button
               onClick={(e) => handleDelete(node.id, e)}
-              className="text-[10px] text-danger hover:underline px-1"
+              className="text-[11px] text-danger hover:underline px-1"
             >
               Delete
             </button>
@@ -196,7 +196,7 @@ export default function PagesIndex({ params }: PagesIndexProps) {
       <div className="grid md:grid-cols-3 gap-8 items-start">
         {/* Left Side: Wiki Nested Tree */}
         <div className="md:col-span-2 bg-surface border border-border rounded-xl p-5 space-y-4">
-          <h2 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+          <h2 className="text-xs font-semibold text-textprimary">
             Documentation Tree
           </h2>
 
@@ -219,7 +219,7 @@ export default function PagesIndex({ params }: PagesIndexProps) {
 
         {/* Right Side: Quick Information Box */}
         <div className="bg-surface border border-border rounded-xl p-5 space-y-3.5 text-left">
-          <h3 className="text-xs font-semibold text-textprimary uppercase tracking-wider">
+          <h3 className="text-xs font-semibold text-textprimary">
             Using the Wiki
           </h3>
           <ul className="space-y-2 text-xs text-textmuted list-disc list-inside leading-relaxed">
@@ -251,7 +251,7 @@ export default function PagesIndex({ params }: PagesIndexProps) {
 
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Page Title
                 </label>
                 <input
@@ -266,7 +266,7 @@ export default function PagesIndex({ params }: PagesIndexProps) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     Page Icon
                   </label>
                   <select
@@ -285,7 +285,7 @@ export default function PagesIndex({ params }: PagesIndexProps) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     Parent Page
                   </label>
                   <select

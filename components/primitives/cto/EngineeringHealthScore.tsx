@@ -82,7 +82,7 @@ export function EngineeringHealthScore({ data, status }: EngineeringHealthScoreP
     return (
       <div className="rounded-xl border border-danger/20 bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
         <p className="text-xs text-danger font-medium">Failed to load health score</p>
-        <p className="text-[10px] text-textmuted">Check connector health</p>
+        <p className="text-[11px] text-textmuted">Check connector health</p>
       </div>
     );
   }
@@ -91,7 +91,7 @@ export function EngineeringHealthScore({ data, status }: EngineeringHealthScoreP
     return (
       <div className="rounded-xl border border-border bg-surface p-4 h-full flex flex-col items-center justify-center gap-2">
         <p className="text-xs text-textmuted">No health score data available</p>
-        <p className="text-[10px] text-textmuted/60">Connect Linear, GitHub, and Sentry to compute</p>
+        <p className="text-[11px] text-textmuted">Connect Linear, GitHub, and Sentry to compute</p>
       </div>
     );
   }
@@ -104,7 +104,7 @@ export function EngineeringHealthScore({ data, status }: EngineeringHealthScoreP
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Engineering Health Score</h3>
-          <p className="text-[10px] text-textmuted mt-0.5">Composite of velocity, incidents, cycle time & delivery</p>
+          <p className="text-[11px] text-textmuted mt-0.5">Composite of velocity, incidents, cycle time & delivery</p>
         </div>
         {data.trend !== "neutral" && data.trendDelta > 0 && (
           <span className={`text-xs font-mono tabular-nums ${data.trend === "up" ? "text-success" : "text-danger"}`}>
@@ -118,7 +118,7 @@ export function EngineeringHealthScore({ data, status }: EngineeringHealthScoreP
           <div className={`text-6xl font-mono font-black leading-none tabular-nums ${color}`}>
             {data.score.toFixed(0)}
           </div>
-          <div className={`text-[10px] font-mono uppercase tracking-widest mt-1 ${color} opacity-70`}>
+          <div className={`text-[11px] font-mono mt-1 ${color} opacity-70`}>
             {label}
           </div>
         </div>
@@ -129,7 +129,7 @@ export function EngineeringHealthScore({ data, status }: EngineeringHealthScoreP
               style={{ width: `${data.score}%` }}
             />
           </div>
-          <div className="flex justify-between text-[9px] font-mono text-textmuted">
+          <div className="flex justify-between text-[10.5px] font-mono text-textmuted">
             <span>0</span>
             <span>50</span>
             <span>100</span>
@@ -139,12 +139,12 @@ export function EngineeringHealthScore({ data, status }: EngineeringHealthScoreP
 
       {data.factors.length > 0 && (
         <div className="space-y-2 pt-1 border-t border-border/40">
-          <p className="text-[9px] font-mono text-textmuted uppercase tracking-wider">Contributing factors</p>
+          <p className="text-[10.5px] font-mono text-textmuted">Contributing factors</p>
           {data.factors.map((factor) => (
             <div key={factor.label} className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-textmuted">{factor.label}</span>
-                <span className={`text-[10px] font-mono font-bold tabular-nums ${scoreColor(factor.score)}`}>
+                <span className="text-[11px] text-textmuted">{factor.label}</span>
+                <span className={`text-[11px] font-mono font-bold tabular-nums ${scoreColor(factor.score)}`}>
                   {factor.score}
                 </span>
               </div>

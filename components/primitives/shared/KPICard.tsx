@@ -10,58 +10,41 @@ interface KPICardProps {
   value?: string | number;
 }
 
-const ROLE_ACCENT: Record<string, { border: string; text: string; bg: string }> = {
-  engineer: { border: "border-l-engineer", text: "text-engineer", bg: "bg-engineer/5" },
-  cto:      { border: "border-l-cto",      text: "text-cto",      bg: "bg-cto/5" },
-  pm:       { border: "border-l-pm",        text: "text-pm",       bg: "bg-pm/5" },
-  designer: { border: "border-l-designer",  text: "text-designer", bg: "bg-designer/5" },
+const ROLE_BAND: Record<string, string> = {
+  engineer: "bg-engineer",
+  cto:      "bg-cto",
+  pm:       "bg-pm",
+  designer: "bg-designer",
 };
+
+const TREND = {
+  up:      { text: "text-success",   bg: "bg-success/10",   arrow: "↑" },
+  down:    { text: "text-danger",    bg: "bg-danger/10",    arrow: "↓" },
+  neutral: { text: "text-textmuted", bg: "bg-background",   arrow: "" },
+} as const;
 
 export function KPICard({ data, status: _status, label, value }: KPICardProps) {
   const role = useLayoutStore((s) => s.role) ?? "pm";
-  const accent = ROLE_ACCENT[role] ?? ROLE_ACCENT.pm;
+  const band = ROLE_BAND[role] ?? ROLE_BAND.pm;
 
   const displayLabel = data?.label ?? label ?? "—";
   const displayValue = data?.value ?? value ?? "—";
-  const trend = data?.trend;
+  const trend = TREND[data?.trend ?? "neutral"] ?? TREND.neutral;
   const delta = data?.delta;
 
   return (
-    <div
-      className={`rounded-xl border-l-2 border border-border bg-surface p-4 flex flex-col gap-1.5 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-default ${accent.border} ${accent.bg}`}
-    >
-      <span className="text-[10px] font-medium text-textmuted uppercase tracking-widest leading-none">
-        {displayLabel}
-      </span>
-      <div className="flex items-end gap-2 mt-1">
-        <span className={`text-3xl font-bold font-mono ${accent.text} leading-none`}>
+    <div className="relative h-full overflow-hidden rounded-xl border border-border bg-surface px-4 pb-4 pt-5">
+      <span aria-hidden className={`absolute inset-x-0 top-0 h-[3px] ${band}`} />
+      <p className="text-[13px] font-medium text-textmuted">{displayLabel}</p>
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="text-[34px] font-semibold leading-none tabular-nums text-textprimary" style={{ fontStretch: "85%" }}>
           {displayValue}
         </span>
         {delta && (
-          <div className="flex items-center gap-0.5 mb-0.5">
-            <span
-              className={`text-sm font-mono font-semibold ${
-                trend === "up"
-                  ? "text-success"
-                  : trend === "down"
-                  ? "text-danger"
-                  : "text-textmuted"
-              }`}
-            >
-              {trend === "up" ? "↑" : trend === "down" ? "↓" : "→"}
-            </span>
-            <span
-              className={`text-xs font-mono ${
-                trend === "up"
-                  ? "text-success"
-                  : trend === "down"
-                  ? "text-danger"
-                  : "text-textmuted"
-              }`}
-            >
-              {delta}
-            </span>
-          </div>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${trend.text} ${trend.bg}`}>
+            {trend.arrow && <span aria-hidden className="mr-0.5">{trend.arrow}</span>}
+            {delta}
+          </span>
         )}
       </div>
     </div>

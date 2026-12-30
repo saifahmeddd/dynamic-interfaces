@@ -25,7 +25,7 @@ function ColorSwatch({ variable }: { variable: FigmaVariable }) {
         className="w-8 h-8 rounded-full border-2 border-border/30 shadow-sm group-hover:scale-110 transition-transform"
         style={{ backgroundColor: hex, opacity: c.a }}
       />
-      <span className="text-[9px] text-textmuted truncate max-w-[48px] text-center leading-tight">
+      <span className="text-[10.5px] text-textmuted truncate max-w-[48px] text-center leading-tight">
         {shortName}
       </span>
     </div>
@@ -40,7 +40,7 @@ function ZeplinColorSwatch({ name, r, g, b }: { name: string; r: number; g: numb
         className="w-8 h-8 rounded-full border-2 border-border/30 shadow-sm group-hover:scale-110 transition-transform"
         style={{ backgroundColor: hex }}
       />
-      <span className="text-[9px] text-textmuted truncate max-w-[48px] text-center leading-tight">
+      <span className="text-[10.5px] text-textmuted truncate max-w-[48px] text-center leading-tight">
         {name}
       </span>
     </div>
@@ -83,7 +83,7 @@ export function DesignTokenGrid({ data, status }: DesignTokenGridProps) {
         ].map((stat) => (
           <div key={stat.label} className="text-center">
             <div className="text-base font-mono font-bold text-textprimary">{stat.value}</div>
-            <div className="text-[9px] text-textmuted uppercase tracking-wider">{stat.label}</div>
+            <div className="text-[10.5px] text-textmuted">{stat.label}</div>
           </div>
         ))}
       </div>
@@ -98,14 +98,14 @@ export function DesignTokenGrid({ data, status }: DesignTokenGridProps) {
               return (
                 <div key={coll.id} className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-medium text-textmuted uppercase tracking-wider">
+                    <span className="text-[11px] font-medium text-textmuted">
                       {coll.name}
                     </span>
-                    <span className="text-[9px] text-textmuted/60">
+                    <span className="text-[10.5px] text-textmuted">
                       {coll.modes.join(" / ")}
                     </span>
                     {/* Source badge */}
-                    <span className="ml-auto text-[9px] bg-pm/10 text-pm rounded px-1.5 py-0.5">
+                    <span className="ml-auto text-[10.5px] bg-pm/10 text-pm rounded px-1.5 py-0.5">
                       Figma
                     </span>
                   </div>
@@ -123,12 +123,12 @@ export function DesignTokenGrid({ data, status }: DesignTokenGridProps) {
         {/* Figma text styles summary */}
         {figma && figma.textStyleCount > 0 && (
           <div className="flex flex-wrap gap-2 pt-1 border-t border-border/30">
-            <span className="text-[10px] text-textmuted mr-1 self-center">Text Styles:</span>
+            <span className="text-[11px] text-textmuted mr-1 self-center">Text Styles:</span>
             {figma.styles
               .filter((s) => s.styleType === "TEXT")
               .slice(0, 6)
               .map((s) => (
-                <span key={s.key} className="text-[10px] bg-border/20 text-textprimary rounded px-2 py-0.5">
+                <span key={s.key} className="text-[11px] bg-border/20 text-textprimary rounded px-2 py-0.5">
                   {s.name}
                 </span>
               ))}
@@ -139,10 +139,10 @@ export function DesignTokenGrid({ data, status }: DesignTokenGridProps) {
         {zeplin && zeplinColors.length > 0 && (
           <div className="space-y-2 border-t border-border/30 pt-4">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-medium text-textmuted uppercase tracking-wider">
+              <span className="text-[11px] font-medium text-textmuted">
                 Zeplin Palette
               </span>
-              <span className="ml-auto text-[9px] bg-warning/10 text-warning rounded px-1.5 py-0.5">
+              <span className="ml-auto text-[10.5px] bg-warning/10 text-warning rounded px-1.5 py-0.5">
                 Zeplin
               </span>
             </div>

@@ -57,6 +57,8 @@ import {
 } from "@/lib/connectors/render";
 import { getNotionToken, getOKRs } from "@/lib/connectors/notion";
 import type { IntentProfile, Role } from "@/types";
+import { DEMO_MODE } from "@/lib/demo/mode";
+import { demoProfile } from "@/lib/demo/data";
 
 // ─── PM context profiler ───────────────────────────────────────────────────────
 
@@ -682,6 +684,12 @@ export async function roleProfilerNode(
       });
     }
   };
+
+  if (DEMO_MODE) {
+    const intentProfile = demoProfile(role);
+    if (role === "engineer" || role === "cto") emitProfileSignals(intentProfile);
+    return { intentProfile: mergePreserved(intentProfile), tokens: {} };
+  }
 
   try {
     if (role === "pm") {

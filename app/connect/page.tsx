@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { MCPProvider } from "@/types";
+import { PrismMark } from "@/components/brand/Prism";
 
 const CONNECTORS = [
   {
@@ -70,7 +71,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
       <header className="flex items-center justify-between px-6 py-4 border-b border-border">
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center gap-2">
-            <span className="text-xl">◎</span>
+            <PrismMark />
             <span className="text-sm font-medium text-textprimary">Prism</span>
           </Link>
         </div>
@@ -145,7 +146,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
                     <p className="text-sm font-semibold text-textprimary">
                       {connector.name}
                     </p>
-                    <span className="text-[10px] text-textmuted bg-border/30 rounded px-1.5 py-0.5">
+                    <span className="text-[11px] text-textmuted bg-border/30 rounded px-1.5 py-0.5">
                       {connector.role}
                     </span>
                   </div>

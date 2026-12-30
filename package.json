@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "demo": "node tools/demo.mjs",
+    "demo:prod": "node tools/demo.mjs start"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.0",

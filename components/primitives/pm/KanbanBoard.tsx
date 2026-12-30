@@ -62,7 +62,7 @@ export function KanbanBoard({ data, status }: KanbanBoardProps) {
         {COLUMNS.map((col) => (
           <div key={col.key} className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-textmuted uppercase tracking-wider">
+              <span className="text-xs font-medium text-textmuted">
                 {col.label}
               </span>
               <span className="text-xs text-textmuted bg-border/30 rounded px-1">
@@ -86,7 +86,7 @@ export function KanbanBoard({ data, status }: KanbanBoardProps) {
                   <div className="flex items-center gap-1 mt-1.5">
                     {task.priority && (
                       <span
-                        className={`text-[10px] rounded px-1 ${
+                        className={`text-[11px] rounded px-1 ${
                           PRIORITY_COLORS[task.priority] ?? PRIORITY_COLORS[4]
                         }`}
                       >
@@ -94,7 +94,7 @@ export function KanbanBoard({ data, status }: KanbanBoardProps) {
                       </span>
                     )}
                     {task.assignees[0] && (
-                      <span className="text-[10px] text-textmuted truncate">
+                      <span className="text-[11px] text-textmuted truncate">
                         {task.assignees[0]}
                       </span>
                     )}

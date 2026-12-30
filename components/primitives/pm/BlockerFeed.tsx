@@ -10,7 +10,7 @@ interface BlockerFeedProps {
 function AgeBadge({ days }: { days: number }) {
   const color = days >= 5 ? "text-danger bg-danger/10" : days >= 2 ? "text-warning bg-warning/10" : "text-textmuted bg-border/30";
   return (
-    <span className={`text-[10px] font-mono rounded px-1.5 py-0.5 ${color}`}>
+    <span className={`text-[11px] font-mono rounded px-1.5 py-0.5 ${color}`}>
       {days}d
     </span>
   );
@@ -63,7 +63,7 @@ export function BlockerFeed({ data, status }: BlockerFeedProps) {
               {blocker.blockedBy.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {blocker.blockedBy.map((reason, i) => (
-                    <span key={i} className="text-[10px] text-textmuted bg-border/30 rounded px-1.5 py-0.5 flex items-center gap-1">
+                    <span key={i} className="text-[11px] text-textmuted bg-border/30 rounded px-1.5 py-0.5 flex items-center gap-1">
                       <span className="text-danger opacity-70">⊘</span>
                       {reason}
                     </span>

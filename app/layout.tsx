@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+// Self-hosted so builds work offline; latin subset of the variable font (wght 400-700, wdth 75-100), OFL licensed.
+const instrument = localFont({
+  src: "./fonts/InstrumentSans-latin.woff2",
+  weight: "400 700",
+  style: "normal",
+  display: "swap",
+  variable: "--font-instrument",
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+});
 
 export const metadata: Metadata = {
-  title: "Dynamic UI Dashboard",
-  description: "Role-based dynamic interfaces powered by AI",
+  title: "Prism",
+  description: "A work dashboard that an AI agent assembles for your role",
 };
 
 export default function RootLayout({
@@ -15,8 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className={inter.className} suppressHydrationWarning>{children}</body>
+    <html lang="en" className={instrument.variable}>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

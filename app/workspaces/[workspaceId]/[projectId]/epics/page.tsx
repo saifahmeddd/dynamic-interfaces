@@ -190,12 +190,12 @@ export default function EpicsPage({ params }: EpicsPageProps) {
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: epic.color }} />
                         <h3 className="text-sm font-semibold text-textprimary">{epic.title}</h3>
-                        <span className="text-[10px] uppercase font-mono text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
+                        <span className="text-[11px] font-mono text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
                           {epic.status}
                         </span>
                       </div>
                       {(epic.start_date || epic.due_date) && (
-                        <p className="text-[10px] text-textmuted font-mono mt-1">
+                        <p className="text-[11px] text-textmuted font-mono mt-1">
                           {epic.start_date ? new Date(epic.start_date).toLocaleDateString() : '—'} –{' '}
                           {epic.due_date ? new Date(epic.due_date).toLocaleDateString() : '—'}
                         </p>
@@ -206,7 +206,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
                       <select
                         value={epic.status}
                         onChange={(e) => handleStatusChange(epic.id, e.target.value as EpicStatus)}
-                        className="bg-background border border-border rounded px-2 py-1 text-[10px] text-textprimary focus:outline-none"
+                        className="bg-background border border-border rounded px-2 py-1 text-[11px] text-textprimary focus:outline-none"
                       >
                         <option value="backlog">Backlog</option>
                         <option value="in_progress">In Progress</option>
@@ -215,7 +215,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
                       </select>
                       <button
                         onClick={() => handleDeleteEpic(epic.id)}
-                        className="text-[10px] text-danger hover:underline px-2"
+                        className="text-[11px] text-danger hover:underline px-2"
                       >
                         Delete
                       </button>
@@ -228,7 +228,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
 
                   {/* Progress bar */}
                   <div className="mb-4">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-textmuted mb-1">
+                    <div className="flex items-center justify-between text-[11px] font-mono text-textmuted mb-1">
                       <span>Epic Progress</span>
                       <span>{completionRate}% ({completedTasks.length}/{epicTasks.length} tasks)</span>
                     </div>
@@ -242,7 +242,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
 
                   {/* Linked tasks */}
                   <div className="space-y-1 bg-background/50 rounded-lg p-2 max-h-40 overflow-y-auto border border-border/30">
-                    <span className="text-[9px] uppercase font-bold text-textmuted tracking-wider block px-1.5 py-1">
+                    <span className="text-[10.5px] font-bold text-textmuted block px-1.5 py-1">
                       Epic Tasks
                     </span>
                     {epicTasks.map((t) => (
@@ -258,14 +258,14 @@ export default function EpicsPage({ params }: EpicsPageProps) {
                         </span>
                         <button
                           onClick={() => handleLinkToEpic(t.id, null)}
-                          className="text-[9px] text-textmuted hover:text-danger"
+                          className="text-[10.5px] text-textmuted hover:text-danger"
                         >
                           Unlink
                         </button>
                       </div>
                     ))}
                     {epicTasks.length === 0 && (
-                      <p className="text-[10px] text-textmuted p-2 italic">No tasks assigned to this epic</p>
+                      <p className="text-[11px] text-textmuted p-2 italic">No tasks assigned to this epic</p>
                     )}
                   </div>
                 </div>
@@ -296,7 +296,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
                       onChange={(e) => {
                         if (e.target.value) handleLinkToEpic(task.id, e.target.value);
                       }}
-                      className="bg-surface border border-border rounded px-1.5 py-0.5 text-[9px] text-textprimary focus:outline-none w-full"
+                      className="bg-surface border border-border rounded px-1.5 py-0.5 text-[10.5px] text-textprimary focus:outline-none w-full"
                     >
                       <option value="">Move to epic...</option>
                       {epics.map((ep) => (
@@ -334,7 +334,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
 
             <form onSubmit={handleCreateEpic} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Epic Title
                 </label>
                 <input
@@ -348,7 +348,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-textmuted mb-1">
                   Description
                 </label>
                 <textarea
@@ -364,7 +364,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
                 <div className="col-span-2">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                      <label className="block text-[11px] font-semibold text-textmuted mb-1">
                         Start Date
                       </label>
                       <input
@@ -375,7 +375,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                      <label className="block text-[11px] font-semibold text-textmuted mb-1">
                         Due Date
                       </label>
                       <input
@@ -389,7 +389,7 @@ export default function EpicsPage({ params }: EpicsPageProps) {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-textmuted mb-1">
                     Epic Color
                   </label>
                   <input

@@ -62,7 +62,7 @@ export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
     return (
       <div className="rounded-xl border border-danger/20 bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
         <p className="text-xs text-danger font-medium">Failed to load engineering docs</p>
-        <p className="text-[10px] text-textmuted">Check Notion connector</p>
+        <p className="text-[11px] text-textmuted">Check Notion connector</p>
       </div>
     );
   }
@@ -74,7 +74,7 @@ export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-textprimary tracking-tight">Engineering Docs</h3>
         {docs.length > 0 && (
-          <span className="text-[10px] font-mono bg-border/40 text-textmuted rounded-full px-1.5 py-0.5 tabular-nums">
+          <span className="text-[11px] font-mono bg-border/40 text-textmuted rounded-full px-1.5 py-0.5 tabular-nums">
             {docs.length}
           </span>
         )}
@@ -83,7 +83,7 @@ export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
       {docs.length === 0 ? (
         <div className="py-6 text-center">
           <p className="text-textmuted text-sm">No recent documents</p>
-          <p className="text-[10px] text-textmuted/60 mt-1">Connect Notion to see ADRs, RFCs, and OKRs</p>
+          <p className="text-[11px] text-textmuted mt-1">Connect Notion to see ADRs, RFCs, and OKRs</p>
         </div>
       ) : (
         <div className="space-y-1 max-h-64 overflow-y-auto pr-1">
@@ -95,21 +95,21 @@ export function NotionDocFeed({ data, status }: NotionDocFeedProps) {
               rel="noopener noreferrer"
               className="flex items-center gap-2.5 rounded-lg border border-border bg-background/40 px-2.5 py-2 hover:border-border/80 transition-colors group"
             >
-              <span className={`shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border ${typeStyle(doc.type)}`}>
+              <span className={`shrink-0 text-[11px] font-mono px-1.5 py-0.5 rounded border ${typeStyle(doc.type)}`}>
                 {doc.type === "Meeting Notes" ? "MTG" : doc.type}
               </span>
 
-              <span className="text-xs text-textprimary truncate flex-1 group-hover:text-white transition-colors">
+              <span className="text-xs text-textprimary truncate flex-1 transition-colors">
                 {doc.title.replace(/^(ADR|RFC|OKR)-\d+:\s*/, "").replace(/^Meeting Notes:\s*/i, "")}
               </span>
 
               {doc.author && (
-                <span className="shrink-0 w-6 h-6 rounded-full bg-surface border border-border flex items-center justify-center text-[9px] font-mono text-textmuted">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-surface border border-border flex items-center justify-center text-[10.5px] font-mono text-textmuted">
                   {initials(doc.author)}
                 </span>
               )}
 
-              <span className="shrink-0 text-[10px] font-mono text-textmuted tabular-nums">
+              <span className="shrink-0 text-[11px] font-mono text-textmuted tabular-nums">
                 {timeAgo(doc.lastEdited)}
               </span>
             </a>

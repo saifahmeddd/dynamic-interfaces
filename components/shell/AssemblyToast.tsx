@@ -20,18 +20,18 @@ export function AssemblyToast() {
 
   return (
     <div
-      className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-50 max-w-md w-full px-4 transition-all duration-300 ${
+      className={`fixed bottom-32 left-1/2 -translate-x-1/2 z-50 max-w-md w-full px-4 transition-all duration-300 ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
       }`}
     >
-      <div className="bg-surface border border-border rounded-xl px-4 py-3 shadow-xl flex items-start gap-3">
-        <span className="text-[10px] font-mono text-textmuted uppercase tracking-widest mt-0.5 shrink-0">
-          Layout
+      <div className="bg-surface border border-border rounded-xl px-4 py-3 shadow-float flex items-start gap-3">
+        <span className="text-xs font-medium text-textmuted mt-px shrink-0">
+          Why this layout
         </span>
-        <p className="text-xs text-textprimary leading-relaxed">{displayed}</p>
+        <p className="text-[13px] text-textprimary leading-relaxed">{displayed}</p>
         <button
           onClick={() => setVisible(false)}
-          className="text-textmuted hover:text-textprimary ml-auto shrink-0 text-xs leading-none"
+          aria-label="Dismiss" className="text-textmuted hover:text-textprimary ml-auto shrink-0 text-base leading-none"
         >
           ×
         </button>

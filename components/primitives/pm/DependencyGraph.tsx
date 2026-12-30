@@ -39,7 +39,7 @@ export function DependencyGraph({ data, status }: DependencyGraphProps) {
               <span className="text-danger mt-0.5 shrink-0">⊗</span>
               <div className="min-w-0">
                 <p className="text-xs text-textprimary truncate">{task.name}</p>
-                <p className="text-[10px] text-textmuted mt-0.5">
+                <p className="text-[11px] text-textmuted mt-0.5">
                   {task.listName}
                 </p>
               </div>

@@ -144,7 +144,7 @@ export default function WorkspaceSettingsPage({ params }: SettingsPageProps) {
 
           <form onSubmit={handleUpdate} className="space-y-6">
             <div>
-              <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-textmuted mb-1">
                 Workspace Name
               </label>
               <input
@@ -157,7 +157,7 @@ export default function WorkspaceSettingsPage({ params }: SettingsPageProps) {
             </div>
 
             <div>
-              <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-textmuted mb-1">
                 Workspace Slug
               </label>
               <input
@@ -170,7 +170,7 @@ export default function WorkspaceSettingsPage({ params }: SettingsPageProps) {
             </div>
 
             <div>
-              <label className="block text-[10px] font-semibold text-textmuted uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-textmuted mb-1">
                 Description
               </label>
               <textarea

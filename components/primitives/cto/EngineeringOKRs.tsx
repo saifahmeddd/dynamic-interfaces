@@ -48,7 +48,7 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
     return (
       <div className="rounded-xl border border-danger/20 bg-surface p-4 flex flex-col items-center justify-center gap-2 min-h-[120px]">
         <p className="text-xs text-danger font-medium">Failed to load OKRs</p>
-        <p className="text-[10px] text-textmuted">Check Notion connector</p>
+        <p className="text-[11px] text-textmuted">Check Notion connector</p>
       </div>
     );
   }
@@ -60,7 +60,7 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-textprimary tracking-tight">Engineering OKRs</h3>
         {okrs.length > 0 && (
-          <span className="text-[10px] font-mono bg-border/40 text-textmuted rounded-full px-1.5 py-0.5 tabular-nums">
+          <span className="text-[11px] font-mono bg-border/40 text-textmuted rounded-full px-1.5 py-0.5 tabular-nums">
             {okrs.length}
           </span>
         )}
@@ -69,7 +69,7 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
       {okrs.length === 0 ? (
         <div className="py-6 text-center">
           <p className="text-textmuted text-sm">No OKRs found</p>
-          <p className="text-[10px] text-textmuted/60 mt-1">Connect Notion to see OKR progress</p>
+          <p className="text-[11px] text-textmuted mt-1">Connect Notion to see OKR progress</p>
         </div>
       ) : (
         <div className="space-y-3.5 max-h-72 overflow-y-auto pr-1">
@@ -82,12 +82,12 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
               className="block space-y-1.5 group"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="text-xs text-textprimary group-hover:text-white transition-colors leading-snug flex-1">
+                <span className="text-xs text-textprimary transition-colors leading-snug flex-1">
                   {okr.title
                     .replace(/^OKR\s+Q\d+\s+\d+:\s*/i, "")
                     .replace(/^OKR:\s*/i, "")}
                 </span>
-                <span className={`shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border ${statusStyle(okr.status)}`}>
+                <span className={`shrink-0 text-[11px] font-mono px-1.5 py-0.5 rounded border ${statusStyle(okr.status)}`}>
                   {okr.status}
                 </span>
               </div>
@@ -99,7 +99,7 @@ export function EngineeringOKRs({ data, status }: EngineeringOKRsProps) {
                     style={{ width: `${okr.progress}%` }}
                   />
                 </div>
-                <span className="shrink-0 text-[10px] font-mono text-cto w-8 text-right tabular-nums">
+                <span className="shrink-0 text-[11px] font-mono text-cto w-8 text-right tabular-nums">
                   {okr.progress}%
                 </span>
               </div>

@@ -13,15 +13,9 @@ import { AssemblyToast } from "./AssemblyToast";
 import { FocusModeBar } from "./FocusModeBar";
 import { ReasoningPanel } from "./ReasoningPanel";
 import { ChatPanel } from "./ChatPanel";
+import { PrismMark, ROLES } from "@/components/brand/Prism";
 
 const DEMO_USER_ID = "demo-user";
-
-const ROLE_META: Record<Role, { label: string; accent: string }> = {
-  engineer: { label: "Engineer",        accent: "text-engineer" },
-  cto:      { label: "CTO",             accent: "text-cto" },
-  pm:       { label: "Product Manager", accent: "text-pm" },
-  designer: { label: "Designer",        accent: "text-designer" },
-};
 
 interface DashboardClientProps {
   role: Role;
@@ -42,7 +36,6 @@ export default function DashboardClient({ role }: DashboardClientProps) {
   const promptBarRef = useRef<PromptBarHandle>(null);
 
   const urgencyLevel = lastIntentProfile?.urgencyLevel ?? 0;
-  const meta = ROLE_META[role] ?? { label: role, accent: "text-textprimary" };
 
   useEffect(() => {
     setRole(role);
@@ -111,54 +104,75 @@ export default function DashboardClient({ role }: DashboardClientProps) {
         />
       )}
 
-      {/* Topnav */}
-      <header className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-border">
-        <div className="flex items-center gap-3">
-          <span className="text-xl">◎</span>
-          <span className="text-sm font-medium text-textprimary">Prism</span>
-          <span className="text-border mx-1">·</span>
-          <span className={`text-sm font-medium ${meta.accent}`}>{meta.label}</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link
-            href="/workspaces"
-            className="text-xs text-textmuted hover:text-textprimary transition-colors"
-          >
-            📂 Workspaces
+      <header className="sticky top-0 z-40 shrink-0 border-b border-border bg-surface/85 backdrop-blur-md">
+        <div className="flex h-14 items-center gap-4 px-6">
+          <Link href="/" className="flex items-center gap-2 text-textprimary" aria-label="Prism home">
+            <PrismMark />
+            <span className="text-[15px] font-semibold" style={{ fontStretch: "88%" }}>Prism</span>
           </Link>
-          <Link
-            href={`/connect?role=${role}`}
-            className="text-xs text-textmuted hover:text-textprimary transition-colors"
-          >
-            ⊕ Connect apps
-          </Link>
-          <button
-            onClick={() => router.push("/")}
-            className="text-xs text-textmuted hover:text-textprimary transition-colors"
-          >
-            Switch role
-          </button>
-          <button
-            onClick={() => setChatOpen((v) => !v)}
-            className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-all ${
-              chatOpen
-                ? "bg-textprimary/10 border-textprimary/30 text-textprimary"
-                : "border-border text-textmuted hover:text-textprimary hover:border-textprimary/30"
-            }`}
-            aria-label="Toggle chat assistant"
-          >
-            <span>✦</span>
-            <span>Chat</span>
-          </button>
+
+          <nav aria-label="Role" className="ml-2 hidden items-center rounded-xl border border-border bg-background p-0.5 md:flex">
+            {ROLES.map((r) => {
+              const active = r.id === role;
+              return (
+                <button
+                  key={r.id}
+                  onClick={() => !active && router.push(`/dashboard?role=${r.id}`)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                    active ? "bg-surface text-textprimary shadow-sm" : "text-textmuted hover:text-textprimary"
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${r.bg} ${active ? "" : "opacity-50"}`} />
+                  {r.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              onClick={() => router.push("/")}
+              className="rounded-lg px-2.5 py-1.5 text-[13px] text-textmuted transition-colors hover:bg-background hover:text-textprimary md:hidden"
+            >
+              Switch role
+            </button>
+            <Link
+              href="/workspaces"
+              className="rounded-lg px-2.5 py-1.5 text-[13px] text-textmuted transition-colors hover:bg-background hover:text-textprimary"
+            >
+              Workspaces
+            </Link>
+            <Link
+              href={`/connect?role=${role}`}
+              className="rounded-lg px-2.5 py-1.5 text-[13px] text-textmuted transition-colors hover:bg-background hover:text-textprimary"
+            >
+              Connect apps
+            </Link>
+            <button
+              onClick={() => setChatOpen((v) => !v)}
+              aria-pressed={chatOpen}
+              aria-label="Toggle chat assistant"
+              className={`ml-1 rounded-lg border px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                chatOpen
+                  ? "border-textprimary bg-textprimary text-background"
+                  : "border-border bg-surface text-textprimary hover:border-border-strong"
+              }`}
+            >
+              Chat
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="flex-1 min-h-0">
+      <main className="flex-1 min-h-0">
         <SlotGrid />
-      </div>
+      </main>
 
-      <FocusModeBar role={role} activePrompt={activePrompt} onSelect={handleFocusSelect} />
-      <PromptBar ref={promptBarRef} role={role} onSubmit={handlePromptSubmit} />
+      <div className="sticky bottom-0 z-30 bg-gradient-to-t from-background via-background/95 to-transparent pt-8">
+        <FocusModeBar role={role} activePrompt={activePrompt} onSelect={handleFocusSelect} />
+        <PromptBar ref={promptBarRef} role={role} onSubmit={handlePromptSubmit} />
+      </div>
       <AssemblyToast />
 
       {showReasoning && (
@@ -168,7 +182,7 @@ export default function DashboardClient({ role }: DashboardClientProps) {
       <ChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} />
 
       {error && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 bg-danger/90 text-white text-xs font-mono px-4 py-2 rounded-lg">
+        <div role="alert" className="fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-danger px-4 py-2 text-[13px] text-white shadow-float">
           {error}
         </div>
       )}

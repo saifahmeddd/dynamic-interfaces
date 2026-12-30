@@ -153,7 +153,7 @@ export default function KanbanBoardPage({ params }: BoardPageProps) {
               {/* Column Header */}
               <div className="flex items-center justify-between p-3 border-b border-border shrink-0 bg-surface/30">
                 <span className="text-xs font-semibold text-textprimary">{COLUMN_LABELS[col]}</span>
-                <span className="text-[10px] text-textmuted font-mono bg-border/40 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] text-textmuted font-mono bg-border/40 px-2 py-0.5 rounded-full">
                   {colTasks.length}
                 </span>
               </div>
@@ -174,7 +174,7 @@ export default function KanbanBoardPage({ params }: BoardPageProps) {
                       <div>
                         {/* Upper info */}
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[9px] font-mono text-textmuted bg-border/40 px-1.5 py-0.5 rounded uppercase">
+                          <span className="text-[10.5px] font-mono text-textmuted bg-border/40 px-1.5 py-0.5 rounded">
                             {displayId}
                           </span>
                           <PriorityIcon priority={task.priority} size={11} />
@@ -189,14 +189,14 @@ export default function KanbanBoardPage({ params }: BoardPageProps) {
                       <div className="flex items-center justify-between mt-3 shrink-0">
                         {/* Date */}
                         {task.due_date ? (
-                          <span className="text-[9px] text-textmuted font-mono">
+                          <span className="text-[10.5px] text-textmuted font-mono">
                             {new Date(task.due_date).toLocaleDateString(undefined, {
                               month: 'short',
                               day: 'numeric',
                             })}
                           </span>
                         ) : (
-                          <span className="text-[9px] text-textmuted/40 font-mono">—</span>
+                          <span className="text-[10.5px] text-textmuted/70 font-mono">—</span>
                         )}
 
                         {/* Assignee */}
@@ -207,7 +207,7 @@ export default function KanbanBoardPage({ params }: BoardPageProps) {
                             size="xs"
                           />
                         ) : (
-                          <div className="w-4.5 h-4.5 rounded-full border border-dashed border-border/60 flex items-center justify-center text-[9px] text-textmuted/50">
+                          <div className="w-4.5 h-4.5 rounded-full border border-dashed border-border/60 flex items-center justify-center text-[10.5px] text-textmuted">
                             +
                           </div>
                         )}
@@ -217,7 +217,7 @@ export default function KanbanBoardPage({ params }: BoardPageProps) {
                 })}
 
                 {colTasks.length === 0 && (
-                  <div className="py-8 text-center text-[10px] text-textmuted border border-dashed border-border/30 rounded-lg">
+                  <div className="py-8 text-center text-[11px] text-textmuted border border-dashed border-border/30 rounded-lg">
                     Drop tasks here
                   </div>
                 )}

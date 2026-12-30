@@ -44,19 +44,19 @@ export function TeamVelocityWidget({ data, status }: TeamVelocityWidgetProps) {
         <BarChart data={velocityData} barSize={20}>
           <XAxis
             dataKey="sprintName"
-            tick={{ fontSize: 10, fill: "#6B7280" }}
+            tick={{ fontSize: 10, fill: "var(--textmuted)" }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis hide />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#13131A",
-              border: "1px solid #1E1E2E",
+              backgroundColor: "var(--surface)",
+              border: "1px solid var(--border)",
               borderRadius: "8px",
               fontSize: "12px",
             }}
-            labelStyle={{ color: "#F8F8FF" }}
+            labelStyle={{ color: "var(--textprimary)" }}
           />
           <Bar dataKey="completed" radius={[4, 4, 0, 0]}>
             {velocityData.map((entry, index) => (
@@ -64,10 +64,10 @@ export function TeamVelocityWidget({ data, status }: TeamVelocityWidgetProps) {
                 key={`cell-${index}`}
                 fill={
                   entry.completed >= entry.planned
-                    ? "#10B981"
+                    ? "var(--success)"
                     : entry.completed >= entry.planned * 0.7
-                    ? "#3B82F6"
-                    : "#F59E0B"
+                    ? "var(--pm)"
+                    : "var(--warning)"
                 }
               />
             ))}

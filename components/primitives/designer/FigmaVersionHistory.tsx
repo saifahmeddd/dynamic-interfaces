@@ -20,7 +20,7 @@ export function FigmaVersionHistory({ data, status }: FigmaVersionHistoryProps) 
       <div className="rounded-xl border border-designer/20 bg-surface p-4 flex flex-col items-center justify-center text-center space-y-1">
         <span className="text-xl">⏳</span>
         <h4 className="text-xs font-semibold text-textprimary">No Version History</h4>
-        <p className="text-[10px] text-textmuted">No design commits logged yet.</p>
+        <p className="text-[11px] text-textmuted">No design commits logged yet.</p>
       </div>
     );
   }
@@ -33,7 +33,7 @@ export function FigmaVersionHistory({ data, status }: FigmaVersionHistoryProps) 
           <span className="text-sm">⏳</span>
           <h4 className="text-xs font-semibold text-textprimary">Figma File Version History</h4>
         </div>
-        <span className="text-[10px] font-mono text-designer bg-designer/10 rounded px-1.5 py-0.5">
+        <span className="text-[11px] font-mono text-designer bg-designer/10 rounded px-1.5 py-0.5">
           {data.length} commits
         </span>
       </div>
@@ -54,12 +54,12 @@ export function FigmaVersionHistory({ data, status }: FigmaVersionHistoryProps) 
             <div className="flex-1 space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-textprimary text-xs">{item.version}</span>
-                <span className="text-[10px] text-textmuted/60">
+                <span className="text-[11px] text-textmuted">
                   {new Date(item.timestamp).toLocaleString()}
                 </span>
               </div>
               <p className="text-textmuted leading-relaxed">{item.description}</p>
-              <p className="text-[10px] text-designer font-medium">by {item.author}</p>
+              <p className="text-[11px] text-designer font-medium">by {item.author}</p>
             </div>
           </div>
         ))}

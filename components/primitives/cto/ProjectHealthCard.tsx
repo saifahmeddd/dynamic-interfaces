@@ -88,7 +88,7 @@ export function ProjectHealthCard({ data, status }: ProjectHealthCardProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load project health</p>
-        <p className="text-[10px] text-textmuted">Check Linear connector</p>
+        <p className="text-[11px] text-textmuted">Check Linear connector</p>
       </div>
     );
   }
@@ -104,7 +104,7 @@ export function ProjectHealthCard({ data, status }: ProjectHealthCardProps) {
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Project Health</h3>
           {offTrack > 0 && (
-            <p className="text-[10px] text-warning mt-0.5">{offTrack} need attention</p>
+            <p className="text-[11px] text-warning mt-0.5">{offTrack} need attention</p>
           )}
         </div>
         {offTrack > 0 ? (
@@ -121,7 +121,7 @@ export function ProjectHealthCard({ data, status }: ProjectHealthCardProps) {
       {projects.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No projects found</p>
-          <p className="text-[10px] text-textmuted/60">Connect Linear to see project health</p>
+          <p className="text-[11px] text-textmuted">Connect Linear to see project health</p>
         </div>
       ) : (
         <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
@@ -130,7 +130,7 @@ export function ProjectHealthCard({ data, status }: ProjectHealthCardProps) {
               <div className="flex items-center gap-2">
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_DOT[project.status]}`} />
                 <span className="text-xs text-textprimary flex-1 truncate font-medium">{project.name}</span>
-                <span className={`shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded border ${STATUS_BADGE[project.status]}`}>
+                <span className={`shrink-0 text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${STATUS_BADGE[project.status]}`}>
                   {STATUS_LABEL[project.status]}
                 </span>
               </div>
@@ -142,12 +142,12 @@ export function ProjectHealthCard({ data, status }: ProjectHealthCardProps) {
                     style={{ width: `${project.progress}%` }}
                   />
                 </div>
-                <span className="text-[9px] font-mono text-textmuted w-8 text-right shrink-0 tabular-nums">{project.progress}%</span>
+                <span className="text-[10.5px] font-mono text-textmuted w-8 text-right shrink-0 tabular-nums">{project.progress}%</span>
               </div>
 
-              <div className="flex items-center gap-2 text-[9px] text-textmuted">
+              <div className="flex items-center gap-2 text-[10.5px] text-textmuted">
                 <div className="w-4 h-4 rounded-full bg-cto/15 border border-cto/25 flex items-center justify-center shrink-0">
-                  <span className="text-[7px] font-mono font-bold text-cto">{ownerInitials(project.owner)}</span>
+                  <span className="text-[10.5px] font-mono font-bold text-cto">{ownerInitials(project.owner)}</span>
                 </div>
                 <span className="truncate">{project.owner}</span>
                 <span className="ml-auto font-mono shrink-0">due {project.targetDate}</span>

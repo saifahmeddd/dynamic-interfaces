@@ -54,7 +54,7 @@ export function FailingTestsPanel({ data, status }: FailingTestsPanelProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load test results</p>
-        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+        <p className="text-[11px] text-textmuted">Check GitHub connector</p>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export function FailingTestsPanel({ data, status }: FailingTestsPanelProps) {
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Failing Tests</h3>
           {tests.length > 0 && (
-            <p className="text-[10px] text-danger mt-0.5 flex items-center gap-1">
+            <p className="text-[11px] text-danger mt-0.5 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-danger animate-pulse inline-block" />
               CI pipeline blocked
             </p>
@@ -90,7 +90,7 @@ export function FailingTestsPanel({ data, status }: FailingTestsPanelProps) {
             <span className="text-success text-sm font-bold">✓</span>
           </div>
           <p className="text-xs text-success font-medium">All tests passing</p>
-          <p className="text-[10px] text-textmuted">CI pipeline is green</p>
+          <p className="text-[11px] text-textmuted">CI pipeline is green</p>
         </div>
       ) : (
         <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
@@ -103,16 +103,16 @@ export function FailingTestsPanel({ data, status }: FailingTestsPanelProps) {
               className="flex items-start gap-2.5 rounded-lg border border-danger/30 bg-danger/8 p-2.5 hover:border-danger/50 hover:bg-danger/12 transition-all group"
             >
               <div className="shrink-0 mt-0.5 w-4 h-4 rounded-full bg-danger/20 border border-danger/30 flex items-center justify-center">
-                <span className="text-danger text-[8px] font-bold">✗</span>
+                <span className="text-danger text-[11px] font-bold">✗</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-textprimary truncate group-hover:text-danger/90 transition-colors">
                   {test.name}
                 </p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-[9px] font-mono text-textmuted truncate">{test.repo}</span>
-                  <span className="text-[9px] font-mono text-danger/60 truncate max-w-[80px]">{test.branch}</span>
-                  <span className="text-[9px] font-mono text-textmuted ml-auto shrink-0 tabular-nums">{timeAgo(test.failedAt)}</span>
+                  <span className="text-[10.5px] font-mono text-textmuted truncate">{test.repo}</span>
+                  <span className="text-[10.5px] font-mono text-danger/60 truncate max-w-[80px]">{test.branch}</span>
+                  <span className="text-[10.5px] font-mono text-textmuted ml-auto shrink-0 tabular-nums">{timeAgo(test.failedAt)}</span>
                 </div>
               </div>
             </a>

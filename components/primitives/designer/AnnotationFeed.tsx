@@ -43,13 +43,13 @@ export function AnnotationFeed({ data, status }: AnnotationFeedProps) {
               className="rounded-lg bg-border/10 border border-border/40 p-2.5 space-y-1"
             >
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-designer/20 flex items-center justify-center text-[10px] text-designer shrink-0">
+                <span className="w-5 h-5 rounded-full bg-designer/20 flex items-center justify-center text-[11px] text-designer shrink-0">
                   {comment.author.charAt(0).toUpperCase()}
                 </span>
                 <span className="text-xs font-medium text-textprimary">
                   {comment.author}
                 </span>
-                <span className="text-[10px] text-textmuted ml-auto">
+                <span className="text-[11px] text-textmuted ml-auto">
                   {timeAgo(comment.createdAt)}
                 </span>
               </div>
@@ -57,7 +57,7 @@ export function AnnotationFeed({ data, status }: AnnotationFeedProps) {
                 {comment.message}
               </p>
               {comment.fileName && (
-                <p className="text-[10px] text-textmuted/60 pl-7">
+                <p className="text-[11px] text-textmuted pl-7">
                   in {comment.fileName}
                 </p>
               )}

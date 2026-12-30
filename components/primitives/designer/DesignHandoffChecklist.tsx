@@ -31,7 +31,7 @@ export function DesignHandoffChecklist({ data, status }: DesignHandoffChecklistP
       <div className="border-b border-border bg-surface/50 px-4 py-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-textprimary">Design Handoff Checklist</h3>
-          <span className="text-[10px] font-mono text-designer">{percent}% done</span>
+          <span className="text-[11px] font-mono text-designer">{percent}% done</span>
         </div>
       </div>
       <div className="space-y-3 p-4">
@@ -41,7 +41,7 @@ export function DesignHandoffChecklist({ data, status }: DesignHandoffChecklistP
         <div className="space-y-2">
           {data.map((item) => (
             <div key={item.id} className="flex items-start gap-3 rounded-lg border border-border/30 bg-background/20 px-3 py-2">
-              <div className={`mt-0.5 h-4 w-4 rounded-full border ${item.completed ? "border-emerald-400 bg-emerald-400/20" : "border-border bg-transparent"}`} />
+              <div className={`mt-0.5 h-4 w-4 rounded-full border ${item.completed ? "border-success bg-success/20" : "border-border bg-transparent"}`} />
               <p className={`text-xs ${item.completed ? "text-textmuted line-through" : "text-textprimary"}`}>{item.label}</p>
             </div>
           ))}

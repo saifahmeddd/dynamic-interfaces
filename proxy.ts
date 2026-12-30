@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEMO_MODE } from "@/lib/demo/mode";
 
 /**
  * Supabase auth proxy (Next.js 16 — renamed from "middleware").
@@ -9,6 +10,9 @@ import { NextResponse, type NextRequest } from "next/server";
  * Protected routes redirect to /login when no session exists.
  */
 export async function proxy(request: NextRequest) {
+  // Demo mode needs no sign-in, and its deployment may have no real Supabase project.
+  if (DEMO_MODE) return NextResponse.next({ request });
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -38,7 +42,8 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // ─── Protected routes ───────────────────────────────────────────────
-  const protectedPaths = ["/workspace", "/workspaces"];
+  // The dashboard's agent APIs need a session outside demo mode.
+  const protectedPaths = ["/workspace", "/workspaces", "/dashboard"];
   const isProtected = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   );

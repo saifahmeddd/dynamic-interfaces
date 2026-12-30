@@ -24,7 +24,7 @@ export function ReasoningPanel({ onClose }: ReasoningPanelProps) {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
-          <span className="text-[10px] font-mono text-textmuted uppercase tracking-widest">
+          <span className="text-[11px] font-mono text-textmuted">
             Agent Reasoning
           </span>
           <button
@@ -40,7 +40,7 @@ export function ReasoningPanel({ onClose }: ReasoningPanelProps) {
           {/* Layout reasoning */}
           {lastReasoning && (
             <section className="space-y-1.5">
-              <p className="text-[9px] font-mono text-textmuted uppercase tracking-widest">Decision</p>
+              <p className="text-[10.5px] font-mono text-textmuted">Decision</p>
               <p className="text-xs text-textprimary leading-relaxed">{lastReasoning}</p>
             </section>
           )}
@@ -48,23 +48,23 @@ export function ReasoningPanel({ onClose }: ReasoningPanelProps) {
           {/* Intent profile */}
           {lastIntentProfile && (
             <section className="space-y-1.5">
-              <p className="text-[9px] font-mono text-textmuted uppercase tracking-widest">Context Signals</p>
+              <p className="text-[10.5px] font-mono text-textmuted">Context Signals</p>
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-textmuted">Focus mode</span>
-                  <span className="text-[10px] font-mono text-textprimary">{lastIntentProfile.focusMode}</span>
+                  <span className="text-[11px] text-textmuted">Focus mode</span>
+                  <span className="text-[11px] font-mono text-textprimary">{lastIntentProfile.focusMode}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-textmuted">Urgency</span>
-                  <span className="text-[10px] font-mono text-textprimary">{lastIntentProfile.urgencyLevel}/5</span>
+                  <span className="text-[11px] text-textmuted">Urgency</span>
+                  <span className="text-[11px] font-mono text-textprimary">{lastIntentProfile.urgencyLevel}/5</span>
                 </div>
                 {Object.entries(lastIntentProfile.contextSignals)
                   .filter(([k]) => k !== "userPrompt" && k !== "currentLayout" && k !== "pinnedPrimitives" && k !== "dismissedPrimitives")
                   .slice(0, 8)
                   .map(([key, val]) => (
                     <div key={key} className="flex items-start justify-between gap-2">
-                      <span className="text-[10px] text-textmuted shrink-0">{key}</span>
-                      <span className="text-[10px] font-mono text-textprimary text-right truncate max-w-[120px]">
+                      <span className="text-[11px] text-textmuted shrink-0">{key}</span>
+                      <span className="text-[11px] font-mono text-textprimary text-right truncate max-w-[120px]">
                         {typeof val === "object" ? JSON.stringify(val) : String(val)}
                       </span>
                     </div>
@@ -76,13 +76,13 @@ export function ReasoningPanel({ onClose }: ReasoningPanelProps) {
           {/* Current primitives */}
           {allPrimitives.length > 0 && (
             <section className="space-y-1.5">
-              <p className="text-[9px] font-mono text-textmuted uppercase tracking-widest">Primitives</p>
+              <p className="text-[10.5px] font-mono text-textmuted">Primitives</p>
               <div className="space-y-1">
                 {allPrimitives.map(({ slot, primitive, status }) => (
                   <div key={`${slot}-${primitive}`} className="flex items-center justify-between">
-                    <span className="text-[10px] text-textprimary font-mono">{primitive}</span>
+                    <span className="text-[11px] text-textprimary font-mono">{primitive}</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] text-textmuted">{slot}</span>
+                      <span className="text-[10.5px] text-textmuted">{slot}</span>
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
                           status === "hydrated"
@@ -109,7 +109,7 @@ export function ReasoningPanel({ onClose }: ReasoningPanelProps) {
         </div>
 
         <div className="px-4 py-2 border-t border-border shrink-0">
-          <p className="text-[9px] font-mono text-textmuted/50">⌘P to toggle</p>
+          <p className="text-[10.5px] font-mono text-textmuted">⌘P to toggle</p>
         </div>
       </div>
     </div>

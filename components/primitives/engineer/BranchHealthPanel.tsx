@@ -68,7 +68,7 @@ export function BranchHealthPanel({ data, status }: BranchHealthPanelProps) {
           <span className="text-danger text-sm font-bold font-mono">!</span>
         </div>
         <p className="text-xs text-danger font-medium">Failed to load branch health</p>
-        <p className="text-[10px] text-textmuted">Check GitHub connector</p>
+        <p className="text-[11px] text-textmuted">Check GitHub connector</p>
       </div>
     );
   }
@@ -86,13 +86,13 @@ export function BranchHealthPanel({ data, status }: BranchHealthPanelProps) {
         <div>
           <h3 className="text-sm font-semibold text-textprimary tracking-tight">Branch Health</h3>
           {(failing > 0 || stale > 0) ? (
-            <p className="text-[10px] mt-0.5">
+            <p className="text-[11px] mt-0.5">
               {failing > 0 && <span className="text-danger">{failing} failing</span>}
               {failing > 0 && stale > 0 && <span className="text-border/60 mx-1">·</span>}
               {stale > 0 && <span className="text-warning">{stale} stale</span>}
             </p>
           ) : (
-            <p className="text-[10px] text-success mt-0.5">All branches healthy</p>
+            <p className="text-[11px] text-success mt-0.5">All branches healthy</p>
           )}
         </div>
         <span className="text-xs font-mono text-textmuted bg-border/30 px-2 py-0.5 rounded-full tabular-nums">
@@ -103,7 +103,7 @@ export function BranchHealthPanel({ data, status }: BranchHealthPanelProps) {
       {branches.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 gap-2">
           <p className="text-xs text-textmuted">No branches tracked</p>
-          <p className="text-[10px] text-textmuted/60">Connect GitHub to monitor branches</p>
+          <p className="text-[11px] text-textmuted">Connect GitHub to monitor branches</p>
         </div>
       ) : (
         <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
@@ -115,16 +115,16 @@ export function BranchHealthPanel({ data, status }: BranchHealthPanelProps) {
               <span className={`w-2 h-2 rounded-full shrink-0 ${HEALTH_DOT[branch.status]}`} />
               <div className="flex-1 min-w-0">
                 <p className="text-xs text-textprimary font-mono truncate">{branch.branch}</p>
-                <p className="text-[9px] text-textmuted font-mono">{branch.repo}</p>
+                <p className="text-[10.5px] text-textmuted font-mono">{branch.repo}</p>
               </div>
               <div className="shrink-0 flex flex-col items-end gap-1">
-                <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${HEALTH_BADGE[branch.status]}`}>
+                <span className={`text-[10.5px] font-mono px-1.5 py-0.5 rounded border ${HEALTH_BADGE[branch.status]}`}>
                   {branch.status}
                 </span>
-                <span className="text-[9px] font-mono text-textmuted tabular-nums">{timeAgo(branch.lastCommit)}</span>
+                <span className="text-[10.5px] font-mono text-textmuted tabular-nums">{timeAgo(branch.lastCommit)}</span>
               </div>
               {branch.openPRs > 0 && (
-                <span className="shrink-0 text-[9px] font-mono text-engineer bg-engineer/10 border border-engineer/20 px-1.5 py-0.5 rounded tabular-nums">
+                <span className="shrink-0 text-[10.5px] font-mono text-engineer bg-engineer/10 border border-engineer/20 px-1.5 py-0.5 rounded tabular-nums">
                   {branch.openPRs} PR
                 </span>
               )}

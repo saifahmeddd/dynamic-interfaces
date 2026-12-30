@@ -29,9 +29,9 @@ export function ComponentLibraryStatus({ data, status }: ComponentLibraryStatusP
     "text-danger";
 
   const ringColor =
-    coveragePct >= 85 ? "#22c55e" :
-    coveragePct >= 60 ? "#f59e0b" :
-    "#ef4444";
+    coveragePct >= 85 ? "var(--success)" :
+    coveragePct >= 60 ? "var(--warning)" :
+    "var(--danger)";
 
   // SVG ring params
   const r = 18;
@@ -42,7 +42,7 @@ export function ComponentLibraryStatus({ data, status }: ComponentLibraryStatusP
     <div className="rounded-xl border border-border bg-surface p-3 space-y-2">
       {/* Title */}
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold text-textmuted uppercase tracking-wider">
+        <span className="text-[11px] font-semibold text-textmuted">
           Component Library
         </span>
         <span className={`text-xs font-mono font-bold ${healthColor}`}>
@@ -54,7 +54,7 @@ export function ComponentLibraryStatus({ data, status }: ComponentLibraryStatusP
       <div className="flex items-center gap-3">
         {/* SVG ring */}
         <svg width={48} height={48} viewBox="0 0 48 48" className="flex-shrink-0">
-          <circle cx={24} cy={24} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={4} />
+          <circle cx={24} cy={24} r={r} fill="none" stroke="var(--border)" strokeWidth={4} />
           <circle
             cx={24} cy={24} r={r}
             fill="none"
@@ -72,11 +72,11 @@ export function ComponentLibraryStatus({ data, status }: ComponentLibraryStatusP
 
         {/* Stats */}
         <div className="flex-1 space-y-1">
-          <div className="flex justify-between text-[10px]">
+          <div className="flex justify-between text-[11px]">
             <span className="text-textmuted">Fresh</span>
             <span className="font-mono text-success">{freshCount}</span>
           </div>
-          <div className="flex justify-between text-[10px]">
+          <div className="flex justify-between text-[11px]">
             <span className="text-textmuted">Stale (&gt;30d)</span>
             <span className={`font-mono ${staleComponentCount > 0 ? "text-warning" : "text-textmuted"}`}>
               {staleComponentCount}
@@ -89,7 +89,7 @@ export function ComponentLibraryStatus({ data, status }: ComponentLibraryStatusP
       {topFileNames.length > 0 && (
         <div className="flex flex-wrap gap-1 pt-1 border-t border-border/30">
           {topFileNames.slice(0, 2).map((name) => (
-            <span key={name} className="text-[9px] text-pm/70 bg-pm/5 rounded px-1.5 py-0.5 truncate max-w-[120px]">
+            <span key={name} className="text-[10.5px] text-pm/70 bg-pm/5 rounded px-1.5 py-0.5 truncate max-w-[120px]">
               {name}
             </span>
           ))}

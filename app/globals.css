@@ -1,53 +1,57 @@
 @import "tailwindcss";
 
-/* ─── Color tokens ─────────────────────────────────────────────────── */
+/* ─── Design tokens ─────────────────────────────────────────────────
+   Prism splits one beam into four roles: each role owns one band of the
+   spectrum, and everything else stays neutral daylight so the bands read. */
 @layer base {
   :root {
-    /* Backgrounds */
-    --background: #0A0A0F;
-    --surface:     #13131A;
-    --border:      #1E1E2E;
+    /* Neutrals: cool daylight surfaces, ink-navy text */
+    --background:  #F3F5F8;
+    --surface:     #FFFFFF;
+    --border:      #E1E5EC;
+    --border-strong: #C9D0DB;
+    --textprimary: #141B2D;
+    --textmuted:   #5B6577;
 
-    /* Role accents */
-    --engineer: #3B82F6;
-    --cto:      #8B5CF6;
-    --pm:       #3B82F6;       /* PM = blue (same as engineer) */
-    --designer: #8B5CF6;       /* Designer = violet */
+    /* Role bands */
+    --pm:       #2F6BDB;
+    --engineer: #0B7F86;
+    --cto:      #6A42C9;
+    --designer: #B5338A;
 
-    /* Status */
-    --success: #10B981;
-    --warning: #F59E0B;
-    --danger:  #EF4444;
-
-    /* Text */
-    --textprimary: #F8F8FF;
-    --textmuted:   #6B7280;
+    /* Status, kept clear of the role hues */
+    --success: #1B7D47;
+    --warning: #9E5F00;
+    --danger:  #C8372D;
 
     /* Legacy aliases (kept for backward compat) */
-    --text-primary: #F8F8FF;
-    --text-muted:   #6B7280;
+    --text-primary: var(--textprimary);
+    --text-muted:   var(--textmuted);
 
-    /* ── PM status colors ── */
-    --status-backlog:     #6B7280;
-    --status-todo:        #3B82F6;
-    --status-in-progress: #F59E0B;
-    --status-in-review:   #8B5CF6;
-    --status-done:        #10B981;
-    --status-cancelled:   #EF4444;
+    /* PM status colors */
+    --status-backlog:     #8A93A3;
+    --status-todo:        #2F6BDB;
+    --status-in-progress: #9E5F00;
+    --status-in-review:   #6A42C9;
+    --status-done:        #1B7D47;
+    --status-cancelled:   #C8372D;
 
-    /* ── PM priority colors ── */
-    --priority-urgent: #EF4444;
-    --priority-high:   #F97316;
-    --priority-medium: #F59E0B;
-    --priority-low:    #3B82F6;
-    --priority-none:   #6B7280;
+    /* PM priority colors */
+    --priority-urgent: #C8372D;
+    --priority-high:   #D2601A;
+    --priority-medium: #9E5F00;
+    --priority-low:    #2F6BDB;
+    --priority-none:   #8A93A3;
 
-    /* ── Layout ── */
+    /* Elevation: surfaces sit flat on a hairline; only floating layers cast shadows */
+    --shadow-float: 0 1px 2px rgb(20 27 45 / 0.06), 0 12px 32px -8px rgb(20 27 45 / 0.18);
+
+    /* Layout */
     --sidebar-width:  220px;
     --topbar-height:  48px;
     --drawer-width:   480px;
 
-    /* ── Easing ── */
+    /* Easing */
     --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
@@ -55,9 +59,12 @@
 
 /* ─── Tailwind v4 custom utility mapping ───────────────────────────── */
 @theme {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-surface:    var(--surface);
   --color-border:     var(--border);
+  --color-border-strong: var(--border-strong);
   --color-engineer:   var(--engineer);
   --color-cto:        var(--cto);
   --color-pm:         var(--pm);
@@ -67,6 +74,7 @@
   --color-danger:     var(--danger);
   --color-textprimary: var(--textprimary);
   --color-textmuted:   var(--textmuted);
+  --shadow-float: var(--shadow-float);
 }
 
 /* ─── Base styles ───────────────────────────────────────────────────── */
@@ -79,14 +87,27 @@
   body {
     background-color: var(--background);
     color: var(--textprimary);
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Geist Mono for data values */
+  /* Figures line up in columns; data values use the same face, not a mono */
   .font-mono {
-    font-family: "Geist Mono", "JetBrains Mono", "Fira Code", monospace;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--pm) 22%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--pm);
+    outline-offset: 2px;
   }
 
   /* Custom scrollbar */
@@ -95,10 +116,10 @@
     height: 4px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--surface);
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--border);
+    background: var(--border-strong);
     border-radius: 2px;
   }
 }
@@ -121,4 +142,11 @@
 
 .animate-fadeIn {
   animation: fadeIn 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
