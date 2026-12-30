@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const instrument = Instrument_Sans({
-  subsets: ["latin"],
-  axes: ["wdth"],
+// Self-hosted so builds work offline; latin subset of the variable font (wght 400-700, wdth 75-100), OFL licensed.
+const instrument = localFont({
+  src: "./fonts/InstrumentSans-latin.woff2",
+  weight: "400 700",
+  style: "normal",
+  display: "swap",
   variable: "--font-instrument",
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
 });
 
 export const metadata: Metadata = {
