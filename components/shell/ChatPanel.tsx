@@ -321,12 +321,14 @@ function MessageBubble({
               }
             : {}
         }
-        dangerouslySetInnerHTML={{
-          __html: content
-            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-            .replace(/\n/g, "<br/>"),
-        }}
-      />
+      >
+        {content.split("\n").map((line, i) => (
+          <span key={i}>
+            {i > 0 && <br />}
+            {line.split(/\*\*(.*?)\*\*/g).map((part, j) => (j % 2 ? <strong key={j}>{part}</strong> : part))}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
